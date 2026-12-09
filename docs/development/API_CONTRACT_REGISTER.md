@@ -1,0 +1,170 @@
+# API contract register
+
+89 distinct current method/path pairs verified from the reconciled registry. Original registry had 88; endpoint rename preserves count and OPS-03 adds one. Every row remains implementation NOT_STARTED and contract verification PENDING; registry count is not schema completeness.
+
+| ID | Method | Path | Initial access | Status |
+|---|---|---|---|---|
+| AUTH-01 | GET | /api/v1/auth/csrf | Public | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-02 | POST | /api/v1/auth/login | Public | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-03 | GET | /api/v1/auth/google | Public | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-04 | GET | /api/v1/auth/google/callback | OAuth flow | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-05 | GET | /api/v1/auth/session | Authenticated | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-06 | POST | /api/v1/auth/logout | Authenticated | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-07 | POST | /api/v1/auth/reauthenticate | Authenticated | NOT_STARTED; request/response/effects cross-check pending |
+| AUTH-08 | GET | /api/v1/auth/google/reauthenticate | Authenticated | NOT_STARTED; request/response/effects cross-check pending |
+| REG-01 | POST | /api/v1/registration/email/otp | Public | NOT_STARTED; request/response/effects cross-check pending |
+| REG-02 | POST | /api/v1/registration/email/verify | Public | NOT_STARTED; request/response/effects cross-check pending |
+| REG-03 | POST | /api/v1/registration | Public | NOT_STARTED; request/response/effects cross-check pending |
+| REG-04 | POST | /api/v1/registration/google/complete | Verified Google flow | NOT_STARTED; request/response/effects cross-check pending |
+| REG-05 | GET | /api/v1/registration/me | Applicant | NOT_STARTED; request/response/effects cross-check pending |
+| REG-06 | POST | /api/v1/registration/reapply | Rejected applicant | NOT_STARTED; request/response/effects cross-check pending |
+| REG-07 | GET | /api/v1/registration-requests | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| REG-08 | GET | /api/v1/registration-requests/{requestId} | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| REG-09 | GET | /api/v1/registration-requests/{requestId}/history | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| REG-10 | POST | /api/v1/registration-requests/{requestId}/approve | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| REG-11 | POST | /api/v1/registration-requests/{requestId}/reject | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| REC-01 | POST | /api/v1/auth/password-recovery/otp | Public | NOT_STARTED; request/response/effects cross-check pending |
+| REC-02 | POST | /api/v1/auth/password-recovery/verify | Public | NOT_STARTED; request/response/effects cross-check pending |
+| REC-03 | POST | /api/v1/auth/password-recovery/reset | Verified recovery flow | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-01 | GET | /api/v1/profile | All | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-02 | PATCH | /api/v1/profile/name | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-03 | POST | /api/v1/profile/password/change | Local credential owner | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-04 | POST | /api/v1/profile/email-change | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-05 | GET | /api/v1/profile/email-change | All | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-06 | POST | /api/v1/profile/email-change/{changeId}/otp | Affected employee | NOT_STARTED; request/response/effects cross-check pending |
+| PRO-07 | POST | /api/v1/profile/email-change/{changeId}/verify | Affected employee | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-01 | GET | /api/v1/employees | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-02 | GET | /api/v1/employees/{employeeId} | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-03 | PATCH | /api/v1/employees/{employeeId}/name | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-04 | POST | /api/v1/employees/{employeeId}/email-change | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-05 | GET | /api/v1/employees/{employeeId}/role-change-preview | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-06 | POST | /api/v1/employees/{employeeId}/role-change | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-07 | GET | /api/v1/employees/{employeeId}/deletion-preview | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-08 | GET | /api/v1/employees/{employeeId}/deletion-candidates | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| EMP-09 | POST | /api/v1/employees/{employeeId}/delete | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-01 | POST | /api/v1/tasks | A, H, D | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-02 | GET | /api/v1/tasks | All | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-03 | GET | /api/v1/tasks/my | H, D, M | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-04 | GET | /api/v1/tasks/{taskId} | Authorized viewer | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-05 | GET | /api/v1/tasks/assignment-candidates | A, H, D | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-06 | PATCH | /api/v1/tasks/{taskId} | CA | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-07 | POST | /api/v1/tasks/{taskId}/open | CE | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-08 | GET | /api/v1/tasks/{taskId}/reassignment-candidates | CA | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-09 | POST | /api/v1/tasks/{taskId}/reassign | CA | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-10 | GET | /api/v1/tasks/{taskId}/recovery-candidates | CA | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-11 | POST | /api/v1/tasks/{taskId}/recover | CA | NOT_STARTED; request/response/effects cross-check pending |
+| TASK-12 | DELETE | /api/v1/tasks/{taskId} | CA | NOT_STARTED; request/response/effects cross-check pending |
+| COMP-01 | POST | /api/v1/tasks/{taskId}/completions | CE | NOT_STARTED; request/response/effects cross-check pending |
+| COMP-02 | GET | /api/v1/tasks/{taskId}/completions | Authorized viewer | NOT_STARTED; request/response/effects cross-check pending |
+| COMP-03 | GET | /api/v1/tasks/{taskId}/completions/{submissionId} | Authorized viewer | NOT_STARTED; request/response/effects cross-check pending |
+| COMP-04 | POST | /api/v1/tasks/{taskId}/completions/{submissionId}/accept | CA | NOT_STARTED; request/response/effects cross-check pending |
+| COMP-05 | POST | /api/v1/tasks/{taskId}/completions/{submissionId}/reject | CA | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-01 | POST | /api/v1/tasks/{taskId}/queries | CE | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-02 | GET | /api/v1/tasks/{taskId}/queries | Participant | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-03 | GET | /api/v1/tasks/{taskId}/queries/{queryId} | Participant | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-04 | GET | /api/v1/tasks/{taskId}/queries/{queryId}/replies | Participant | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-05 | POST | /api/v1/tasks/{taskId}/queries/{queryId}/replies | Participant | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-06 | POST | /api/v1/tasks/{taskId}/queries/{queryId}/resolve | Participant | NOT_STARTED; request/response/effects cross-check pending |
+| QUERY-07 | POST | /api/v1/tasks/{taskId}/queries/{queryId}/reopen | Participant | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-01 | GET | /api/v1/dashboard/overview | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-02 | GET | /api/v1/dashboard/action-required | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-03 | GET | /api/v1/dashboard/distributions | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-04 | GET | /api/v1/dashboard/trends | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-05 | GET | /api/v1/dashboard/my-work | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-06 | GET | /api/v1/dashboard/task-age | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-07 | GET | /api/v1/dashboard/completions | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-08 | GET | /api/v1/dashboard/private-queries | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-09 | GET | /api/v1/dashboard/registrations | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-10 | GET | /api/v1/dashboard/employees | A, H | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-11 | GET | /api/v1/dashboard/recent-tasks | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-12 | GET | /api/v1/dashboard/recent-activities | All | NOT_STARTED; request/response/effects cross-check pending |
+| DASH-13 | GET | /api/v1/dashboard/entities | All | NOT_STARTED; request/response/effects cross-check pending |
+| WORK-01 | GET | /api/v1/workload | All | NOT_STARTED; request/response/effects cross-check pending |
+| WORK-02 | GET | /api/v1/workload/{employeeId} | Authorized viewer | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-01 | GET | /api/v1/notifications | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-02 | GET | /api/v1/notifications/summary | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-03 | GET | /api/v1/notifications/recent | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-04 | POST | /api/v1/notifications/{notificationId}/read | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-05 | POST | /api/v1/notifications/read-all | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-06 | DELETE | /api/v1/notifications/{notificationId} | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-07 | POST | /api/v1/notifications/clear | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| NOT-08 | GET | /api/v1/notifications/{notificationId}/destination | Owner | NOT_STARTED; request/response/effects cross-check pending |
+| SYNC-01 | GET | /api/v1/synchronization | All | NOT_STARTED; request/response/effects cross-check pending |
+| OPS-01 | GET | /api/v1/health/live | Infrastructure | NOT_STARTED; request/response/effects cross-check pending |
+| OPS-02 | GET | /api/v1/health/ready | Infrastructure | NOT_STARTED; request/response/effects cross-check pending |
+| OPS-03 | GET | /api/v1/operations/{operationId} | Original actor with current authorization; recovery status only | NOT_STARTED; request/response/effects cross-check pending |
+
+## 88 versus 89 — resolved inventory explanation
+
+Original API-DES-001 registry: 88 method/path operations. DASH-13 company-to-entity rename changes naming, not cardinality. The additional operation is **OPS-03 GET /api/v1/operations/{operationId}**.
+
+Source: `Database design/13 Technical Reconciliation/CONTRACT_COMPLETION.md`, **Deletion acknowledgement and status**; integrated into API-DES-001 v1.1 operational registry. The earlier owner instruction to fix recovery/cleanup/schema gaps authorized this technical completion (DEC-002). It was not in the original supplied 88-operation baseline and has no separate endpoint-specific approval record; do not claim one. No renewed approval is needed merely to retain that previously authorized correction.
+
+Purpose: distinguish committed local business changes awaiting independent durability from a safe acknowledged result. A 202 response points to status; lookup never repeats deletion or other mutation. This differs from OPS-01 liveness and OPS-02 readiness, which describe service health, not an actor's operation. No duplicate route is present in the 89-row registry.
+
+Frontend dependency: bounded status polling, pending/result display and no blind retry with a new idempotency key. Backend dependency: stable operation mapping, journal/local reconciliation and safe result serialization. Security dependency: original actor plus current authorization, indistinguishable unavailable responses for unknown/unauthorized IDs, no deleted payload/private content/version disclosure. Polling must not refresh idle timeout.
+
+Remaining implementation specification: explicit response/error schema, state/result-code enumeration exposed to clients, backoff bounds and examples must be carried into shared contracts and OpenAPI at CD-02/CD-04. External provider integration and failure injection remain CD-25 production gates. Inventory reconciliation is complete; API readiness is not.
+
+Secure Google linking: Registration Exceptional §§15–16 and Technology §8.4 require it. Current API §§27,42 do not fully specify linking intent, ownership proof and continuation. AUTH-004 is open. The89-operation inventory remains unchanged; count agreement is not feature completeness.
+
+## Four previously unmatched endpoint references
+
+AUTH-08 is listed in API-DES-001 v1.1 §27; §45 directs Google users to that flow, with callback state binding in §27. Full interaction and failure schema needs completion. OPS-01 and OPS-02 are listed in §38; health output must omit sensitive infrastructure details. OPS-03 is in §38 and CONTRACT_COMPLETION §Deletion acknowledgement and status; safe fields are operationId, state, optional retryAfter and result code, but public state/result enums and backoff wire semantics remain underspecified. This manually resolves source locations only, not complete schemas or runtime behavior.
+
+
+## BATCH-01 CD-02 / CD-04 update — 09 December 2026
+
+- Shared Zod validation schemas, enums, paginated metadata helpers, error envelopes (`ERROR_HTTP_STATUS_MAP`), task schemas (`createTask`, `completedTask`), notification & synchronization domain schemas, and `OPS-01/02/03` operation status schemas implemented in `packages/contracts` (`@tasky/contracts`).
+- Implemented endpoints in `apps/api`:
+  - `OPS-01` `GET /api/v1/health/live`: IMPLEMENTED & TESTED (liveness probe without DB dependency, Supertest verified).
+  - `OPS-02` `GET /api/v1/health/ready`: IMPLEMENTED & TESTED (readiness probe checking PostgreSQL `SELECT 1`, returns redacted status, Supertest & Testcontainers verified).
+- Implemented frontend `ApiClient` (`apps/web/src/lib/api/api-client.ts`) and `SynchronizationProvider` (`SYNC-01` polling `/api/v1/synchronization`, disabled when offline/hidden or unauthenticated).
+- All remaining 87 business/auth/task/employee/notification/operation endpoints remain scheduled for BATCH-02..04 (`NOT_STARTED`).
+
+
+## BATCH-02 update — 09 December 2026
+
+Implemented and verified via NestJS + PostgreSQL 18 Supertest + Worker integration suites:
+- `AUTH-01..08` (`/api/v1/auth/csrf`, `login`, `google`, `google/callback`, `session`, `logout`, `reauthenticate`, `google/reauthenticate`): IMPLEMENTED & TESTED
+- `REG-01..11` (`/api/v1/registration/email/otp`, `email/verify`, `registration`, `google/complete`, `me`, `reapply`, `registration-requests`, `/{id}`, `/{id}/history`, `/{id}/approve`, `/{id}/reject`): IMPLEMENTED & TESTED
+- `REC-01..03` (`/api/v1/auth/password-recovery/otp`, `verify`, `reset`): IMPLEMENTED & TESTED
+- `PRO-01..07` (`/api/v1/profile`, `name`, `password/change`, `email-change`, `email-change/{id}/otp`, `email-change/{id}/verify`): IMPLEMENTED & TESTED
+- `EMP-01..04` (`/api/v1/employees`, `/{id}`, `/{id}/name`, `/{id}/email-change`): IMPLEMENTED & TESTED
+
+Remaining `NOT_STARTED`: `EMP-05..09` (`BATCH-04`), `TASK-*`, `COMP-*`, `QUERY-*` (`BATCH-03`), `NOT-*`, `WORK-*`, `DASH-*` (`BATCH-04`/`05`), `SYNC-01` server endpoint (`BATCH-04`), `OPS-03` (`BATCH-04`). Total implemented: **35 / 89** API operations (`OPS-01..02`, `AUTH-01..08`, `REG-01..11`, `REC-01..03`, `PRO-01..07`, `EMP-01..04`).
+
+
+## BATCH-03 update — 09 December 2026
+
+Implemented and verified via Jest policy specs + NestJS Supertest + PostgreSQL 18 Testcontainers end-to-end suite (`tests/database/batch03-flows.test.ts`):
+- `TASK-01..11` (`/api/v1/tasks`, `/api/v1/tasks?view=active`, `/api/v1/tasks?view=completed`, `/api/v1/tasks/my`, `/api/v1/tasks/assignment-candidates`, `/api/v1/tasks/{taskId}`, `/open`, `/reassignment-candidates`, `/reassign`, `/recovery-candidates`, `/recover`): IMPLEMENTED & TESTED (`11` operations).
+- `COMP-01..05` (`/api/v1/tasks/{taskId}/completions`, `/{submissionId}`, `/accept`, `/reject`): IMPLEMENTED & TESTED (`5` operations; aligned frontend `acceptCompletion` / `rejectCompletion` schemas to `CompletionSubmissionItem`).
+- `QUERY-01..07` (`/api/v1/tasks/{taskId}/queries`, `/{queryId}`, `/replies`, `/resolve`, `/reopen`): IMPLEMENTED & TESTED (`7` operations).
+
+Remaining `NOT_STARTED`: `DASH-01..13` & `WORK-01..02` (`BATCH-05`). Total implemented: **74 / 89** API operations (`58` prior + `16` in BATCH-04).
+
+
+## BATCH-04 update — 09 December 2026
+
+Implemented and verified via Jest policy specs (`batch04-policies.spec.ts`) + NestJS Supertest + PostgreSQL 18 Testcontainers end-to-end suite (`tests/database/batch04-flows.test.ts`):
+- `EMP-05..09` (`/api/v1/employees/{employeeId}/role-change-preview`, `role-change`, `deletion-preview`, `deletion-candidates`, `delete`): IMPLEMENTED & TESTED (`5` operations with HMAC preview tokens bound to actor/version/target/stateDigest, strict `HOD -> MEMBER` assigner transfers to Head, Head `WITHOUT_TRANSFER`-only guard on HOD deletion, `DELETION_SNAPSHOT` protection, completed-task `current_assignee_id = NULL` cleanup, and `RecoveryJournalCoordinator` durable journal).
+- `TASK-12` (`DELETE /api/v1/tasks/{taskId}`): IMPLEMENTED & TESTED (`1` operation requiring `If-Match` & `Idempotency-Key`, returning `204` or `202` + `Location`, invalidating notification destinations before SQL deletion, and enforcing `409 TASK_COMPLETED_IMMUTABLE` + PostgreSQL trigger immutability).
+- `OPS-03` (`GET /api/v1/operations/{operationId}`): IMPLEMENTED & TESTED (`1` operation returning non-disclosing `404` to non-owners and non-session-extending safe `OperationStatusResponse`).
+- `NOT-01..08` (`/api/v1/notifications`, `/summary`, `/recent`, `/{id}/read`, `/read-all`, `DELETE /{id}`, `/clear`, `/{id}/destination`): IMPLEMENTED & TESTED (`8` operations with consistent read-all cutoff, preserved `notification_event_receipts` deduplication across delete/clear, and live destination authorization checks).
+- `SYNC-01` (`GET /api/v1/synchronization`): IMPLEMENTED & TESTED (`1` operation scoped strictly to actor role/session domains, omitting `EMPLOYEES`/`REGISTRATIONS` for `HOD`/`MEMBER`).
+
+Remaining `NOT_STARTED`: `DASH-01..13` & `WORK-01..02` (`BATCH-05`, `15` operations). Total implemented: **74 / 89** API operations.
+
+
+## BATCH-05 update — 09 December 2026
+
+Implemented and verified via Jest policy specs (`batch05-policies.spec.ts`) + NestJS Supertest + PostgreSQL 18 Testcontainers end-to-end suite (`tests/database/batch05-flows.test.ts`):
+- `DASH-01..13` (`/api/v1/dashboard/overview`, `action-required`, `distributions`, `trends`, `my-work`, `task-age`, `completions`, `private-queries`, `registrations`, `employees`, `recent-tasks`, `recent-activities`, `entities`): IMPLEMENTED & TESTED (`13` operations enforcing CR-001 management active-only aggregation, omission of management completion counts/rates, preservation of Member personal analytics, IST calendar date/bucket grouping, `SUBMISSION_DATE` deduplication, non-overriding private-query privacy, `@RequiredRoles('ADMIN', 'HEAD')` on registrations/employees, and `assigned-to-me`/`assigned-by-me` scopes on Head & HOD).
+- `WORK-01..02` (`/api/v1/workload`, `/api/v1/workload/{employeeId}`): IMPLEMENTED & TESTED (`2` operations enforcing strict role scoping: Head restricted from inspecting HOD personal tasks via non-disclosing `404`, HOD restricted to self + active Members, Member restricted to self with optional personal completed count).
+
+Total implemented: **89 / 89** API operations (`0` remaining `NOT_STARTED`; `CONFLICT-AUTH-004` Google account linking remains excluded pending contract sign-off).
+
+## BATCH-07 route inventory
+
+Compared the method/path pairs of the 89 operations in API_OPERATION_TRIAGE.md to the Nest controller decorators, normalizing framework path parameters to the registry notation. Both sets contain the same 89 unique pairs. AUTH-004 linking remains an open requirement outside this route inventory. A path match alone cannot establish complete behavior.

@@ -1,0 +1,23 @@
+{
+  "name": "@tasky/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --environment jsdom"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-table": "^9.3.1",
+    "@tasky/config": "workspace:*",
+    "@tasky/contracts": "workspace:*",
+    "@tasky/utils": "workspace:*",
+    "lucide-react": "^1.89.0",
+    "react-hook-form": "^7.93.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

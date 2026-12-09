@@ -1,0 +1,13 @@
+{
+  "scope": "Focused CD-00 requirement graph, not whole-corpus coverage",
+  "files": [
+    "/Users/mac/Desktop/Tasky/Task Document/System Architecture(LLD)/v1.1/Master LLD v1.1.md",
+    "/Users/mac/Desktop/Tasky/API Documentation/v1.1/API_DES_001_REVISED_v1.1.md",
+    "/Users/mac/Desktop/Tasky/Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md"
+  ],
+  "uncached": [
+    "/Users/mac/Desktop/Tasky/Task Document/System Architecture(LLD)/v1.1/Master LLD v1.1.md",
+    "/Users/mac/Desktop/Tasky/API Documentation/v1.1/API_DES_001_REVISED_v1.1.md",
+    "/Users/mac/Desktop/Tasky/Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md"
+  ]
+}

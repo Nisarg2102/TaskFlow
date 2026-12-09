@@ -1,0 +1,152 @@
+[
+  {
+    "table": "account_identities",
+    "source_start_line": 242,
+    "source_end_line": 289,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "accounts",
+    "source_start_line": 290,
+    "source_end_line": 366,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "password_credentials",
+    "source_start_line": 367,
+    "source_end_line": 419,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "google_identities",
+    "source_start_line": 420,
+    "source_end_line": 465,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "sessions",
+    "source_start_line": 466,
+    "source_end_line": 530,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "otp_challenges",
+    "source_start_line": 531,
+    "source_end_line": 613,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "email_change_requests",
+    "source_start_line": 614,
+    "source_end_line": 683,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "registration_requests",
+    "source_start_line": 684,
+    "source_end_line": 776,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "tasks",
+    "source_start_line": 777,
+    "source_end_line": 924,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "assignment_relationships",
+    "source_start_line": 925,
+    "source_end_line": 1000,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "task_reassignment_history",
+    "source_start_line": 1001,
+    "source_end_line": 1055,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "completion_submissions",
+    "source_start_line": 1056,
+    "source_end_line": 1155,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "task_queries",
+    "source_start_line": 1156,
+    "source_end_line": 1259,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "query_replies",
+    "source_start_line": 1260,
+    "source_end_line": 1323,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "notifications",
+    "source_start_line": 1324,
+    "source_end_line": 1452,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "notification_effect_tasks",
+    "source_start_line": 1453,
+    "source_end_line": 1490,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "notification_event_receipts",
+    "source_start_line": 1491,
+    "source_end_line": 1537,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "email_outbox",
+    "source_start_line": 1538,
+    "source_end_line": 1644,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "email_delivery_attempts",
+    "source_start_line": 1645,
+    "source_end_line": 1720,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "synchronization_revisions",
+    "source_start_line": 1721,
+    "source_end_line": 1788,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "idempotency_records",
+    "source_start_line": 1789,
+    "source_end_line": 1858,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "rate_limit_counters",
+    "source_start_line": 1859,
+    "source_end_line": 1924,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "employee_deletion_records",
+    "source_start_line": 1925,
+    "source_end_line": 1977,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "task_deletion_records",
+    "source_start_line": 1978,
+    "source_end_line": 2032,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  },
+  {
+    "table": "deletion_reconciliation_records",
+    "source_start_line": 2033,
+    "source_end_line": 2108,
+    "note": "Original dictionary; apply TECH-REC-001 SCHEMA_CONTRACT_AMENDMENTS and TECH-REC-002 HISTORICAL_TASK_CONTRACTS; full field crosswalk not verified"
+  }
+]

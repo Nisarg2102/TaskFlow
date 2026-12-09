@@ -1,0 +1,397 @@
+[
+  {
+    "path": "API Documentation/API Documentation.rtf",
+    "sha256": "fc0a4e1a93a75a1a9bd952fd273755d7cd86bf69303068c3975ea553c443d0ba",
+    "coverage": "complete API text review and registry extraction"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/Codex Devlopment Planning and Implemetation Strategies.rtf",
+    "sha256": "899ac1d8a904ef249bc0a0076092d0048c8af96924c30c90c11a6f5a33197147",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Database design/02 Conceptual Design and ERD/SUPPLIED_ERD.png",
+    "sha256": "7cdd5395f42aa1198998f829aa58702054e97eae6c4a1baa276dd0a2f7a65292",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Non functional Requirements/Non functional requirements.rtf",
+    "sha256": "922088aef51fd989ae02a4f836c4487b09bbd410976e00c75363d622c642f463",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Project Structure and Codebase Architecture/Project structure and Codebas Architecture.rtf",
+    "sha256": "78222f5fcfed302c3a56915568c659f95d2ac1b1ad8f95228af5fbcb67440762",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Security Architecture and Design/Security and Architecture.rtf",
+    "sha256": "ae76bf759633f8b85e30ba9f54edc07ee00c37d4da3d64041bc4a66cb8310ddc",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "System Architecture(HLD)/System Architecture.rtf",
+    "sha256": "bf612a5bef1528c67454a5fcdf9e748358ce5a2838bff0d4627103146ca4a016",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "System Architecture(LLD)/System Architecture(LLD).rtf",
+    "sha256": "8a83a21b4b44b9e775db59714dfbecbae8da1cc37e7de2392083fac43143c059",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Admin pages content.rtf",
+    "sha256": "7e2172b1de6d557ff086765499a69a53a99c97a2da5aaf092eccd879e854e81d",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Approval Workflow.rtf",
+    "sha256": "be635e8c6fb6eac61ddf91dd39753362c6e0c3c7fc5a8597ccfb0e95d6859f25",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Approval.png",
+    "sha256": "e53b455add17eec3d168b70bc8a3a819a12b1a874ebb0848d54db2bb8eebe193",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Dashboard Functionalities.rtf",
+    "sha256": "7bf682a8145c79fbd212ddc8dd3e38c0f979b50231511393be87a4744a15c0bd",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Default account Profile modification.png",
+    "sha256": "b91cdf6cadf9caba13e218cb2e7a8453467017c2497c9e2e87f37b1ed0e975a9",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Employ Management Work Flow.rtf",
+    "sha256": "533e4b426ca8523943b3a4c659ceb048fc8eaaee7d7fab783405c0de06583163",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Employee Deletion and Transfer task.png",
+    "sha256": "087bacee1a08887a0e3ee075b38d8e977250c673d25bb64da47bb7a0289d19b5",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Employee Management.png",
+    "sha256": "0f693c94c534345e068dc3dc2cbc2b04765385da26daf027971a82dcf5919363",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Exceptional WorkFlow.rtf",
+    "sha256": "581e61be113513be4452c487fe6191b9349e0d23f5ac26c791a90842ea33a8ed",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Hod pages content.rtf",
+    "sha256": "6b02e66b058f56db5c2d45968eb621e6d13ed9dc76048f0f5c1bcb43f8583df4",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Hod(head) pages content.rtf",
+    "sha256": "0ca7b6a64e7c370b4b0f826dca719fa682ed8f1030fb406f0220958f3a6305e8",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Login Workflow.rtf",
+    "sha256": "c64550f4d57813b14c5a642888596aed78fbe2271e48ad5403dfa0a4b2f588cd",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Login.png",
+    "sha256": "919b02735c4c4905e09eee8a609226802a1bc04445f9582f144b02faddd2c63b",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Member pages content.rtf",
+    "sha256": "e13078ce28512d51a69e6854f2a4b5b138ebbf8025fec4a1e452996bd2ed611f",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/My profile Management.rtfd/TXT.rtf",
+    "sha256": "a85a966ef920287e82020f626b463f661e097a8d9f91970fcc9f17badab71946",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/My profile Management.rtfd/mermaid-diagram (9).png",
+    "sha256": "8ef2668c598ccd37ee18dce0035291bd0149f3cfc06ba12adf6206081384448f",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Notification Workflow.rtf",
+    "sha256": "180d0ab707e41fc20dadcc00bd928a24e08460e5cdd0aeba65d4f21b30fa4f62",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Pages for roles.png",
+    "sha256": "bc1da15ffb84de99c3715fa5e1f145479e11d407934203a9630235b52a289f42",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Query reply Work Flow.rtf",
+    "sha256": "172236109e03ea215b86b235b6c943aaca4fd329ba90b7e17e824fcdf681897f",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Query reply.png",
+    "sha256": "e9e4286ac3b6b7fb12d4409a5f8c14bf84234c7a4d0bff8e29cd78d20cc27052",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Query.rtf",
+    "sha256": "d705336ba9f07b13b824991570d2317e4ccde7f4fe3afaa3d728048e0eb3bc4a",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Registration Exceptional.png",
+    "sha256": "4a33c15d1b53d3d0bc840a58723cc3cc5dcea1c2ccb2088273206a34f7a9402e",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Registration exceptional Work Flow.rtf",
+    "sha256": "e933cc63cb4d6467e50fc358a4f0160f432efa6d7581bf17687245d0bdf2d388",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Request Log.rtf",
+    "sha256": "5320a8fec69e0da34d3298de494403b6f6259efb6b1ec1a0301ef9495b4b0150",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Roles.png",
+    "sha256": "ff59133f4c8f80d371ddd345db015ba20a0893a3c88b3c1b85be09499dc841cd",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Task Completion Verification.png",
+    "sha256": "3f6561f79d7104118fa640cc72a38f959141acfdbead95ea5ed96027ca68da1a",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Task Completion verification work flow.rtf",
+    "sha256": "3d339e98e62e0586fd03117b32b6dd86568034d45c915cedbeda34c9b6abb176",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Task Deletion Work Flow.rtf",
+    "sha256": "4a0cd1f013e218e6dd05d02393612a001b0284865f3c55851e935e4fac0374e9",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Task Deletion.png",
+    "sha256": "c705b2baa96c697ea49209034d185155f69f47e34193dc513090800ec3b82dbb",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Task Editing.png",
+    "sha256": "825de11b25ae3ec155f91aa9f463166211a71e7fb9a1f11ac5d22eb5188c08f2",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/Task editing Work flow.rtf",
+    "sha256": "a45d7df9d305637732631b233ef45a6d5cc9c56d85d0cbac1b267e90a515918c",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/TaskAssignment.png",
+    "sha256": "8a20739fcd655bc381d492624e1b1a340b3e06c5a66d0de8fef4cb9cead41b2c",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Task Document/TaskAssignmentWorkFlow.rtf",
+    "sha256": "9a1c76eb49a08f1dda31443f74b84aedb09ce3d3d9c1e6e3cce7745f9dc6833e",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/TaskLog.rtf",
+    "sha256": "9a5780f119652a71d820441ee57e595caa18450cdc060f83b369b34f41f8791c",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/Task_Assignment_and_Visibility_Permissions.docx",
+    "sha256": "10425ab13e68ec8d0c8705a6054942d6070e7c9c13db35ab5feeccf1ae8dab21",
+    "coverage": "permission text read; visual layout not reviewed"
+  },
+  {
+    "path": "Task Document/change password Flow.rtf",
+    "sha256": "c54e2cc4839a76e6332a87e01226e685847f736f186ec7c78e650e4aea287e0c",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "Task Document/change password in profile.png",
+    "sha256": "6e9a14091a2d9dd99346759a27600c50a4ece6ceb4f78071993ef5925905b1c0",
+    "coverage": "inventoried image; not visually re-reviewed this pass"
+  },
+  {
+    "path": "Technology stack/Technology Stack.rtf",
+    "sha256": "817b0348699b1799116d07a7373975f5ef068c6d6e64f180eac7e5f3b33fb452",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/admin_dashboard/code.html",
+    "sha256": "b59227507f09b1174cfe6c2c1eddaf6c68f1f03402651d11125c49ac7fc22c9f",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/admin_dashboard_mobile/code.html",
+    "sha256": "1671b4d89c6da9e8d8e9fa11a376279f84f62b4f117dd68decd9c0fbf782b1bc",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/employee_management/code.html",
+    "sha256": "3b4aa78b819246a9ba5f6f84e88a00d89e6df0f83ce583b1b170086a427b392b",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/employee_management_mobile/code.html",
+    "sha256": "b65032e09085fe5c7d28f8f44675717c015d6c77da882a97befd605a879aa7c0",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/employee_operations_mobile/code.html",
+    "sha256": "2dbd1e7bfafc98b714b6906c87aa6cb160131b1aaac8c0561041ec72404917a1",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/employee_role_deletion_operations/code.html",
+    "sha256": "8187b9deeabd579e11f2030743c80a98c8a434bf1437cbf6c108e0c0dd4a396d",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/forgot_reset_password/code.html",
+    "sha256": "89db4fecbf2561757efe8e04da050ffda0173d9f306d52f8a555624a365c135c",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/forgot_reset_password_mobile/code.html",
+    "sha256": "d0c366c375b8c4f227dd573aa8f5263e0887fd77b5c129eabd21d307927fd12a",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/generate_task/code.html",
+    "sha256": "ba4249f2eb155d883f27f77d9da23adc85eeff0f7115f465eedf2372687dfa12",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/generate_task_mobile/code.html",
+    "sha256": "e4fc2a89ce5d8e4a8067cedd28f53de01503d46e4dc50b4cbf289c4ef4e902dd",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/hod_dashboard/code.html",
+    "sha256": "a38c359cb64f5627d4ac51ba8a5857069e6b4c820a9073f86f470b11380e3cc3",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/hod_dashboard_mobile/code.html",
+    "sha256": "daab07134627992318847b7ee0d785aadfcc068d92fa817669da67fd576a7d93",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/hod_head_dashboard/code.html",
+    "sha256": "b8e1fe3e61d60d8966985719aa4eaa0f63849a90ce43573180a239bef52e2385",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/hod_head_dashboard_mobile/code.html",
+    "sha256": "c1184d393cf2e4bd7e994ad987a9e54e08385d158d5dbb2fc531e2b95640c44c",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/login/code.html",
+    "sha256": "f330ce3b7ad8b5994da6dd586e10973d99a336d37894e6fed82e09b14bd6daf7",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/login_mobile/code.html",
+    "sha256": "3dc3cf0ef761cfc3068f049ee07e4cc3d63ed75d23726ea4d8f9e758ed31e087",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/member_dashboard_mobile/code.html",
+    "sha256": "04a2b33ef44a058353401cedb901d1926dc90f35c188336fd72d0a1d7f6087ff",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/my_profile/code.html",
+    "sha256": "6d020e03a1276b711cb179b78445204e709368beddb0268e9145a3a715483b00",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/my_profile_mobile/code.html",
+    "sha256": "b5a23b87fa37095a4ee0446c5027792484d5c0c7e89e297086e4044b2fc30402",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/my_tasks/code.html",
+    "sha256": "7189a5045ca9dc19ee1d420874e0b680ceb479632674c46b2626bb521434eb68",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/my_tasks_mobile/code.html",
+    "sha256": "9d853c9555f025fcdc29ea1721e79450ad3c20c1ce658f24e7529558a771aef4",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/notifications/code.html",
+    "sha256": "4be76d5b5a5ae2d3a712e8fe18e09075fc0fa94240554bf4f2a082d04814ef03",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/notifications_mobile/code.html",
+    "sha256": "ca33842b6fc0e4cf52dd7f4ea4228902a8d110216d86a11143763816c8eed221",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/registration/code.html",
+    "sha256": "30b7e15c567cc0e8bdbcaffc7d3f1c4b09603d156c6037f64abf0ffaeda6a717",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/registration_mobile/code.html",
+    "sha256": "94d48225db4c9549431b992ae89a1513eca575edf2398bf0150e1aab491adfa8",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/request_log/code.html",
+    "sha256": "eb87628535de64986ae7ae0b8b6a2abe999f98216742773cad3d3b4a33921cde",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/request_log_mobile/code.html",
+    "sha256": "e54cb4f4c0601d6e80775d3dbb7364adc313bc349317921c5c93f99a90f1cc3d",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/task_details/code.html",
+    "sha256": "18460686793df2affc0706fd146b6e04bc4b691b22f145ccb5dbe702d52d98cf",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/task_details_mobile/code.html",
+    "sha256": "5a07528e0571c70ee9f29754647bd42614dae674f790b4559ee1cdee9fccc36a",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/task_log/code.html",
+    "sha256": "3e4df239c66a06af5c200842ec399b552cbe5ae93a789464394d9f68fc574566",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/task_log_mobile/code.html",
+    "sha256": "9c7a44a270229dc05176904bbfa1cbd1e98b9bda1237d42d9370cd64cfba68d8",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/task_operations_mobile/code.html",
+    "sha256": "c7ec2ac4ab376354df50e4eb9ffe87f28283f5aea94337017aafe6efae1abd40",
+    "coverage": "text extracted and targeted requirements scan"
+  },
+  {
+    "path": "stitch_tasky/task_operations_verification/code.html",
+    "sha256": "41342e2886c199109dcdd70ccff9b3c0f4f0969f50c5c2e2a8feb6c9bd2d3351",
+    "coverage": "text extracted and targeted requirements scan"
+  }
+]

@@ -1,0 +1,11 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+allowBuilds:
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  prisma: true
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false

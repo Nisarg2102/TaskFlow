@@ -1,0 +1,15 @@
+flowchart TD
+  A[Under Review submission] --> B{Eligible current assigner accepts?}
+  B -->|Reject| C[Reopened and active]
+  B -->|Accept| D[Lock identities accounts and task in canonical order]
+  D --> E{Submitter live?}
+  E -->|Yes| F[Capture live name and role at acceptance]
+  E -->|No| G[Validate retained deletion evidence]
+  G -->|Missing| H[Fail without partial changes]
+  G -->|Valid| I[Persist accepted snapshots and Completed state]
+  F --> I
+  I --> J[Commit effects revisions and idempotent result]
+  J --> K[Remove from active management totals]
+  J --> L[Authorized read-only completed history]
+  L --> M[Private queries require original participation too]
+  L --> N[Employee deletion preserves history and revokes live access]

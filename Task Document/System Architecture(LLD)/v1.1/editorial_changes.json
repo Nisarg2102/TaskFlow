@@ -1,0 +1,6 @@
+[
+  "COR-001: corrected two illustrative password character counts; policy unchanged.",
+  "COR-007 \u00a7\u00a719\u201320: issue initial OTP during initiation; persist outbox atomically; verify both expiries and authority inside final transaction; controlled resend only.",
+  "COR-010 \u00a7\u00a711,41,42,51\u201353,55,56: replaced post-commit creation wording with pre-commit persistence and post-commit visibility/delivery.",
+  "COR-010 \u00a7\u00a7141\u2013156: replaced truncated ending with supplied final reconciliation, including TC-165\u2013176 and outstanding design/implementation/production gates."
+]

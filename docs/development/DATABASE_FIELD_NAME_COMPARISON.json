@@ -1,0 +1,227 @@
+[
+  {
+    "table": "account_identities",
+    "dictionary_field_count": 3,
+    "prisma_registry_field_count": 3,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 12,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "accounts",
+    "dictionary_field_count": 12,
+    "prisma_registry_field_count": 12,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 13,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "password_credentials",
+    "dictionary_field_count": 4,
+    "prisma_registry_field_count": 4,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 14,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "google_identities",
+    "dictionary_field_count": 5,
+    "prisma_registry_field_count": 5,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 15,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "sessions",
+    "dictionary_field_count": 10,
+    "prisma_registry_field_count": 10,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 16,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "otp_challenges",
+    "dictionary_field_count": 13,
+    "prisma_registry_field_count": 13,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 17,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "email_change_requests",
+    "dictionary_field_count": 13,
+    "prisma_registry_field_count": 13,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 18,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "registration_requests",
+    "dictionary_field_count": 12,
+    "prisma_registry_field_count": 12,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 19,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "tasks",
+    "dictionary_field_count": 17,
+    "prisma_registry_field_count": 17,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 20,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "assignment_relationships",
+    "dictionary_field_count": 8,
+    "prisma_registry_field_count": 8,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 21,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "task_reassignment_history",
+    "dictionary_field_count": 8,
+    "prisma_registry_field_count": 8,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 22,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "completion_submissions",
+    "dictionary_field_count": 12,
+    "prisma_registry_field_count": 12,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 23,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "task_queries",
+    "dictionary_field_count": 16,
+    "prisma_registry_field_count": 16,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 24,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "query_replies",
+    "dictionary_field_count": 6,
+    "prisma_registry_field_count": 6,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 25,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "notifications",
+    "dictionary_field_count": 17,
+    "prisma_registry_field_count": 17,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 26,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "notification_effect_tasks",
+    "dictionary_field_count": 2,
+    "prisma_registry_field_count": 2,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 27,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "notification_event_receipts",
+    "dictionary_field_count": 5,
+    "prisma_registry_field_count": 5,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 28,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "email_outbox",
+    "dictionary_field_count": 21,
+    "prisma_registry_field_count": 21,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 29,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "email_delivery_attempts",
+    "dictionary_field_count": 12,
+    "prisma_registry_field_count": 12,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 30,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "synchronization_revisions",
+    "dictionary_field_count": 4,
+    "prisma_registry_field_count": 4,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 31,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "idempotency_records",
+    "dictionary_field_count": 14,
+    "prisma_registry_field_count": 14,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 32,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "rate_limit_counters",
+    "dictionary_field_count": 9,
+    "prisma_registry_field_count": 9,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 33,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "employee_deletion_records",
+    "dictionary_field_count": 9,
+    "prisma_registry_field_count": 9,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 34,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "task_deletion_records",
+    "dictionary_field_count": 9,
+    "prisma_registry_field_count": 9,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 35,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  },
+  {
+    "table": "deletion_reconciliation_records",
+    "dictionary_field_count": 11,
+    "prisma_registry_field_count": 11,
+    "dictionary_only": [],
+    "prisma_only": [],
+    "prisma_section": 36,
+    "review_status": "AUTOMATED_NAME_COMPARISON_ONLY"
+  }
+]

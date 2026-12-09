@@ -1,0 +1,317 @@
+import { execFile } from 'node:child_process';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { GenericContainer, Wait } from 'testcontainers';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { seedTestBaseline } from '../../packages/database/prisma/seed/test.seed';
+import { createManagedDatabaseClient } from '../../packages/database/src';
+import { ForbiddenError } from '../../apps/api/src/common/errors';
+import { CryptographyService } from '../../apps/api/src/infrastructure/cryptography/cryptography.service';
+import { DatabaseService } from '../../apps/api/src/infrastructure/database/database.service';
+import { EmailOutboxService } from '../../apps/api/src/infrastructure/email-outbox/email-outbox.service';
+import { IdempotencyRepository } from '../../apps/api/src/infrastructure/idempotency/idempotency.repository';
+import { IdempotencyService } from '../../apps/api/src/infrastructure/idempotency/idempotency.service';
+import { RequestFingerprintService } from '../../apps/api/src/infrastructure/idempotency/request-fingerprint.service';
+import { NotificationEventService } from '../../apps/api/src/infrastructure/notifications/notification-event.service';
+import { RATE_LIMIT_POLICIES } from '../../apps/api/src/infrastructure/rate-limiting/rate-limit-policy.registry';
+import { RateLimitService } from '../../apps/api/src/infrastructure/rate-limiting/rate-limit.service';
+import { SynchronizationRevisionService } from '../../apps/api/src/infrastructure/synchronization/synchronization-revision.service';
+import { LockOrderService } from '../../apps/api/src/infrastructure/transactions/lock-order.service';
+import { TransactionCoordinator } from '../../apps/api/src/infrastructure/transactions/transaction-coordinator';
+import { TransactionRetryService } from '../../apps/api/src/infrastructure/transactions/transaction-retry.service';
+import { WorkerDatabaseService } from '../../apps/worker/src/infrastructure/database/worker-database.service';
+import { WorkerLoggerService } from '../../apps/worker/src/infrastructure/logging/worker-logger.service';
+import { EmailOutboxProcessor } from '../../apps/worker/src/jobs/email-delivery/email-outbox.processor';
+import { EmailOutboxWorkerRepository } from '../../apps/worker/src/jobs/email-delivery/email-outbox.repository';
+import { EmailRetryService } from '../../apps/worker/src/jobs/email-delivery/email-retry.service';
+import { DevelopmentOnlyEmailProvider } from '../../apps/worker/src/providers/email/development-email.provider';
+
+const execFileAsync = promisify(execFile);
+
+describe('CD-04 transactional effects, idempotency, rate limiting, and worker processing', () => {
+  let container: Awaited<ReturnType<GenericContainer['start']>>;
+  let databaseUrl: string;
+  let dbService: DatabaseService;
+  let workerDb: WorkerDatabaseService;
+  let coordinator: TransactionCoordinator;
+  let idempotency: IdempotencyService;
+  let notifications: NotificationEventService;
+  let emailOutbox: EmailOutboxService;
+  let syncRevisions: SynchronizationRevisionService;
+  let rateLimits: RateLimitService;
+  let workerProcessor: EmailOutboxProcessor;
+  let devEmailProvider: DevelopmentOnlyEmailProvider;
+
+  beforeAll(async () => {
+    const password = randomBytes(24).toString('hex');
+    container = await new GenericContainer('postgres:18')
+      .withEnvironment({
+        POSTGRES_DB: 'tasky_cd04_test',
+        POSTGRES_USER: 'postgres',
+        POSTGRES_PASSWORD: password,
+      })
+      .withExposedPorts(5432)
+      .withWaitStrategy(
+        Wait.forLogMessage('database system is ready to accept connections', 2),
+      )
+      .start();
+
+    const host = container.getHost();
+    const port = container.getMappedPort(5432);
+    databaseUrl = `postgresql://postgres:${password}@${host}:${port}/tasky_cd04_test`;
+
+    const databasePkgDir = resolve(__dirname, '../../packages/database');
+    await execFileAsync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
+      cwd: databasePkgDir,
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+    });
+
+    const seedClient = createManagedDatabaseClient({
+      connectionString: databaseUrl,
+    });
+    await seedTestBaseline(seedClient.prisma);
+    await seedClient.disconnect();
+
+    dbService = new DatabaseService(databaseUrl);
+    coordinator = new TransactionCoordinator(
+      dbService,
+      new TransactionRetryService(),
+    );
+    idempotency = new IdempotencyService(
+      new IdempotencyRepository(),
+      new RequestFingerprintService(),
+    );
+    notifications = new NotificationEventService();
+    emailOutbox = new EmailOutboxService(new CryptographyService());
+    syncRevisions = new SynchronizationRevisionService(new LockOrderService());
+    rateLimits = new RateLimitService(dbService);
+
+    workerDb = new WorkerDatabaseService(databaseUrl);
+    devEmailProvider = new DevelopmentOnlyEmailProvider();
+    workerProcessor = new EmailOutboxProcessor(
+      new EmailOutboxWorkerRepository(workerDb),
+      new EmailRetryService(),
+      workerDb,
+      new WorkerLoggerService(),
+      devEmailProvider,
+    );
+  });
+
+  afterAll(async () => {
+    if (workerDb) await workerDb.onModuleDestroy();
+    if (dbService) await dbService.onModuleDestroy();
+    if (container) await container.stop();
+  });
+
+  it('commits notifications, receipts, outbox, sync revisions, and idempotency atomically and replays safely', async () => {
+    const admin = await dbService.getReadClient().account.findFirstOrThrow({
+      where: { role: 'ADMIN', isSystemAccount: true },
+    });
+    const idemKey = randomUUID();
+    const eventId = randomUUID();
+    const outboxKey = randomBytes(32);
+
+    const runOp = () =>
+      coordinator.run(async (ctx) =>
+        idempotency.execute({
+          ctx,
+          actorIdentityId: admin.id,
+          scopeType: 'ACCOUNT',
+          scopeFingerprint: admin.id,
+          operation: 'test.cd04.effect',
+          idempotencyKey: idemKey,
+          canonicalPayload: { target: 'demo', count: 1 },
+          revalidateAuthorization: async () => undefined,
+          execute: async () => {
+            await notifications.emitInTransaction(ctx, {
+              recipientAccountId: admin.id,
+              recipientIdentityId: admin.id,
+              businessEventId: eventId,
+              eventType: 'PASSWORD_CHANGED',
+              category: 'ACCOUNT_SECURITY',
+              title: 'Password updated',
+              summary: 'Your password was updated.',
+              destinationType: 'ACCOUNT_SECURITY',
+            });
+            await emailOutbox.enqueueInTransaction(ctx, {
+              businessEventId: eventId,
+              recipientIdentityId: admin.id,
+              eventType: 'PASSWORD_CHANGED',
+              destinationEmail: admin.email,
+              payload: { kind: 'alert' },
+              protectedPayloadPlaintext: JSON.stringify({ secretNote: 'ok' }),
+              encryptionKey: outboxKey,
+            });
+            await syncRevisions.incrementInTransaction(ctx, [
+              { accountId: admin.id, domain: 'NOTIFICATIONS' },
+              { accountId: admin.id, domain: 'PROFILE' },
+            ]);
+            return {
+              responseStatus: 200,
+              businessEventId: eventId,
+              safeResult: { ok: true },
+            };
+          },
+        }),
+      );
+
+    const first = await runOp();
+    expect(first.replayed).toBe(false);
+    expect(first.data).toEqual({ ok: true });
+
+    const replay = await runOp();
+    expect(replay.replayed).toBe(true);
+    expect(replay.data).toEqual({ ok: true });
+
+    // No duplicate effects created on replay
+    const notifCount = await dbService.getReadClient().notification.count({
+      where: { businessEventId: eventId },
+    });
+    const receiptCount = await dbService
+      .getReadClient()
+      .notificationEventReceipt.count({
+        where: { businessEventId: eventId },
+      });
+    const outboxCount = await dbService.getReadClient().emailOutbox.count({
+      where: { businessEventId: eventId },
+    });
+    const rev = await dbService
+      .getReadClient()
+      .synchronizationRevision.findUniqueOrThrow({
+        where: {
+          accountId_domain: { accountId: admin.id, domain: 'NOTIFICATIONS' },
+        },
+      });
+    expect(notifCount).toBe(1);
+    expect(receiptCount).toBe(1);
+    expect(outboxCount).toBe(1);
+    expect(rev.revision).toBe(1n);
+
+    // Different payload with same idempotency key conflicts with 409
+    await expect(
+      coordinator.run(async (ctx) =>
+        idempotency.execute({
+          ctx,
+          actorIdentityId: admin.id,
+          scopeType: 'ACCOUNT',
+          scopeFingerprint: admin.id,
+          operation: 'test.cd04.effect',
+          idempotencyKey: idemKey,
+          canonicalPayload: { target: 'different', count: 2 },
+          revalidateAuthorization: async () => undefined,
+          execute: async () => ({
+            responseStatus: 200,
+            safeResult: { ok: false },
+          }),
+        }),
+      ),
+    ).rejects.toMatchObject({
+      code: 'IDEMPOTENCY_PAYLOAD_CONFLICT',
+      httpStatus: 409,
+    });
+
+    // Replay authorization failure blocks replay
+    await expect(
+      coordinator.run(async (ctx) =>
+        idempotency.execute({
+          ctx,
+          actorIdentityId: admin.id,
+          scopeType: 'ACCOUNT',
+          scopeFingerprint: admin.id,
+          operation: 'test.cd04.effect',
+          idempotencyKey: idemKey,
+          canonicalPayload: { target: 'demo', count: 1 },
+          revalidateAuthorization: async () => {
+            throw new ForbiddenError('Revoked');
+          },
+          execute: async () => ({
+            responseStatus: 200,
+            safeResult: { ok: true },
+          }),
+        }),
+      ),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN', httpStatus: 403 });
+
+    // Worker processes the queued outbox event and clears protected payload
+    const processed = await workerProcessor.runPollCycle('worker-test-1');
+    expect(processed).toBe(1);
+    expect(devEmailProvider.sentMessages).toHaveLength(1);
+    const outboxRow = await dbService
+      .getReadClient()
+      .emailOutbox.findFirstOrThrow({
+        where: { businessEventId: eventId },
+      });
+    expect(outboxRow.status).toBe('ACCEPTED');
+    expect(outboxRow.protectedPayload).toBeNull();
+  });
+
+  it('rolls back all local effects when transaction fails', async () => {
+    const admin = await dbService.getReadClient().account.findFirstOrThrow({
+      where: { role: 'ADMIN', isSystemAccount: true },
+    });
+    const failingEventId = randomUUID();
+    const failingKey = randomUUID();
+
+    await expect(
+      coordinator.run(async (ctx) =>
+        idempotency.execute({
+          ctx,
+          actorIdentityId: admin.id,
+          scopeType: 'ACCOUNT',
+          scopeFingerprint: admin.id,
+          operation: 'test.cd04.rollback',
+          idempotencyKey: failingKey,
+          canonicalPayload: { fail: true },
+          revalidateAuthorization: async () => undefined,
+          execute: async () => {
+            await notifications.emitInTransaction(ctx, {
+              recipientAccountId: admin.id,
+              recipientIdentityId: admin.id,
+              businessEventId: failingEventId,
+              eventType: 'PASSWORD_CHANGED',
+              category: 'ACCOUNT_SECURITY',
+              title: 'Should roll back',
+              summary: 'Should roll back.',
+              destinationType: 'ACCOUNT_SECURITY',
+            });
+            await syncRevisions.incrementInTransaction(ctx, [
+              { accountId: admin.id, domain: 'AUTHORIZATION' },
+            ]);
+            throw new Error('Simulated downstream persistence failure');
+          },
+        }),
+      ),
+    ).rejects.toThrow('Simulated downstream persistence failure');
+
+    expect(
+      await dbService.getReadClient().notification.count({
+        where: { businessEventId: failingEventId },
+      }),
+    ).toBe(0);
+    expect(
+      await dbService.getReadClient().notificationEventReceipt.count({
+        where: { businessEventId: failingEventId },
+      }),
+    ).toBe(0);
+    const authRev = await dbService
+      .getReadClient()
+      .synchronizationRevision.findUniqueOrThrow({
+        where: {
+          accountId_domain: { accountId: admin.id, domain: 'AUTHORIZATION' },
+        },
+      });
+    expect(authRev.revision).toBe(0n);
+  });
+
+  it('enforces PostgreSQL rate-limit counters atomically', async () => {
+    const fp = randomBytes(16).toString('hex');
+    const policy = { ...RATE_LIMIT_POLICIES.AUTH_LOGIN_EMAIL, maxRequests: 2 };
+    await rateLimits.enforce(policy, fp);
+    await rateLimits.enforce(policy, fp);
+    await expect(rateLimits.enforce(policy, fp)).rejects.toMatchObject({
+      code: 'RATE_LIMIT_EXCEEDED',
+      httpStatus: 429,
+    });
+  });
+});

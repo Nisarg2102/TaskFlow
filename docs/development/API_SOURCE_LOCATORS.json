@@ -1,0 +1,1427 @@
+[
+  {
+    "id": "AUTH-01",
+    "method": "GET",
+    "path": "/api/v1/auth/csrf",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 40. CSRF Token Retrieval",
+        "line": 988
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-02",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 41. Local Login",
+        "line": 1001
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-03",
+    "method": "GET",
+    "path": "/api/v1/auth/google",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 42. Google Authentication",
+        "line": 1031
+      },
+      {
+        "section": "## 42. Google Authentication",
+        "line": 1032
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-04",
+    "method": "GET",
+    "path": "/api/v1/auth/google/callback",
+    "access": "OAuth flow",
+    "references": [
+      {
+        "section": "## 42. Google Authentication",
+        "line": 1032
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-05",
+    "method": "GET",
+    "path": "/api/v1/auth/session",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "## 43. Session Retrieval",
+        "line": 1051
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-06",
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "## 44. Logout",
+        "line": 1071
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-07",
+    "method": "POST",
+    "path": "/api/v1/auth/reauthenticate",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "## 45. Recent Reauthentication",
+        "line": 1080
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "AUTH-08",
+    "method": "GET",
+    "path": "/api/v1/auth/google/reauthenticate",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "\u00a727 Authentication Endpoints",
+        "line": 562
+      },
+      {
+        "section": "\u00a745 Recent Reauthentication",
+        "line": 1078
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification"
+  },
+  {
+    "id": "REG-01",
+    "method": "POST",
+    "path": "/api/v1/registration/email/otp",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 46. Registration OTP Request",
+        "line": 1098
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-02",
+    "method": "POST",
+    "path": "/api/v1/registration/email/verify",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 47. Registration OTP Verification",
+        "line": 1113
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-03",
+    "method": "POST",
+    "path": "/api/v1/registration",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 46. Registration OTP Request",
+        "line": 1098
+      },
+      {
+        "section": "## 47. Registration OTP Verification",
+        "line": 1113
+      },
+      {
+        "section": "## 48. Local Registration",
+        "line": 1132
+      },
+      {
+        "section": "## 49. Google Registration Completion",
+        "line": 1172
+      },
+      {
+        "section": "## 51. Registration Reapplication",
+        "line": 1202
+      },
+      {
+        "section": "## 55. Registration Approval",
+        "line": 1257
+      },
+      {
+        "section": "## 56. Registration Rejection",
+        "line": 1278
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-04",
+    "method": "POST",
+    "path": "/api/v1/registration/google/complete",
+    "access": "Verified Google flow",
+    "references": [
+      {
+        "section": "## 49. Google Registration Completion",
+        "line": 1172
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-05",
+    "method": "GET",
+    "path": "/api/v1/registration/me",
+    "access": "Applicant",
+    "references": [
+      {
+        "section": "## 50. Applicant Registration Status",
+        "line": 1183
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-06",
+    "method": "POST",
+    "path": "/api/v1/registration/reapply",
+    "access": "Rejected applicant",
+    "references": [
+      {
+        "section": "## 51. Registration Reapplication",
+        "line": 1202
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-07",
+    "method": "GET",
+    "path": "/api/v1/registration-requests",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 52. Registration Request Listing",
+        "line": 1219
+      },
+      {
+        "section": "## 53. Registration Request Details",
+        "line": 1235
+      },
+      {
+        "section": "## 54. Registration History",
+        "line": 1252
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-08",
+    "method": "GET",
+    "path": "/api/v1/registration-requests/{requestId}",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 53. Registration Request Details",
+        "line": 1235
+      },
+      {
+        "section": "## 54. Registration History",
+        "line": 1252
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-09",
+    "method": "GET",
+    "path": "/api/v1/registration-requests/{requestId}/history",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 54. Registration History",
+        "line": 1252
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-10",
+    "method": "POST",
+    "path": "/api/v1/registration-requests/{requestId}/approve",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 55. Registration Approval",
+        "line": 1257
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REG-11",
+    "method": "POST",
+    "path": "/api/v1/registration-requests/{requestId}/reject",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 56. Registration Rejection",
+        "line": 1278
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REC-01",
+    "method": "POST",
+    "path": "/api/v1/auth/password-recovery/otp",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 57. Password Recovery OTP",
+        "line": 1292
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REC-02",
+    "method": "POST",
+    "path": "/api/v1/auth/password-recovery/verify",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 58. Password Recovery Verification",
+        "line": 1301
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "REC-03",
+    "method": "POST",
+    "path": "/api/v1/auth/password-recovery/reset",
+    "access": "Verified recovery flow",
+    "references": [
+      {
+        "section": "## 59. Password Reset",
+        "line": 1310
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-01",
+    "method": "GET",
+    "path": "/api/v1/profile",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 60. Personal Profile Retrieval",
+        "line": 1326
+      },
+      {
+        "section": "## 64. Pending Email Change Retrieval",
+        "line": 1396
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-02",
+    "method": "PATCH",
+    "path": "/api/v1/profile/name",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 61. Own Name Modification",
+        "line": 1349
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-03",
+    "method": "POST",
+    "path": "/api/v1/profile/password/change",
+    "access": "Local credential owner",
+    "references": [
+      {
+        "section": "## 62. Own Password Change",
+        "line": 1366
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-04",
+    "method": "POST",
+    "path": "/api/v1/profile/email-change",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 63. Own Email Change Initiation",
+        "line": 1384
+      },
+      {
+        "section": "## 65. Email Change OTP Request",
+        "line": 1411
+      },
+      {
+        "section": "## 66. Email Change Verification",
+        "line": 1422
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-05",
+    "method": "GET",
+    "path": "/api/v1/profile/email-change",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 64. Pending Email Change Retrieval",
+        "line": 1396
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-06",
+    "method": "POST",
+    "path": "/api/v1/profile/email-change/{changeId}/otp",
+    "access": "Affected employee",
+    "references": [
+      {
+        "section": "## 65. Email Change OTP Request",
+        "line": 1411
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "PRO-07",
+    "method": "POST",
+    "path": "/api/v1/profile/email-change/{changeId}/verify",
+    "access": "Affected employee",
+    "references": [
+      {
+        "section": "## 66. Email Change Verification",
+        "line": 1422
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-01",
+    "method": "GET",
+    "path": "/api/v1/employees",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 67. Employee Listing",
+        "line": 1445
+      },
+      {
+        "section": "## 68. Employee Details",
+        "line": 1457
+      },
+      {
+        "section": "## 71. Role Change Preview",
+        "line": 1486
+      },
+      {
+        "section": "## 73. Employee Deletion Preview",
+        "line": 1522
+      },
+      {
+        "section": "## 74. Employee Deletion Candidates",
+        "line": 1544
+      },
+      {
+        "section": "## 115. Employee Dashboard",
+        "line": 2173
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-02",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 68. Employee Details",
+        "line": 1457
+      },
+      {
+        "section": "## 71. Role Change Preview",
+        "line": 1486
+      },
+      {
+        "section": "## 73. Employee Deletion Preview",
+        "line": 1522
+      },
+      {
+        "section": "## 74. Employee Deletion Candidates",
+        "line": 1544
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-03",
+    "method": "PATCH",
+    "path": "/api/v1/employees/{employeeId}/name",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 69. Employee Name Modification",
+        "line": 1470
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-04",
+    "method": "POST",
+    "path": "/api/v1/employees/{employeeId}/email-change",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 70. Manager-Initiated Email Change",
+        "line": 1482
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-05",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}/role-change-preview",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 71. Role Change Preview",
+        "line": 1486
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-06",
+    "method": "POST",
+    "path": "/api/v1/employees/{employeeId}/role-change",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 72. Employee Role Change",
+        "line": 1507
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-07",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}/deletion-preview",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 73. Employee Deletion Preview",
+        "line": 1522
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-08",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}/deletion-candidates",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 74. Employee Deletion Candidates",
+        "line": 1544
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "EMP-09",
+    "method": "POST",
+    "path": "/api/v1/employees/{employeeId}/delete",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 75. Employee Deletion",
+        "line": 1561
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-01",
+    "method": "POST",
+    "path": "/api/v1/tasks",
+    "access": "A, H, D",
+    "references": [
+      {
+        "section": "## 77. Task Generation",
+        "line": 1650
+      },
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      },
+      {
+        "section": "## 85. Task Reassignment",
+        "line": 1767
+      },
+      {
+        "section": "## 87. Unassigned Task Recovery",
+        "line": 1797
+      },
+      {
+        "section": "## 90. Completion Submission",
+        "line": 1883
+      },
+      {
+        "section": "## 93. Completion Acceptance",
+        "line": 1931
+      },
+      {
+        "section": "## 94. Completion Rejection",
+        "line": 1953
+      },
+      {
+        "section": "## 96. Private Query Creation",
+        "line": 1972
+      },
+      {
+        "section": "## 101. Query Reply Creation",
+        "line": 2046
+      },
+      {
+        "section": "## 102. Query Resolution",
+        "line": 2065
+      },
+      {
+        "section": "## 103. Query Reopening",
+        "line": 2078
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-02",
+    "method": "GET",
+    "path": "/api/v1/tasks",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 7. API Versioning",
+        "line": 191
+      },
+      {
+        "section": "## 78. Task Log Retrieval",
+        "line": 1694
+      },
+      {
+        "section": "## 79. My Tasks Retrieval",
+        "line": 1698
+      },
+      {
+        "section": "## 80. Task Details",
+        "line": 1704
+      },
+      {
+        "section": "## 81. Assignment Candidates",
+        "line": 1708
+      },
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      },
+      {
+        "section": "## 84. Reassignment Candidates",
+        "line": 1758
+      },
+      {
+        "section": "## 86. Unassigned Task Recovery Candidates",
+        "line": 1789
+      },
+      {
+        "section": "## 91. Completion History",
+        "line": 1910
+      },
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      },
+      {
+        "section": "## 97. Private Query Listing",
+        "line": 1997
+      },
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      },
+      {
+        "section": "## 139. Offset Pagination",
+        "line": 2463
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-03",
+    "method": "GET",
+    "path": "/api/v1/tasks/my",
+    "access": "H, D, M",
+    "references": [
+      {
+        "section": "## 79. My Tasks Retrieval",
+        "line": 1698
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-04",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 80. Task Details",
+        "line": 1704
+      },
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      },
+      {
+        "section": "## 84. Reassignment Candidates",
+        "line": 1758
+      },
+      {
+        "section": "## 86. Unassigned Task Recovery Candidates",
+        "line": 1789
+      },
+      {
+        "section": "## 91. Completion History",
+        "line": 1910
+      },
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      },
+      {
+        "section": "## 97. Private Query Listing",
+        "line": 1997
+      },
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-05",
+    "method": "GET",
+    "path": "/api/v1/tasks/assignment-candidates",
+    "access": "A, H, D",
+    "references": [
+      {
+        "section": "## 81. Assignment Candidates",
+        "line": 1708
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-06",
+    "method": "PATCH",
+    "path": "/api/v1/tasks/{taskId}",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 82. Task Modification",
+        "line": 1729
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-07",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/open",
+    "access": "CE",
+    "references": [
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-08",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/reassignment-candidates",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 84. Reassignment Candidates",
+        "line": 1758
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-09",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/reassign",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 85. Task Reassignment",
+        "line": 1767
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-10",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/recovery-candidates",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 86. Unassigned Task Recovery Candidates",
+        "line": 1789
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-11",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/recover",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 87. Unassigned Task Recovery",
+        "line": 1797
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "TASK-12",
+    "method": "DELETE",
+    "path": "/api/v1/tasks/{taskId}",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 88. Permanent Task Deletion",
+        "line": 1816
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "COMP-01",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/completions",
+    "access": "CE",
+    "references": [
+      {
+        "section": "## 90. Completion Submission",
+        "line": 1883
+      },
+      {
+        "section": "## 93. Completion Acceptance",
+        "line": 1931
+      },
+      {
+        "section": "## 94. Completion Rejection",
+        "line": 1953
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "COMP-02",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/completions",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 91. Completion History",
+        "line": 1910
+      },
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "COMP-03",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/completions/{submissionId}",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "COMP-04",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/completions/{submissionId}/accept",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 93. Completion Acceptance",
+        "line": 1931
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "COMP-05",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/completions/{submissionId}/reject",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 94. Completion Rejection",
+        "line": 1953
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-01",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries",
+    "access": "CE",
+    "references": [
+      {
+        "section": "## 96. Private Query Creation",
+        "line": 1972
+      },
+      {
+        "section": "## 101. Query Reply Creation",
+        "line": 2046
+      },
+      {
+        "section": "## 102. Query Resolution",
+        "line": 2065
+      },
+      {
+        "section": "## 103. Query Reopening",
+        "line": 2078
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-02",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/queries",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 97. Private Query Listing",
+        "line": 1997
+      },
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-03",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-04",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/replies",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-05",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/replies",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 101. Query Reply Creation",
+        "line": 2046
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-06",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/resolve",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 102. Query Resolution",
+        "line": 2065
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "QUERY-07",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/reopen",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 103. Query Reopening",
+        "line": 2078
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-01",
+    "method": "GET",
+    "path": "/api/v1/dashboard/overview",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 106. Dashboard Overview",
+        "line": 2101
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-02",
+    "method": "GET",
+    "path": "/api/v1/dashboard/action-required",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 107. Action Required",
+        "line": 2105
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-03",
+    "method": "GET",
+    "path": "/api/v1/dashboard/distributions",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 108. Status and Priority Distributions",
+        "line": 2116
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-04",
+    "method": "GET",
+    "path": "/api/v1/dashboard/trends",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 109. Dashboard Trends",
+        "line": 2119
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-05",
+    "method": "GET",
+    "path": "/api/v1/dashboard/my-work",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 110. My Work",
+        "line": 2123
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-06",
+    "method": "GET",
+    "path": "/api/v1/dashboard/task-age",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 111. Task Age",
+        "line": 2132
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-07",
+    "method": "GET",
+    "path": "/api/v1/dashboard/completions",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 112. Completion Dashboard",
+        "line": 2149
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-08",
+    "method": "GET",
+    "path": "/api/v1/dashboard/private-queries",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 113. Private Query Dashboard",
+        "line": 2153
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-09",
+    "method": "GET",
+    "path": "/api/v1/dashboard/registrations",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 114. Registration Dashboard",
+        "line": 2163
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-10",
+    "method": "GET",
+    "path": "/api/v1/dashboard/employees",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 115. Employee Dashboard",
+        "line": 2173
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-11",
+    "method": "GET",
+    "path": "/api/v1/dashboard/recent-tasks",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 116. Recent Tasks",
+        "line": 2181
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-12",
+    "method": "GET",
+    "path": "/api/v1/dashboard/recent-activities",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 117. Recent Activities",
+        "line": 2185
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "DASH-13",
+    "method": "GET",
+    "path": "/api/v1/dashboard/entities",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 118. Entity Distribution",
+        "line": 2194
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "WORK-01",
+    "method": "GET",
+    "path": "/api/v1/workload",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 119. Employee Workload",
+        "line": 2197
+      },
+      {
+        "section": "## 120. Individual Workload",
+        "line": 2201
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "WORK-02",
+    "method": "GET",
+    "path": "/api/v1/workload/{employeeId}",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 120. Individual Workload",
+        "line": 2201
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-01",
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 124. Notification Listing",
+        "line": 2247
+      },
+      {
+        "section": "## 125. Notification Summary",
+        "line": 2262
+      },
+      {
+        "section": "## 126. Recent Notifications",
+        "line": 2274
+      },
+      {
+        "section": "## 131. Notification Destination Resolution",
+        "line": 2330
+      },
+      {
+        "section": "## 140. Cursor Pagination",
+        "line": 2483
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-02",
+    "method": "GET",
+    "path": "/api/v1/notifications/summary",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 125. Notification Summary",
+        "line": 2262
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-03",
+    "method": "GET",
+    "path": "/api/v1/notifications/recent",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 126. Recent Notifications",
+        "line": 2274
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-04",
+    "method": "POST",
+    "path": "/api/v1/notifications/{notificationId}/read",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 127. Mark Individual Notification as Read",
+        "line": 2280
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-05",
+    "method": "POST",
+    "path": "/api/v1/notifications/read-all",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 128. Mark All Notifications as Read",
+        "line": 2289
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-06",
+    "method": "DELETE",
+    "path": "/api/v1/notifications/{notificationId}",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 129. Delete Individual Notification",
+        "line": 2303
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-07",
+    "method": "POST",
+    "path": "/api/v1/notifications/clear",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 130. Clear All Notifications",
+        "line": 2313
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "NOT-08",
+    "method": "GET",
+    "path": "/api/v1/notifications/{notificationId}/destination",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 131. Notification Destination Resolution",
+        "line": 2330
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "SYNC-01",
+    "method": "GET",
+    "path": "/api/v1/synchronization",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 132. Synchronization Endpoint",
+        "line": 2355
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification"
+  },
+  {
+    "id": "OPS-01",
+    "method": "GET",
+    "path": "/api/v1/health/live",
+    "access": "Infrastructure",
+    "references": [
+      {
+        "section": "\u00a738 Operational Endpoints",
+        "line": 933
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification"
+  },
+  {
+    "id": "OPS-02",
+    "method": "GET",
+    "path": "/api/v1/health/ready",
+    "access": "Infrastructure",
+    "references": [
+      {
+        "section": "\u00a738 Operational Endpoints",
+        "line": 933
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification"
+  },
+  {
+    "id": "OPS-03",
+    "method": "GET",
+    "path": "/api/v1/operations/{operationId}",
+    "access": "Original actor with current authorization; recovery status only",
+    "references": [
+      {
+        "section": "\u00a738 Operational Endpoints",
+        "line": 933
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification"
+  }
+]

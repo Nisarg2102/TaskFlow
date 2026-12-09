@@ -1,0 +1,19 @@
+{
+  "name": "@tasky/worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "dev": "tsc -p tsconfig.json && node --env-file-if-exists=../../.env dist/main.js",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@tasky/config": "workspace:*",
+    "@tasky/contracts": "workspace:*",
+    "@tasky/database": "workspace:*",
+    "@tasky/utils": "workspace:*",
+    "pino": "^10.4.0"
+  }
+}
