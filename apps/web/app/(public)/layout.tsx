@@ -1,3 +1,4 @@
+import { LegalLinks } from '../../src/components/layout/legal-links';
 import type { ReactNode } from 'react';
 import { AnimatedTaskLifecycle } from '../../src/features/auth/animated-task-lifecycle';
 
@@ -43,6 +44,7 @@ export default function PublicGroupLayout({
       >
         <div className="w-full max-w-md rounded-[4px] border border-[var(--border-subtle)] bg-white p-6">
           {children}
+          <LegalLinks />
         </div>
       </main>
     </div>

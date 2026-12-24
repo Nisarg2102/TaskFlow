@@ -132,3 +132,61 @@ test('provider retry preserves key, missing execution reported', async () => {
   assert.equal(f.mail[0], f.mail[1]);
   assert.match(f.mail[2], /Monitor/);
 });
+
+test('worker failure waits 10 seconds then confirms at 90 seconds independently', async () => {
+  const f = fixture();
+  const probes = [];
+  let now = start;
+  await run(start, f.env, {
+    now: () => now,
+    wait: async (ms) => {
+      now += ms;
+    },
+    request: async (url) => {
+      if (url.includes('onrender')) {
+        probes.push(now - start);
+        throw new DOMException('timeout', 'TimeoutError');
+      }
+      return Response.json({ data: { service: 'api', status: 'ok' } });
+    },
+  });
+  assert.deepEqual(probes, [0, 0, 10000, 10000, 90000, 90000]);
+  assert.equal(
+    f.db.prepare("SELECT failures FROM services WHERE name='Worker'").get()
+      .failures,
+    1,
+  );
+  assert.equal(
+    f.db.prepare("SELECT state FROM services WHERE name='API'").get().state,
+    'ONLINE',
+  );
+  assert.equal(f.db.prepare('SELECT count(*) n FROM alerts').get().n, 0);
+});
+
+test('uncertain delivery is quarantined after 23 hours without resending', async () => {
+  const f = fixture();
+  f.reject = true;
+  f.down.add('worker');
+  await f.tick(0);
+  await f.tick(1);
+  f.reject = false;
+  await f.tick(288);
+  assert.equal(f.mail.length, 1);
+  assert.equal(
+    f.db.prepare("SELECT error FROM alerts WHERE service='Worker'").get().error,
+    'manual reconciliation',
+  );
+});
+
+test('every five-minute slot matches seasonal limits', () => {
+  for (const [season, expected] of [
+    ['normal', 147],
+    ['peak', 159],
+  ]) {
+    const slots = Array.from({ length: 288 }, (_, i) =>
+      inWindow(start + i * 300000, season),
+    );
+    assert.equal(slots.filter(Boolean).length, expected);
+    assert.ok(slots.slice(0, expected).every(Boolean));
+  }
+});

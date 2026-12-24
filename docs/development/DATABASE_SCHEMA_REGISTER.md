@@ -115,3 +115,11 @@ Real accounts untouched by login tests per owner. Original web and API tested lo
 ## Stage 16 · Local infrastructure verification
 
 20261224090000_operation_receipts adds app.operation_receipts with identity reference, digests and versioned transitions. Monitoring D1 is separate. No existing database migrated. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## Neon chat cleanup verification
+
+Applied packages/database/chat/neon-worker-lock.sql as one transaction in chat_original only. No additional business migration. Verified 12 finished migrations and 29 app tables in taskflow.
+
+### Stage 16 monitoring — 24 December 2026
+
+Dedicated Cloudflare D1 taskflow-monitor in APAC. Applied monitoring/migrations/0001_monitor.sql and recorded it in d1_migrations. No changes to Neon.

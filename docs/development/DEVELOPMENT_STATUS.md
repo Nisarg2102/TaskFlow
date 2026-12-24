@@ -364,3 +364,31 @@ Original and rebuilt demo passed the local scenarios described in the [test regi
 ## Stage 16 · Local infrastructure verification
 
 Implemented locally and tested. Hosted acceptance pending. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## Neon chat cleanup verification
+
+Neon database provisioning and restricted login checks passed. Application hosting and live service integration remain pending.
+
+## Render Free service plan
+
+Render preview accepted without notices. No resources created. Master 7a2511e carries the Singapore configuration. Main remains at its initial revision.
+
+## Vercel frontend preparation
+
+Vercel Hobby frontend project configured without deployment. Commercial eligibility and hosted tests remain open.
+
+### Stage 16 monitoring — 24 December 2026
+
+Monitoring D1 provisioned and checked. Local Worker configuration prepared with triggers off. Cloudflare script inventory empty. Billing Read unavailable (403), so Free subscription unconfirmed. No plan changes.
+
+### Resend preparation — 24 December 2026
+
+Resend outbound domain registered, verification not started. Application and monitor credentials staged locally only. Existing event scope unchanged.
+
+### Stage 16 public pages and preflight — 24 December 2026
+
+Public /about, /privacy-policy and /terms-of-service and shared policy links implemented locally. Security configuration review performed. Runtime validation and organizational approval pending. See Stage 16 runbook.
+
+### Master verification — 24 December 2026
+
+Stage 16 local release checks resumed with isolated Docker and production-build browser tests. See TEST_REGISTER and the commit-specific GitHub Actions run. Deployment remains gated on the runbook, including private OAuth secret rotation.

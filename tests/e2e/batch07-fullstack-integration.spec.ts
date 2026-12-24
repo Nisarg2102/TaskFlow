@@ -1448,12 +1448,26 @@ test.describe('BATCH-07 Complete Live Full-Stack System Integration (CD-26)', ()
     }
   });
 
-  test('verifies compiled API & Worker runtime compatibility with configured .env Google OAuth and Resend settings', async () => {
-    const dotEnv = parseRootDotEnv();
-    test.skip(
-      !dotEnv.GOOGLE_CLIENT_ID || dotEnv.EMAIL_PROVIDER !== 'resend',
-      'Root .env external Google/Resend credentials not configured',
-    );
+  test('verifies compiled API and worker OAuth redirects and Resend selection', async () => {
+    const configured = parseRootDotEnv();
+    // CI checks provider wiring without following redirects or sending mail.
+    const dotEnv =
+      configured.GOOGLE_CLIENT_ID && configured.EMAIL_PROVIDER === 'resend'
+        ? configured
+        : {
+            APP_ORIGIN: 'http://127.0.0.1:3193',
+            GOOGLE_CLIENT_ID: 'isolated.apps.googleusercontent.com',
+            GOOGLE_CLIENT_SECRET: randomBytes(24).toString('hex'),
+            GOOGLE_REDIRECT_URI:
+              'http://127.0.0.1:3193/api/v1/auth/google/callback',
+            GOOGLE_REAUTH_REDIRECT_URI:
+              'http://127.0.0.1:3193/api/v1/auth/google/reauthenticate',
+            EMAIL_PROVIDER: 'resend',
+            RESEND_API_KEY: randomBytes(24).toString('hex'),
+            RESEND_FROM_EMAIL: 'test@example.invalid',
+            OUTBOX_ENCRYPTION_KEY: randomBytes(32).toString('hex'),
+            SESSION_SECRET: randomBytes(32).toString('hex'),
+          };
 
     const pgPassword = randomBytes(24).toString('hex');
     const container = await new GenericContainer('postgres:18')

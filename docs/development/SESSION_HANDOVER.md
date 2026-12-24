@@ -525,3 +525,43 @@ Local checks passed on Master. No push or deployment. Next review provider gates
 Stage 16 commit 1dc283f passed GitHub run 51537243211. Move checkout and setup-node to v6 and pnpm/action-setup to v5 for native Node 24 execution. Keep Node 24.15.0, pnpm 11.25.0 and all checks unchanged. Verify the resulting Master run and annotations before release. No deployment authorized.
 
 Run 51540076636 cleared the Node 20 warning but timed out waiting for Task Title during concurrent browser tests. Run the full suite serially against the local Next.js build, using isolated data. No change to assertions or test timeouts.
+
+## Stage 16 · Neon Free provisioning checkpoint
+
+Neon returned PostgreSQL 18 projects taskflow-main (weathered-resonance-88152306, taskflow, 21600 seconds of restore history) and taskflow-chat (sparkling-rain-50653862, chat_original, history disabled). Both requests used main in aws-ap-southeast-1. Reuse these IDs. Do not create duplicates. Local Prisma validation passed. Automatic review exhausted its allowance before either SQL probe executed. The Neon plugin subsequently became unavailable.
+
+After reconnecting, verify target databases, TLS and isolation. Rehearse the 12 migrations on an isolated branch before applying to the new business database. Initialize only the chat project with packages/database/chat/init.sql. Verify restricted API and worker logins, grants, chat expiry and pooled connectivity. No local data copied. No application deployment or DNS changes authorized.
+
+## Neon schema and restricted access
+
+Rehearsed all 12 Prisma migrations on taskflow-migration-rehearsal and applied them to taskflow-main/main. Status, SHA-256 checksums and 29 app tables matched on both. No users or tasks imported. Separate chat_original has the unlogged chat_message table and seven indexes. Verified all four restricted logins with pooled TLS, Prisma reads, rollback-only 24-hour chat test, main worker cleanup and queue functions, and forbidden sensitive reads. Local mode 0600 ignored .env.neon.main and .env.neon.chat contain API_URL and WORKER_URL per database. Map each service's main value to DATABASE_URL and chat value to CHAT_DATABASE_URL with CHAT_DATABASE_HOST equal to the chat pooler hostname. No owner credentials stored in these files. Local original/demo and hosted applications unchanged.
+
+Chat cleanup FOR UPDATE SKIP LOCKED failed with 42501. Automatic review rejected a proposed UPDATE(id) grant with a compensating statement trigger pending explicit approval. Do not enable the worker until this is resolved and retested.
+
+## Neon chat cleanup verification
+
+Neon setup complete. Owner approved the restricted grant and trigger. The earlier cleanup blocker is resolved. Both projects remain empty of business and test data. Keep the isolated migration rehearsal branch separate. No application deployment, DNS changes or account bootstrap performed.
+
+## Render Free service plan
+
+Re-use pending Render Blueprint exs-dcmdtbm8bjmc73fvp1ig, sync exe-dcmdtc68bjmc73fvp3o0. No approval or deployment. See the Stage 16 runbook before proceeding.
+
+## Vercel frontend preparation
+
+Reuse taskflow-web in hi-6b33. Verified settings via the plugin and CLI. Zero deployments. Git and custom domain pending. See Stage 16 runbook.
+
+### Stage 16 monitoring — 24 December 2026
+
+Reuse existing taskflow-monitor D1 and ignored monitoring/wrangler.local.toml. See monitoring/README.md. No Worker deployment, schedule activation, DNS changes or emails. Render Blueprint resources empty and Resend has no domains. Before activation verify plan, obtain actual Render worker origin, verify sender and configure separate alert secrets. Require release approval and live checks.
+
+### Resend preparation — 24 December 2026
+
+Resend domain now exists, superseding earlier empty inventory. Reuse staged credentials. See docs/operations/STAGE_16_RUNBOOK.md for pending DNS, activation and delivery checks. No deployment or DNS changes.
+
+### Stage 16 public pages and preflight — 24 December 2026
+
+Master working tree includes public policy pages, tests and CSRF guard change. No push, merge, service activation, DNS, live mail or account bootstrap. Follow docs/operations/STAGE_16_RUNBOOK.md preflight before release. Use /about for Google branding. Rotate disclosed credential privately.
+
+### Master verification — 24 December 2026
+
+Master verification supersedes the earlier runtime-test limitation. PostgreSQL tests run one file at a time with concurrency within each test preserved. The disposable chat container receives readable non-secret schema SQL even under restrictive host permissions. CI uses dummy provider settings for redirect, cancellation and provider selection checks when local settings are absent. No hosted login or mail delivery is implied. Check the final Master workflow before any promotion. No deployment or DNS authorization.

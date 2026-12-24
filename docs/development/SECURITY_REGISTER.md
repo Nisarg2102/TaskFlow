@@ -94,3 +94,23 @@ Original and rebuilt demo passed the local scenarios described in the [test regi
 ## Stage 16 · Local infrastructure verification
 
 Production requires HTTPS, secure cookies, separate pinned chat TLS and persistent receipts. Local checks used restricted PostgreSQL roles. Confirm hosted grants and separate Neon projects before release. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## Neon chat cleanup verification
+
+Owner approved UPDATE(id) only on public.chat_message for tf_chat_worker. The enabled BEFORE UPDATE OF id statement trigger rejects worker updates with SQLSTATE 42501. Keep trigger and grant together. Worker cannot read body or change body or seen.
+
+## Render Free service plan
+
+Separate API and worker credentials prepared in local ignored files with mode 0600. No secrets uploaded. Live provider credentials excluded from smoke tests.
+
+## Vercel frontend preparation
+
+Only the server API origin and public API base path were set. No database, OAuth, session or Resend secrets uploaded. Preview deployments disabled.
+
+### Resend preparation — 24 December 2026
+
+Created two sending-only keys scoped to mail.hsmehta.com. Application key shared for API immediate delivery and worker retries. Separate monitor key and approved recipient. Local files mode 0600 and ignored by Git. No existing credentials rotated.
+
+### Stage 16 public pages and preflight — 24 December 2026
+
+Production configuration checked locally for HTTPS, secure cookies, API-only session and OAuth secrets, CORS origin, CSRF guard, no-store responses, DB role separation, verify-full TLS, private file modes and distinct monitor credentials. CSRF now checks UTF-8 byte lengths before timingSafeEqual. ROTATE the Google secret exposed in chat before release. Live credential validity and hosted controls unverified.

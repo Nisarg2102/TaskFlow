@@ -17,10 +17,9 @@ function constantTimeEquals(expected: string, supplied: string): boolean {
   if (expected.length === 0 || expected.length !== supplied.length) {
     return false;
   }
-  return timingSafeEqual(
-    Buffer.from(expected, 'utf8'),
-    Buffer.from(supplied, 'utf8'),
-  );
+  const left = Buffer.from(expected, 'utf8');
+  const right = Buffer.from(supplied, 'utf8');
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 @Injectable()

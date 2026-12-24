@@ -455,3 +455,7 @@ INFRA-006 resolved. Master is the exact development branch. INFRA-004 provider s
 ## Stage 16 · Planning complete
 
 INFRA-011 resolved by owner approval of existing verification behavior. Final infrastructure §7 preserves pending-address verification and existing security recipients. No new user email notifications.
+
+### Stage 16 public pages and preflight — 24 December 2026
+
+INFRA-016-RECEIPTS resolved. BLOCKERS.md DR-NEON-01 and Hosting and branch decisions described a missing production adapter. DECISION_LOG.md DR-NEON-02 and recovery-journal.module.ts select PostgresReceipts in production. Preserve the durable-storage guard and reconcile restored data manually. Independent recovery remains excluded.

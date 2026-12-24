@@ -2,6 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 for (const route of [
+  { path: '/about', heading: 'About TaskFlow' },
+  { path: '/privacy-policy', heading: 'Privacy Policy' },
+  { path: '/terms-of-service', heading: 'Terms of Service' },
   { path: '/login', heading: 'Sign in to TaskFlow' },
   { path: '/register', heading: 'Request employee account' },
   { path: '/forgot-password', heading: 'Password recovery' },
@@ -19,3 +22,33 @@ for (const route of [
     expect(results.violations).toEqual([]);
   });
 }
+
+test('public policies are linked on mobile and accessible without a session', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const [start, title, path] of [
+    ['/about', 'Privacy Policy', '/privacy-policy'],
+    ['/about', 'Terms of Service', '/terms-of-service'],
+    ['/login', 'Privacy Policy', '/privacy-policy'],
+    ['/register', 'Terms of Service', '/terms-of-service'],
+  ] as const) {
+    await page.goto(start);
+    await page
+      .getByRole('navigation', { name: 'Policies' })
+      .getByRole('link', { name: title })
+      .click();
+    await expect(page).toHaveURL(new RegExp(path + '$'));
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { level: 1, name: title }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  }
+});

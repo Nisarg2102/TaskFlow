@@ -11,6 +11,8 @@ export async function temporaryChat(pgPassword: string) {
       {
         source: resolve('packages/database/chat/init.sql'),
         target: '/docker-entrypoint-initdb.d/chat.sql',
+        // PostgreSQL reads this schema as a non-root user even on private checkouts.
+        mode: 0o644,
       },
     ])
     .withExposedPorts(5432)

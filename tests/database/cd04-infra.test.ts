@@ -417,7 +417,8 @@ describe('CD-04 transactional effects, idempotency, rate limiting, and worker pr
     ).rejects.toThrow('rollback');
     const event = randomUUID();
     await tx.run(async (ctx) => {
-      await enqueue(ctx, event);
+      // A fast API clock must not postpone the immediate post-commit claim.
+      await enqueue({ ...ctx, startedAt: new Date(Date.now() + 60000) }, event);
       expect(devEmailProvider.sentMessages).toHaveLength(before);
     });
     await tx.run((ctx) => enqueue(ctx, event));

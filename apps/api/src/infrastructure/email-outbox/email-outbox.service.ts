@@ -86,9 +86,10 @@ export class EmailOutboxService {
         ${encryptedPayload},
         'PENDING'::app.email_outbox_status,
         0,
-        ${ctx.startedAt},
-        ${ctx.startedAt},
-        ${ctx.startedAt}
+        -- Match the database clock used by the immediate and polling claims.
+        statement_timestamp(),
+        statement_timestamp(),
+        statement_timestamp()
       )
       ON CONFLICT (business_event_id, event_type, destination_fingerprint) DO NOTHING
       RETURNING id

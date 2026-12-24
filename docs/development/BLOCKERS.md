@@ -92,3 +92,7 @@ DR-NEON-02 removes journal procurement. The runtime dependency remains open. Ver
 ## Stage 16 · Local infrastructure verification
 
 Hosted verification requires actual worker URL, provider settings, verified sender and release approval. Commercial plan restrictions and shared Render hours remain open. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+### Stage 16 public pages and preflight — 24 December 2026
+
+The earlier independent journal runtime blocker is superseded by DR-NEON-02. Production selects PostgresReceipts. Restore reconciliation remains manual. Open gates include the disclosed OAuth credential, owner review of public copy, first protected accounts, isolated CI, hosting eligibility and hosted tests.

@@ -547,3 +547,33 @@ Baseline pnpm --filter @tasky/worker test passed 9 tests across 5 files. [New in
 ## Stage 16 · Local infrastructure verification
 
 224 unit, 44 PostgreSQL, 26 Playwright and 3 monitor checks passed. Restricted worker rerun passed 10 of 10. Local D1 simulation passed. CI run 51534315929 failed formatting on the earlier revision. Local format check corrected. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## Neon chat cleanup verification
+
+Live Neon checks passed for four pooled TLS logins, Prisma reads, outbox and cleanup functions, forbidden task and credential access, chat expiry, trigger denial, body read and update denial, and seen update denial. Two temporary chat rows demonstrated lock skipping, one expired deletion, zero duplicate deletions and active preservation. Final message count zero.
+
+## Render Free service plan
+
+Validated render.yaml with the official JSON schema and Render planning. Built both service dependency graphs from a clean archive. Started production-mode processes on loopback with restricted Neon connections and dummy external secrets. Both live and ready probes, API unauthorized response, worker route isolation, independent readiness and restarts passed. Hosted checks pending.
+
+[GitHub workspace checks](https://github.com/Nisarg2102/TaskFlow/actions/runs/51550548769) succeeded for 7a2511e.
+
+## Vercel frontend preparation
+
+Clean production build and 72 frontend tests passed. Local Next.js checks passed for login, registration, recovery, catch-all GET and POST, task GET and POST, My Tasks GET, cookie and CSRF forwarding and 502 handling with a temporary upstream. Verified both production variable values and zero Vercel deployments.
+
+### Stage 16 monitoring — 24 December 2026
+
+node --test monitoring/worker.test.mjs passed 6/6. Local Miniflare D1 with stub HTTP passed simultaneous outage, repeat slot and recovery (four alerts). Verified local TOML against Cloudflare account and DB identifiers. Remote quick_check ok, no FK violations, three application tables and three indexes, three UNKNOWN services and empty history/alerts. No live tests.
+
+### Resend preparation — 24 December 2026
+
+Worker delivery Vitest 6/6, monitor Node tests 6/6. Mock shared Resend provider verified sender and idempotency for 200, 429 and 503. Private configuration checks passed. Local DNS SERVFAIL, Google Public DNS NXDOMAIN for all four records. No live send.
+
+### Stage 16 public pages and preflight — 24 December 2026
+
+Passed TypeScript noEmit for apps/web, apps/api and both changed test files, Prettier for changed source and tests, route/link source assertions, monitoring TOML and private Render configuration parity checks. Runtime build, lint, Jest, browser and axe not rerun. No isolated Node runtime image available under audit constraints. Earlier runs predate these changes.
+
+### Master verification — 24 December 2026
+
+An isolated checkout with frozen dependencies passed production build, types, package boundaries, formatting, lint, 229 unit tests and six monitor tests. First concurrent runs failed outbox assertions and the API latency budget. After using database time and serializing database files, all 44 PostgreSQL tests passed including the unchanged 50-request burst and a fast API clock regression. Public routes passed axe and mobile navigation checks. For the full Playwright rerun and final revision use the Workspace checks run attached to the Master commit.
