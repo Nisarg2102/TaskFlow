@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Management — Mobile — TaskFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-assigned': '#64748b',
+        'status-in-progress': '#2563eb',
+        'status-under-review': '#a16207',
+        'status-reopened': '#9333ea',
+        'status-completed': '#15803d',
+        'border-subtle': '#E2E2E2',
+        'border-strong': '#C6C6C7',
+        'light-primary': '#760009',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#991B1B',
+        'light-on-primary-container': '#FFAAA1',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#003A5C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00527F',
+        'light-on-tertiary-container': '#8CC5F8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADADA',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F3',
+        'light-surface-container': '#EEEEEE',
+        'light-surface-container-high': '#E8E8E8',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#FEDAD6',
+        'light-on-surface-variant': '#59413E',
+        'light-outline': '#8D706D',
+        'light-outline-variant': '#E1BFBB',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F0F1F1',
+        'light-inverse-primary': '#FFB4AC',
+        'dark-primary': '#FFB4AC',
+        'dark-on-primary': '#690007',
+        'dark-primary-container': '#991B1B',
+        'dark-on-primary-container': '#FFAAA1',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#94CCFF',
+        'dark-on-tertiary': '#003352',
+        'dark-tertiary-container': '#00527F',
+        'dark-on-tertiary-container': '#8CC5F8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#38393A',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#59413E',
+        'dark-on-surface-variant': '#E1BFBB',
+        'dark-outline': '#A88A86',
+        'dark-outline-variant': '#59413E',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#B02D29',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-light-surface pb-16" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 h-14 px-4 border-b border-border-subtle bg-light-surface-container-lowest flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" class="inline-flex h-8 w-8 items-center justify-center rounded border border-border-subtle bg-light-surface-container-lowest text-light-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+        </button>
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Employees</span>
+      </div>
+      <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">45 total</span>
+    </header>
+
+    <main class="p-4 flex flex-col gap-4">
+      <div class="grid grid-cols-3 gap-2">
+        <div class="rounded border border-border-subtle bg-light-surface-container-lowest p-2.5 text-center">
+          <span class="block font-label text-label-sm text-light-on-surface-variant">All</span>
+          <span class="font-headline text-headline-md tabular-nums">45</span>
+        </div>
+        <div class="rounded border border-border-subtle bg-light-surface-container-lowest p-2.5 text-center">
+          <span class="block font-label text-label-sm text-light-on-surface-variant">HODs</span>
+          <span class="font-headline text-headline-md text-light-primary tabular-nums">5</span>
+        </div>
+        <div class="rounded border border-border-subtle bg-light-surface-container-lowest p-2.5 text-center">
+          <span class="block font-label text-label-sm text-light-on-surface-variant">Members</span>
+          <span class="font-headline text-headline-md text-light-secondary tabular-nums">40</span>
+        </div>
+      </div>
+
+      <input type="search" aria-label="Search employees" placeholder="Search name, email, or ID..." class="w-full rounded border border-border-strong bg-light-surface-container-lowest px-3 py-2 text-body-sm focus:border-light-secondary focus:outline-none focus:ring-1 focus:ring-light-secondary">
+
+      <div class="flex flex-col gap-2.5">
+        <article class="rounded border border-border-subtle bg-light-surface-container-lowest p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-sm text-light-on-surface">Employee 1</span>
+            <span class="font-label text-label-md text-light-primary">HOD</span>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant">EMP-011 · employee1@taskflow.internal</span>
+          <div class="pt-2 border-t border-border-subtle flex items-center justify-end gap-4">
+            <button type="button" class="font-label text-label-md text-light-secondary">Edit</button>
+            <button type="button" class="font-label text-label-md text-light-on-surface">Role</button>
+            <button type="button" class="font-label text-label-md text-light-error">Delete</button>
+          </div>
+        </article>
+
+        <article class="rounded border border-border-subtle bg-light-surface-container-lowest p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-sm text-light-on-surface">Employee 2</span>
+            <span class="font-label text-label-md text-light-secondary">Member</span>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant">EMP-012 · employee2@taskflow.internal</span>
+          <div class="pt-2 border-t border-border-subtle flex items-center justify-end gap-4">
+            <button type="button" class="font-label text-label-md text-light-secondary">Edit</button>
+            <button type="button" class="font-label text-label-md text-light-on-surface">Role</button>
+            <button type="button" class="font-label text-label-md text-light-error">Delete</button>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 left-0 right-0 z-30 h-14 border-t border-border-subtle bg-light-surface-container-lowest grid grid-cols-4">
+      <a href="#dashboard" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="#task-log" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">list_alt</span>
+        <span class="font-label text-label-sm">Task Log</span>
+      </a>
+      <a href="#requests" class="flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">how_to_reg</span>
+        <span class="font-label text-label-sm">Requests</span>
+      </a>
+      <a href="#employees" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-light-primary">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm">Team</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

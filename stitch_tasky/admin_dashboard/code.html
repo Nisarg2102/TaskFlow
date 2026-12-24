@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — TaskFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-assigned': '#64748b',
+        'status-in-progress': '#2563eb',
+        'status-under-review': '#a16207',
+        'status-reopened': '#9333ea',
+        'status-completed': '#15803d',
+        'border-subtle': '#E2E2E2',
+        'border-strong': '#C6C6C7',
+        'light-primary': '#760009',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#991B1B',
+        'light-on-primary-container': '#FFAAA1',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#003A5C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00527F',
+        'light-on-tertiary-container': '#8CC5F8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADADA',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F3',
+        'light-surface-container': '#EEEEEE',
+        'light-surface-container-high': '#E8E8E8',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#FEDAD6',
+        'light-on-surface-variant': '#59413E',
+        'light-outline': '#8D706D',
+        'light-outline-variant': '#E1BFBB',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F0F1F1',
+        'light-inverse-primary': '#FFB4AC',
+        'dark-primary': '#FFB4AC',
+        'dark-on-primary': '#690007',
+        'dark-primary-container': '#991B1B',
+        'dark-on-primary-container': '#FFAAA1',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#94CCFF',
+        'dark-on-tertiary': '#003352',
+        'dark-tertiary-container': '#00527F',
+        'dark-on-tertiary-container': '#8CC5F8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#38393A',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#59413E',
+        'dark-on-surface-variant': '#E1BFBB',
+        'dark-outline': '#A88A86',
+        'dark-outline-variant': '#59413E',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#B02D29',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Sidebar (Role: Admin) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] border-r border-border-subtle bg-light-surface-container-lowest flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand & Collapse Toggle -->
+        <div class="h-14 px-4 border-b border-border-subtle flex items-center justify-between gap-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 text-light-on-surface">
+            <span class="flex h-7 w-7 items-center justify-center rounded bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">TaskFlow</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Collapse sidebar" class="inline-flex h-8 w-8 items-center justify-center rounded border border-border-subtle bg-light-surface-container-lowest text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">left_panel_close</span>
+          </button>
+        </div>
+
+        <!-- Role Badge -->
+        <div class="px-4 py-2.5 border-b border-border-subtle bg-light-surface-container-low flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Workspace Role</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Admin</span>
+        </div>
+
+        <!-- Role-Specific Navigation (Admin: Dashboard, Generate Task, Task Log, Request Log, Employee Management, Notifications, My Profile) -->
+        <nav aria-label="Main navigation" class="p-3 flex flex-col gap-1">
+          <a href="#dashboard" aria-current="page" class="flex items-center gap-2.5 rounded bg-light-surface-variant px-3 py-2 text-light-primary">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#generate-task" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_task</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Generate Task</span>
+          </a>
+          <a href="#task-log" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">list_alt</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Task Log</span>
+          </a>
+          <a href="#request-log" class="flex items-center justify-between gap-2 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">how_to_reg</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Request Log</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-light-primary px-1.5 text-light-on-primary tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+            </span>
+          </a>
+          <a href="#employee-management" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Employee Management</span>
+          </a>
+
+          <div class="my-2 border-t border-border-subtle"></div>
+
+          <a href="#notifications" class="flex items-center justify-between gap-2 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md font-medium">Notifications</span>
+            </span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="inline-block h-2 w-2 rounded-full bg-light-primary"></span>
+          </a>
+          <a href="#profile" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md font-medium">My Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-border-subtle flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded bg-light-surface-container-high text-light-on-surface font-label text-label-md">AD</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Rajesh Nair</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">System Admin</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Logout" class="inline-flex h-7 w-7 items-center justify-center rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-20 h-14 px-6 border-b border-border-subtle bg-light-surface-container-lowest flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Workspace</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Dashboard</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-1.5 rounded bg-light-primary px-3 py-1.5 text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_task</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Generate Task</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 unread)" class="relative inline-flex h-8 w-8 items-center justify-center rounded border border-border-subtle bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-light-primary px-1 text-light-on-primary font-label text-label-sm tabular-nums">3</span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2 rounded border border-border-subtle bg-light-surface-container-lowest px-2.5 py-1 hover:bg-light-surface-container-low">
+            <span class="flex h-6 w-6 items-center justify-center rounded bg-light-primary text-light-on-primary font-label text-label-sm">AD</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Profile</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="p-6 flex flex-col gap-6">
+        <!-- Page Title & Period Context -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Organization Overview</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Task monitoring, operational queues, and workload distribution for December 2026.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant border border-border-subtle bg-light-surface-container-lowest rounded px-3 py-1.5">This month</span>
+          </div>
+        </div>
+
+        <!-- TOP: 6-Metric Task Overview Strip -->
+        <section aria-label="Task Overview" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Total Tasks</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">124</span>
+          </article>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Unfinished</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-in-progress tabular-nums">76</span>
+          </article>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Completed</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-completed tabular-nums">48</span>
+          </article>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Under Review</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-under-review tabular-nums">12</span>
+          </article>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Urgent Unfinished</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-error tabular-nums">9</span>
+          </article>
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Unassigned</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-status-assigned tabular-nums">4</span>
+          </article>
+        </section>
+
+        <!-- TOP: Action Required + Quick Actions -->
+        <section aria-label="Action Required" class="rounded border border-border-subtle bg-light-surface-container-lowest p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">priority_high</span>
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Action Required</h2>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">14 items awaiting administrative review</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <a href="#completion-verification" class="rounded border border-border-subtle bg-light-surface-container-low p-3 flex items-center justify-between gap-2 transition-colors duration-state-change hover:border-border-strong">
+              <div class="flex flex-col">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Completion verification</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">5</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-status-under-review" aria-hidden="true">fact_check</span>
+            </a>
+
+            <a href="#request-log" class="rounded border border-border-subtle bg-light-surface-container-low p-3 flex items-center justify-between gap-2 transition-colors duration-state-change hover:border-border-strong">
+              <div class="flex flex-col">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Registration requests</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">3</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">person_add</span>
+            </a>
+
+            <a href="#unassigned-tasks" class="rounded border border-border-subtle bg-light-surface-container-low p-3 flex items-center justify-between gap-2 transition-colors duration-state-change hover:border-border-strong">
+              <div class="flex flex-col">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Unassigned tasks</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">4</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-status-assigned" aria-hidden="true">assignment_late</span>
+            </a>
+
+            <a href="#queries" class="rounded border border-border-subtle bg-light-surface-container-low p-3 flex items-center justify-between gap-2 transition-colors duration-state-change hover:border-border-strong">
+              <div class="flex flex-col">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Queries awaiting reply</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">2</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">forum</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- MIDDLE: Status Distribution, Priority Distribution & Employee Workload -->
+        <section aria-label="Task Distribution and Workload" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Status & Priority Distribution (7 cols) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-7 rounded border border-border-subtle bg-light-surface-container-lowest p-4 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Task Distribution</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">124 total tasks · 5 statuses</span>
+            </header>
+
+            <!-- Stacked Proportion Bar -->
+            <div class="flex h-3 w-full overflow-hidden rounded bg-light-surface-container-low" role="img" aria-label="Status distribution bar">
+              <div class="bg-status-assigned h-full" style="width: 18%"></div>
+              <div class="bg-status-in-progress h-full" style="width: 29%"></div>
+              <div class="bg-status-under-review h-full" style="width: 10%"></div>
+              <div class="bg-status-reopened h-full" style="width: 4%"></div>
+              <div class="bg-status-completed h-full" style="width: 39%"></div>
+            </div>
+
+            <!-- 5 Status Breakdown Grid -->
+            <div class="flex flex-wrap gap-2">
+              <div class="flex-1 min-w-[108px] rounded border border-border-subtle p-2.5 flex flex-col gap-1">
+                <span class="inline-flex items-center gap-1.5 text-status-assigned">
+                  <span class="h-2 w-2 rounded-full bg-status-assigned shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Assigned</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">22</span>
+              </div>
+              <div class="flex-1 min-w-[108px] rounded border border-border-subtle p-2.5 flex flex-col gap-1">
+                <span class="inline-flex items-center gap-1.5 text-status-in-progress">
+                  <span class="h-2 w-2 rounded-full bg-status-in-progress shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">In Progress</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">36</span>
+              </div>
+              <div class="flex-1 min-w-[108px] rounded border border-border-subtle p-2.5 flex flex-col gap-1">
+                <span class="inline-flex items-center gap-1.5 text-status-under-review">
+                  <span class="h-2 w-2 rounded-full bg-status-under-review shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Under Review</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">12</span>
+              </div>
+              <div class="flex-1 min-w-[108px] rounded border border-border-subtle p-2.5 flex flex-col gap-1">
+                <span class="inline-flex items-center gap-1.5 text-status-reopened">
+                  <span class="h-2 w-2 rounded-full bg-status-reopened shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Reopened</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">6</span>
+              </div>
+              <div class="flex-1 min-w-[108px] rounded border border-border-subtle p-2.5 flex flex-col gap-1">
+                <span class="inline-flex items-center gap-1.5 text-status-completed">
+                  <span class="h-2 w-2 rounded-full bg-status-completed shrink-0" aria-hidden="true"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Completed</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">48</span>
+              </div>
+            </div>
+
+            <!-- Priority Distribution Footer -->
+            <footer class="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Priority Distribution</span>
+              <div class="flex items-center gap-4">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">Normal: <strong>106</strong> (85%)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-error tabular-nums">Urgent: <strong>18</strong> (15%)</span>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Employee Workload (5 cols) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-5 rounded border border-border-subtle bg-light-surface-container-lowest p-4 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Employee Workload</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Active unfinished tasks</span>
+            </header>
+
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface w-24 shrink-0">Member 1</span>
+                <div class="flex-1 h-2 rounded bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full bg-light-primary rounded" style="width: 85%"></div>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums w-6 text-right">12</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface w-24 shrink-0">Member 2</span>
+                <div class="flex-1 h-2 rounded bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full bg-light-primary rounded" style="width: 64%"></div>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums w-6 text-right">9</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface w-24 shrink-0">Member 3</span>
+                <div class="flex-1 h-2 rounded bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full bg-light-secondary rounded" style="width: 50%"></div>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums w-6 text-right">7</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface w-24 shrink-0">Member 4</span>
+                <div class="flex-1 h-2 rounded bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full bg-light-secondary rounded" style="width: 36%"></div>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums w-6 text-right">5</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface w-24 shrink-0">Member 5</span>
+                <div class="flex-1 h-2 rounded bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full bg-status-assigned rounded" style="width: 16%"></div>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums w-6 text-right">2</span>
+              </div>
+            </div>
+
+            <footer class="pt-2 border-t border-border-subtle flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">5 HODs · 40 Members active</span>
+              <a href="#employee-management" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary hover:underline">Manage Employees</a>
+            </footer>
+          </article>
+        </section>
+
+        <!-- LOWER: Recent Tasks Table -->
+        <section aria-label="Recent Tasks" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Recent Tasks</h2>
+            <a href="#task-log" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary hover:underline">View Full Task Log</a>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-border-subtle bg-light-surface-container-lowest">
+            <table class="w-full border-collapse text-left">
+              <thead class="border-b border-border-subtle bg-light-surface-container-low">
+                <tr>
+                  <th scope="col" class="px-3 py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Task ID</span></th>
+                  <th scope="col" class="px-3 py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Task</span></th>
+                  <th scope="col" class="px-3 py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Company</span></th>
+                  <th scope="col" class="px-3 py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Employee</span></th>
+                  <th scope="col" class="px-3 py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Priority</span></th>
+                  <th scope="col" class="px-3 py-2.5 text-light-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Status</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle">
+                <tr class="transition-colors duration-state-change hover:bg-light-surface-container-low">
+                  <td class="px-3 py-2.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TSK-104</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface">Company visit</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">ABC INDUSTRIES</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Member 1</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="label-md" class="font-label text-label-md text-light-error">Urgent</span></td>
+                  <td class="px-3 py-2.5">
+                    <span data-component-id="badge-status-in-progress" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded border border-border-subtle bg-light-surface-container-lowest px-2 py-0.5 text-status-in-progress">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-in-progress" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">In Progress</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="transition-colors duration-state-change hover:bg-light-surface-container-low">
+                  <td class="px-3 py-2.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TSK-103</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface">Document collection</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">XYZ LIMITED</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Member 2</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Normal</span></td>
+                  <td class="px-3 py-2.5">
+                    <span data-component-id="badge-status-assigned" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded border border-border-subtle bg-light-surface-container-lowest px-2 py-0.5 text-status-assigned">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-assigned" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Assigned</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="transition-colors duration-state-change hover:bg-light-surface-container-low">
+                  <td class="px-3 py-2.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TSK-102</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface">Client verification</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">APEX ENTERPRISE</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">HOD 1</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Normal</span></td>
+                  <td class="px-3 py-2.5">
+                    <span data-component-id="badge-status-under-review" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded border border-border-subtle bg-light-surface-container-lowest px-2 py-0.5 text-status-under-review">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-under-review" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Under Review</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr class="transition-colors duration-state-change hover:bg-light-surface-container-low">
+                  <td class="px-3 py-2.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TSK-101</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface">Client follow-up</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">NOVA SOLUTIONS</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Member 1</span></td>
+                  <td class="px-3 py-2.5"><span data-design-text-token="label-md" class="font-label text-label-md text-light-error">Urgent</span></td>
+                  <td class="px-3 py-2.5">
+                    <span data-component-id="badge-status-reopened" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded border border-border-subtle bg-light-surface-container-lowest px-2 py-0.5 text-status-reopened">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-reopened" aria-hidden="true"></span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Reopened</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

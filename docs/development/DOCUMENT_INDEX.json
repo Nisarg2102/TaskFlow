@@ -1,0 +1,1046 @@
+[
+  {
+    "path": "AGENTS.md",
+    "sha256": "f4fea9e560272d79d4b3d54540897b3c40bb21897d5134ae052b35ea09a772dc",
+    "review_status": "Read in full this batch",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "API Documentation/API Documentation.rtf",
+    "sha256": "fc0a4e1a93a75a1a9bd952fd273755d7cd86bf69303068c3975ea553c443d0ba",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "API Documentation/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "API Documentation/v1.1/API_DES_001_REVISED_v1.1.md",
+    "sha256": "6c68ce3338b973f09a5926bbd4dbe3c9147b46d768a95d4d6e4826e82c5a3d1b",
+    "review_status": "Earlier full source/registry review; current reconciliation verification pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "API Documentation/v1.1/ENDPOINT_REGISTRY.json",
+    "sha256": "29fa29e1cc349b4593de6c9eb59e5c10a7b32b9654335505ee59a4187ec1bccd",
+    "review_status": "Earlier full source/registry review; current reconciliation verification pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/CURRENT_BASELINE.md",
+    "sha256": "d7d34c38a13ec26fcc5d95429362ad08540ddba77a888dc3197f02026d364a7b",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/Codex Devlopment Planning and Implemetation Strategies.rtf",
+    "sha256": "899ac1d8a904ef249bc0a0076092d0048c8af96924c30c90c11a6f5a33197147",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/v2.1/CD00_BACKLOG.md",
+    "sha256": "e04af54f28aa434f0bbc0c4e688f9c2877525d2a424cef398ed6bfb58b080dd7",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/v2.1/CORRECTION_RECORD.md",
+    "sha256": "3a64b533b57743e6cdd1f653f66cc795c761c75a6e06e22dd033a8e368f1ed6d",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/v2.1/DEPENDENCY_GATES.md",
+    "sha256": "547f73a7b35f753bea596e43f8ffca22475337650caec4461e76889d921b445a",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/v2.1/DEV_PLAN_001_REVISED_v2.1.md",
+    "sha256": "8bdef4d2524d949e2b302676ed8d0471d80669358dbebe9bc89ce643e22b14b6",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Codex Devlopment Planning and Implementation Strategy/v2.1/VERIFICATION.json",
+    "sha256": "0f41d57f9260458749c0a0d5cf86b27778e94a65bc0171baf8cf41e0a81f8e6b",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/01 Requirements and Entities/CURRENT_CORRECTIONS.md",
+    "sha256": "150e55631d6650c39e42d23e09b623f26a98427016cb198bbd9053d7b1a42d79",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/01 Requirements and Entities/REQUIREMENTS_AND_ENTITIES.md",
+    "sha256": "4167dd4530aef0724d18d933b50cf7c9b76a9403294e602eb1b5638eb222b451",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/02 Conceptual Design and ERD/CONCEPTUAL_DESIGN.md",
+    "sha256": "35bbe072d2be2619844721158fbf2b940c1795f1704c8503a696f01c3e5345da",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/02 Conceptual Design and ERD/CONCEPTUAL_RELATIONSHIPS.mmd",
+    "sha256": "baec2d29258616cb23f9c41716ecd7f35422bf12fab1e398f8230211c27851be",
+    "review_status": "Full source read:54 relationship declarations/25 entities; physical FK catalog comparison remains pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/02 Conceptual Design and ERD/CURRENT_CORRECTIONS.md",
+    "sha256": "8a90f894a40105d70ae5db03f685eab0b9c63f781bb39a0e5bd9f5973326cbbe",
+    "review_status": "Full source read; current conceptual and unrelated technical correction pointers verified",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/02 Conceptual Design and ERD/SUPPLIED_ERD.png",
+    "sha256": "7cdd5395f42aa1198998f829aa58702054e97eae6c4a1baa276dd0a2f7a65292",
+    "review_status": "Visually inspected 08 December 2026; conceptual topology only, collapsed edges and missing physical/history contracts recorded",
+    "authority_status": "Preserved source; affected portions may be superseded"
+  },
+  {
+    "path": "Database design/03 Logical Design and Dictionary/CURRENT_CORRECTIONS.md",
+    "sha256": "a89c3d04f7e1b800a8e6b2c543ff73bac293d2058fb521f7ce30fa64a58ce507",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+    "sha256": "5da6919abe4729d6afa063fc3c87a5e3d003e536288e9a69562f2b4429e4b35d",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/04 Physical Design and Constraints/CURRENT_CORRECTIONS.md",
+    "sha256": "b66b0818b50c9225e389e4217837e141b043b36100f521afe569b120e83c7109",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/04 Physical Design and Constraints/PHYSICAL_DESIGN.md",
+    "sha256": "47db924a0625108cf0784592a26b08462b16f4710249f391107118b68c49f2af",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/05 Indexing and Optimization/CURRENT_CORRECTIONS.md",
+    "sha256": "914ae81b90e823e5eec80dbfefa55b6218d9fa24b0a20c0a34243d49e638c910",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/05 Indexing and Optimization/INDEXING_STRATEGY.md",
+    "sha256": "15c79926a33ad828a9b8c68deaa3daeb2b01d111ed4c6ac2f489bf79567b747c",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/06 Transactions and Concurrency/CURRENT_CORRECTIONS.md",
+    "sha256": "342d6f6c15b9f3cf8a0fd89117a3c962c5d0859b8f4d63e9b94061efe6fee53d",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/06 Transactions and Concurrency/TRANSACTION_DESIGN.md",
+    "sha256": "87fc242d4a62fe17f282e5030bc0d9ede08a96cd723ca3d1ab45089eace6429e",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/07 Security and Retention/CURRENT_CORRECTIONS.md",
+    "sha256": "4800c258a88ade92d6fa09af3b4f3ccbd68641a736b92a35cf7e5aa9f1dd1113",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/07 Security and Retention/SECURITY_AND_RETENTION.md",
+    "sha256": "512f90b8d203bfc152c4eeb36e65c7bcda85ffaf28802aae11e97b680a2b1870",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/08 Migration and Seeding/CURRENT_CORRECTIONS.md",
+    "sha256": "326aea2468e34821ab3aea2a213b49027b425de8d244b0be7f390a60bfd8a9ac",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/08 Migration and Seeding/MIGRATION_STRATEGY.md",
+    "sha256": "6787689a63557c5bde86bff87163ca605b88e28139e0ddc2d8481dc964c96a8c",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/09 Prisma and SQL Specification/CURRENT_CORRECTIONS.md",
+    "sha256": "267e5ddf51842a9c54ea83ea55919629bc4446f60a4a431ecb0451a9c9ba9ce2",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/09 Prisma and SQL Specification/PRISMA_SQL_SPECIFICATION.md",
+    "sha256": "d4ddef5a645ea8494e3bb488ef3c6f15ed8f1e5e84f5eee257c03edf83cc39c1",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/10 Acceptance Testing/ACCEPTANCE_TESTING.md",
+    "sha256": "a36d59421f5888f95e5c4819a62062f5137c56e026ca65fda79ef4381925ac1c",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/10 Acceptance Testing/CURRENT_CORRECTIONS.md",
+    "sha256": "b994947d7111bb20657093b7bb218f5e96911f68392ef40fb855cdf979aa18e8",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/11 Supplied Final Review/CURRENT_CORRECTIONS.md",
+    "sha256": "fe2cbe29dbe17c6a8061c0597401f542428afe4efe5183f2deefc3fbe13f825e",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/11 Supplied Final Review/SUPPLIED_FINAL_REVIEW.md",
+    "sha256": "8e55de4fa8e4c35e971e74b112a6280c1411382ab8a816f0f08622443ede7acb",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Preserved source; affected portions may be superseded"
+  },
+  {
+    "path": "Database design/12 Independent Review/CORRECTION_REGISTER.md",
+    "sha256": "fa64471bc048fda574a6108a9b6cd347521c77482e9761cc38e7f1e227b6306d",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/12 Independent Review/DATABASE_DESIGN_REVIEW.md",
+    "sha256": "de881357e5bba4269df28840cde26e4f03de64042e7422f31fe54b337230d889",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/12 Independent Review/READINESS_CHECKLIST.md",
+    "sha256": "e35f52481c97bf17fc6b94a5ffa8cf121c315af7a0b125c8cdba8f868c41552b",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/12 Independent Review/VERIFICATION.md",
+    "sha256": "bf92189a57b6629e9909a0e6e5184580ec8590ed7e4278f67541a3a53e289da0",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/12 Independent Review/WORKFLOW_COVERAGE.md",
+    "sha256": "ffa981d3075618991e0efc85f5b364ce5e45ff053ed68a22320aa348f8283ee1",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/12 Independent Review/source_manifest.json",
+    "sha256": "5dc3363afc1391fa780f00c2f46002e4e2597ebc843ee67d3fac29cceb845ca6",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/ACCEPTANCE_CORRECTIONS.md",
+    "sha256": "5e3348160bc02cf152ea98623e77a9b67ff8aa016fdc496a52cff0d847d4b72d",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/CHANGELOG.md",
+    "sha256": "c56aa5ba5838dd999d2ae4a0a69d088d5de696a14d3364f26934d5726f32aa46",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/CONTRACT_COMPLETION.md",
+    "sha256": "14876c9fbbaff395e33a7183d5a74a52ab27b48b246ed531e62687267c0b8905",
+    "review_status": "Full text inspected in continuation batch; all named recovery/worker/cleanup sections.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/CURRENT_BASELINE.md",
+    "sha256": "a7cba3e344d69cf60e4f2f393b5df1b15d070673b17c41db66ea5d079db9e1d6",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/DOCUMENT_CHECKS.json",
+    "sha256": "dc4dbaada1887da840e5186e5afeea9e1f9d0e717b5dfb1f387ce177347720b0",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/RECONCILIATION_REVIEW.md",
+    "sha256": "34b352a31475e508463916222920141875010cf92cb2cf7d56924c20ef2a37af",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md",
+    "sha256": "f5691785d1937e3cdba74ce4cd8ab9002408d3a1b088ccb5719dc2b2be6df66b",
+    "review_status": "Full source read and proof/cleanup/compositeFK invariants compared with historical contracts; executable catalog pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/SOURCE_SHA256.txt",
+    "sha256": "a1b85d5e923b528cab155f33926800ac4df53acef32ee20a82f4572551b51057",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/TECH_REC_001_REVISED_v1.1.md",
+    "sha256": "5e90d6d3f53ee68a313626163a0f0807c26cecf82805a696575384864da9488a",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/13 Technical Reconciliation/TECH_REC_001_SUPPLIED.md",
+    "sha256": "2bbcea85f8d608d527dc9d351387e2b6ba88a91df8abe898d107eff1748a738d",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Preserved source; affected portions may be superseded"
+  },
+  {
+    "path": "Database design/14 CR-001 Requirement Amendment/CR_001_v2.0_SUPPLIED.md",
+    "sha256": "9185eafb940de95a151f0f2a4543ec4f1f291031955ae31a452d13fe6ce74119",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Preserved source; affected portions may be superseded"
+  },
+  {
+    "path": "Database design/14 CR-001 Requirement Amendment/IMPACT_REVIEW.md",
+    "sha256": "78ca26f1c90bb30259390554129b2ac50ebd69b27ba005eb8169fc7e739a6770",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/14 CR-001 Requirement Amendment/VERIFICATION.json",
+    "sha256": "b4603c252b25411dcf4a59185b3996ab57ba4c4d4061ce95931c72397f440eeb",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/RECONCILIATION_REVIEW.md",
+    "sha256": "14a8b08aa1406300b88c461e8cc0aacd9e6db2d84c7cf267fa14c7e9b4f6f93e",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/TECH_REC_002_v1.0_SUPPLIED.md",
+    "sha256": "4ec8fac58714e4be1f47bbf5f4eb664c488ae0271d1eebef4ca9ca1bbc60fd1f",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Preserved source; affected portions may be superseded"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/VERIFICATION.json",
+    "sha256": "c133fba9ebc6766203a264c6ec7bcdb9d51c592a2bd2122a3e673a6498713979",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/ACCEPTANCE_REGISTRY.md",
+    "sha256": "339e74c52d233ddf2d70040270aad4b8aa4f359a776f60a996f1d35edfb82301",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/API_CONTRACT.md",
+    "sha256": "78cd0ab46c1d06135a780deb4e44781425190ab74cb00f963f97c320edd86268",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CHANGELOG.md",
+    "sha256": "5f60e7d8057081bc7027434c6a7081879674a88ce3a274eedfbccd16bc69c2c0",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_001_REQUIREMENTS_v1.1.md",
+    "sha256": "7f61c1244e706cfc9a97af304b2c2f0f93a753d6374d5ac3aac9c374cc17a4ca",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_002_CONCEPTUAL_v1.1.md",
+    "sha256": "9f769fbd84927d2d9135eb6b4f92c07e6ad290172ba755e98fb7d29068dffb06",
+    "review_status": "Full source read; conceptual ERD compared with snapshot/identity overlay",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_003_DICTIONARY_v1.1.md",
+    "sha256": "e8fe5d9a8af004925677d7a7380669129f22f45df041d1f9db4191be5135e9b2",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_004_PHYSICAL_v1.1.md",
+    "sha256": "82cc0c337ceb7458f1e2ff6b7af43377f374a0a1376e9219745edb35828f3d99",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_005_INDEXES_v1.1.md",
+    "sha256": "b5171b600b21f811f2ad7c9cf6c8264a63364ef4000dc19d5ce45b578b6a8bbf",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_006_TRANSACTIONS_v1.1.md",
+    "sha256": "26eb3451da7276e94fe257d6166eca68c5bf9c55bde4de7a5d722f6edb44b42f",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_007_SECURITY_RETENTION_v1.1.md",
+    "sha256": "65734d9a81bad1d74fdaaa3d400e68292e183779684a6864565c5c622b7d14f5",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_008_MIGRATIONS_v1.1.md",
+    "sha256": "a419f88f6cb5fa83319b92f4d9f9c1b9fc12127f430ff3324cb3a07a500db727",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_009_PRISMA_SQL_v1.1.md",
+    "sha256": "1711a9d478f09ad853acd576aa678724be9f57ece2f9f4e04bebd10dab05eae9",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_010_ACCEPTANCE_v1.1.md",
+    "sha256": "569642c3158c5fed8216bd448b92912ebc0c5ac082342a9cc9514b8e478caf5e",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_011_REVIEW_v1.1.md",
+    "sha256": "2ece70dc5c17a6a63934b3ec5f5ebeab2dd9a071fd6fd1b39ef771a43c327fce",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/README.md",
+    "sha256": "dcba8213b64feaf78537aa3992bf24cba2e20e8f72683bd416a1b0c001794f51",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md",
+    "sha256": "ebe339fe4a6b96cfd019bceb1428cf010bbd18c15d4c2efc5ca0194d6feac1fe",
+    "review_status": "Full source read and schema/security/history invariants compared; complete original dictionary crosswalk pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/TECH_REC_002_REVISED_v1.1.md",
+    "sha256": "7bfaa69ad7ab9a797ab369790f2a4feb9d78e3af2a4c8cff3ac82acaee44852f",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/15 Stage 15B Reconciliation/v1.1/VERIFICATION.json",
+    "sha256": "856906aa8a8f0932811a646b06692e1a72c5e4bbcf480d38fa242c42a256a104",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Database design/README.md",
+    "sha256": "92eb84bc453202d850c81cf6b7f9a34ed48707e0b98132f70397f8231ce9bac5",
+    "review_status": "Earlier design analysis available; CD-00 invariant cross-check pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Document Reconciliation/FULL_FOLDER_RECHECK.md",
+    "sha256": "c59b6645563465f7704b3bc44c21c06302e4f76b2ee8d46720f623590b9824f6",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Document Reconciliation/SOURCE_COVERAGE.json",
+    "sha256": "5ec0c379f8918bc161bb308400be76221171a64f5eadf57c4ce9ba3d63cd7791",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Document Reconciliation/VERIFICATION.json",
+    "sha256": "430d1ef1614c7cb767324bb9ccef943eebdf121efca085f732879476360327c0",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Non functional Requirements/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Non functional Requirements/Non functional requirements.rtf",
+    "sha256": "922088aef51fd989ae02a4f836c4487b09bbd410976e00c75363d622c642f463",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Project Structure and Codebase Architecture/CURRENT_BASELINE.md",
+    "sha256": "74695cdd2979ae40c6043a5129b65d30e7a8d00e31b26a69350f0aaccbb7d177",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Project Structure and Codebase Architecture/Project structure and Codebas Architecture.rtf",
+    "sha256": "78222f5fcfed302c3a56915568c659f95d2ac1b1ad8f95228af5fbcb67440762",
+    "review_status": "Full text read 08 December 2026; project-structure v1.1 additionally checked by complete normalized diff; invariant mapping remains in progress",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Project Structure and Codebase Architecture/v1.1/PRJ_STR_001_REVISED_v1.1.md",
+    "sha256": "60b18686af2711f6e18534fb094be82d6bdfb33b10d4355a6c51ff5773201bbe",
+    "review_status": "Full text read 08 December 2026; project-structure v1.1 additionally checked by complete normalized diff; invariant mapping remains in progress",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Security Architecture and Design/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Security Architecture and Design/Security and Architecture.rtf",
+    "sha256": "ae76bf759633f8b85e30ba9f54edc07ee00c37d4da3d64041bc4a66cb8310ddc",
+    "review_status": "Full extracted text inspected, \u00a7\u00a71\u2013247, continuation batch; truncated middle output reread separately. Cross-document catalog comparison still incomplete.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "System Architecture(HLD)/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "System Architecture(HLD)/System Architecture.rtf",
+    "sha256": "bf612a5bef1528c67454a5fcdf9e748358ce5a2838bff0d4627103146ca4a016",
+    "review_status": "Full extracted text read 08 December 2026; supersession findings recorded; exhaustive invariant mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "System Architecture(LLD)/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "System Architecture(LLD)/System Architecture(LLD).rtf",
+    "sha256": "8a83a21b4b44b9e775db59714dfbecbae8da1cc37e7de2392083fac43143c059",
+    "review_status": "Full extracted text read 08 December 2026; supersession findings recorded; exhaustive invariant mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Admin pages content.rtf",
+    "sha256": "7e2172b1de6d557ff086765499a69a53a99c97a2da5aaf092eccd879e854e81d",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Approval Workflow.rtf",
+    "sha256": "be635e8c6fb6eac61ddf91dd39753362c6e0c3c7fc5a8597ccfb0e95d6859f25",
+    "review_status": "Full extracted text inspected, \u00a7\u00a71\u201313 across continuation chunks.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Approval.png",
+    "sha256": "e53b455add17eec3d168b70bc8a3a819a12b1a874ebb0848d54db2bb8eebe193",
+    "review_status": "Visual inspection complete; Inspected complete flow. Confirm authorized role must not allow changing requested role; rejection reason node must be optional per Approval Workflow \u00a7\u00a75\u20137. Audit node does not authorize a new employee-facing audit page.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Read in full; generated precedence pointer, not independent business approval.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Dashboard Functionalities.rtf",
+    "sha256": "7bf682a8145c79fbd212ddc8dd3e38c0f979b50231511393be87a4744a15c0bd",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Default account Profile modification.png",
+    "sha256": "b91cdf6cadf9caba13e218cb2e7a8453467017c2497c9e2e87f37b1ed0e975a9",
+    "review_status": "Visual inspection complete; Inspected complete flow. Name/email branch separated, verification before email save. Recent reauthentication, atomic uniqueness recheck, session revocation and old/new email alerts omitted; current security contract supplies these.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Employ Management Work Flow.rtf",
+    "sha256": "533e4b426ca8523943b3a4c659ceb048fc8eaaee7d7fab783405c0de06583163",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Employee Deletion and Transfer task.png",
+    "sha256": "087bacee1a08887a0e3ee075b38d8e977250c673d25bb64da47bb7a0289d19b5",
+    "review_status": "Visual inspection complete; Inspected all branches and rollback loop. Top Admin/Head gate refers to deletion target, not actor. Requires explicit label to avoid reversed authorization. Transfer all-or-nothing intent present; current restricted-HOD transfer, pending review and durability rules not shown.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Employee Management.png",
+    "sha256": "0f693c94c534345e068dc3dc2cbc2b04765385da26daf027971a82dcf5919363",
+    "review_status": "Visual inspection complete; Inspected all branches. Generic direct email save omits employee-only OTP completion; transfer permission and role-change blocking conditions are abbreviated. Notifications shown before deletion must be interpreted as atomic persistence/postcommit availability, not external delivery inside transaction.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Exceptional WorkFlow.rtf",
+    "sha256": "581e61be113513be4452c487fe6191b9349e0d23f5ac26c791a90842ea33a8ed",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Hod pages content.rtf",
+    "sha256": "6b02e66b058f56db5c2d45968eb621e6d13ed9dc76048f0f5c1bcb43f8583df4",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Hod(head) pages content.rtf",
+    "sha256": "0ca7b6a64e7c370b4b0f826dca719fa682ed8f1030fb406f0220958f3a6305e8",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Login Workflow.rtf",
+    "sha256": "c64550f4d57813b14c5a642888596aed78fbe2271e48ad5403dfa0a4b2f588cd",
+    "review_status": "Full extracted text inspected, \u00a7\u00a71\u201313; legacy scope contradictions recorded.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Login.png",
+    "sha256": "919b02735c4c4905e09eee8a609226802a1bc04445f9582f144b02faddd2c63b",
+    "review_status": "Visual inspection complete; Inspected all visible nodes. Extra Employee ID/mobile/department/designation fields, Admin-only review, verification-link option and suspended state diverge from current minimal registration/security contracts. Existing-Google Yes branch incorrectly leads to profile submission instead of status routing.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Member pages content.rtf",
+    "sha256": "e13078ce28512d51a69e6854f2a4b5b138ebbf8025fec4a1e452996bd2ed611f",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/My profile Management.rtfd/TXT.rtf",
+    "sha256": "a85a966ef920287e82020f626b463f661e097a8d9f91970fcc9f17badab71946",
+    "review_status": "All available extracted text inspected; starts at \u00a74, skips sections and repeats logout text. Source is incomplete, not extraction proof of missing original sections.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/My profile Management.rtfd/mermaid-diagram (9).png",
+    "sha256": "8ef2668c598ccd37ee18dce0035291bd0149f3cfc06ba12adf6206081384448f",
+    "review_status": "Visual inspection complete; Inspected complete flow. Reauthentication, destination uniqueness, OTP and session invalidation present. Retry loop requires five-attempt limit and expiry; HOD/Member cannot self-initiate email changes.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Notification Workflow.rtf",
+    "sha256": "180d0ab707e41fc20dadcc00bd928a24e08460e5cdd0aeba65d4f21b30fa4f62",
+    "review_status": "Full extracted text inspected in continuation; notification/participant/state conflicts mapped in CONFLICT_REGISTER.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Pages for roles.png",
+    "sha256": "bc1da15ffb84de99c3715fa5e1f145479e11d407934203a9630235b52a289f42",
+    "review_status": "Visual inspection complete; Inspected all eight page rows and totals: Admin7, Head8, HOD6, Member5. Consistent with SEC \u00a766 navigation; page access alone does not authorize resource actions.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Query reply Work Flow.rtf",
+    "sha256": "172236109e03ea215b86b235b6c943aaca4fd329ba90b7e17e824fcdf681897f",
+    "review_status": "Full extracted text inspected in continuation; notification/participant/state conflicts mapped in CONFLICT_REGISTER.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Query reply.png",
+    "sha256": "e9e4286ac3b6b7fb12d4409a5f8c14bf84234c7a4d0bff8e29cd78d20cc27052",
+    "review_status": "Visual inspection complete; Inspected all nodes. Original Task Assigner label must mean original participant of this assignment relationship, not immutable task creator or replacement current assigner. Missing closed-relationship/task-state guards are supplied by SEC \u00a7\u00a783\u201388.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Query.rtf",
+    "sha256": "d705336ba9f07b13b824991570d2317e4ccde7f4fe3afaa3d728048e0eb3bc4a",
+    "review_status": "Full extracted text inspected in continuation; notification/participant/state conflicts mapped in CONFLICT_REGISTER.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Registration Exceptional.png",
+    "sha256": "4a33c15d1b53d3d0bc840a58723cc3cc5dcea1c2ccb2088273206a34f7a9402e",
+    "review_status": "Visual inspection complete; Inspected all branches. Active routing, pending restriction and reapplication shown; reapplication eligibility details and immutable prior requests must come from current API/LLD, not this overview.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Registration exceptional Work Flow.rtf",
+    "sha256": "e933cc63cb4d6467e50fc358a4f0160f432efa6d7581bf17687245d0bdf2d388",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Request Log.rtf",
+    "sha256": "5320a8fec69e0da34d3298de494403b6f6259efb6b1ec1a0301ef9495b4b0150",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Roles.png",
+    "sha256": "ff59133f4c8f80d371ddd345db015ba20a0893a3c88b3c1b85be09499dc841cd",
+    "review_status": "Visual inspection completed in batch1; conceptual role arrows only.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/CURRENT_BASELINE.md",
+    "sha256": "d50a5ee806f3f356676cbef82179b9b413fcdacc3813b4899bc7fe5c38cbd00e",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.1/Master LLD v1.1.md",
+    "sha256": "22ba184753052ebe4725b5e803a602ff31b027f127d663ea635ada50279f1bb4",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.1/Reconciliation Review.md",
+    "sha256": "04062e6ee5aea03a5e35cce48c4cd4062e0f97efe6e66132559f40985e56642b",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.1/Revised Architecture Diagrams.md",
+    "sha256": "a7b61f6cd5514e09ceaa9deda2b15dbf32ca87eef4e29c019b6e90e781b5f975",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.1/Source Manifest.json",
+    "sha256": "a35669d9c9e088fc3480d3e9cf9a975b542d6cd52285a2a380a508ec0a1c42fc",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.1/editorial_changes.json",
+    "sha256": "366fc5d2e4be9b05110602afb0815b2642839ff67a1c39cd45264fd35e485038",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Corrected working revision; authority from prior user correction requests, scope must be traced"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.2/CR-001 Reconciled LLD.md",
+    "sha256": "8c04675d3a4d965c752a0ec624314461c341092add13173caad0ba39fdab543f",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/System Architecture(LLD)/v1.2/Reconciled History Flow.mmd",
+    "sha256": "28d3df93e31cec516873af8eb4af13ba00a50be1f0d731cdba31d45d70773fcf",
+    "review_status": "Full source read; rejection/transaction shorthand recorded as VIS-001; not newly rendered",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task Completion Verification.png",
+    "sha256": "3f6561f79d7104118fa640cc72a38f959141acfdbead95ea5ed96027ca68da1a",
+    "review_status": "Visual inspection completed in batch1; conflict COMP-001.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task Completion verification work flow.rtf",
+    "sha256": "3d339e98e62e0586fd03117b32b6dd86568034d45c915cedbeda34c9b6abb176",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task Deletion Work Flow.rtf",
+    "sha256": "4a0cd1f013e218e6dd05d02393612a001b0284865f3c55851e935e4fac0374e9",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task Deletion.png",
+    "sha256": "c705b2baa96c697ea49209034d185155f69f47e34193dc513090800ec3b82dbb",
+    "review_status": "Visually inspected: confirmation/authorization present; explicit status guard, transaction and recovery boundary need current contracts",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task Editing.png",
+    "sha256": "825de11b25ae3ec155f91aa9f463166211a71e7fb9a1f11ac5d22eb5188c08f2",
+    "review_status": "Visual inspection completed in batch1; conflicts TASK-001/TASK-002.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task editing Work flow.rtf",
+    "sha256": "a45d7df9d305637732631b233ef45a6d5cc9c56d85d0cbac1b267e90a515918c",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/TaskAssignment.png",
+    "sha256": "8a20739fcd655bc381d492624e1b1a340b3e06c5a66d0de8fef4cb9cead41b2c",
+    "review_status": "Visual inspection complete; Inspected all nodes. Multiple employees, deadline, attachments and generic progress updates diverge from textual single-assignee, Task Date and query-only progress requirements. See new scope conflicts.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/TaskAssignmentWorkFlow.rtf",
+    "sha256": "9a1c76eb49a08f1dda31443f74b84aedb09ce3d3d9c1e6e3cce7745f9dc6833e",
+    "review_status": "Full extracted text inspected, \u00a7\u00a71\u201317 across continuation chunks; legacy assignment hierarchy and diagram mismatches recorded.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/TaskLog.rtf",
+    "sha256": "9a5780f119652a71d820441ee57e595caa18450cdc060f83b369b34f41f8791c",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/Task_Assignment_and_Visibility_Permissions.docx",
+    "sha256": "10425ab13e68ec8d0c8705a6054942d6070e7c9c13db35ab5feeccf1ae8dab21",
+    "review_status": "Full extracted text read in CD-00 continuation 08 December 2026; current-contract comparison recorded; exhaustive atomic mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/change password Flow.rtf",
+    "sha256": "c54e2cc4839a76e6332a87e01226e685847f736f186ec7c78e650e4aea287e0c",
+    "review_status": "Full extracted text inspected, \u00a7\u00a71\u201316; legacy password proposal superseded.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Task Document/change password in profile.png",
+    "sha256": "6e9a14091a2d9dd99346759a27600c50a4ece6ceb4f78071993ef5925905b1c0",
+    "review_status": "Visual inspection complete; Inspected complete flow. Current/new/confirm checks, different-password rule, hashing, session invalidation and login redirect present. Use corrected 15\u2013128/NFC/blocklist policy and local-credential eligibility; diagram does not define hash parameters.",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Technology stack/CURRENT_REQUIREMENTS.md",
+    "sha256": "a0c7a4362fa1e78f19669d7a3847dd72517c048add357dbf9cd5ff7923a3cb14",
+    "review_status": "Content inspection pending in CD-00; earlier evidence may exist",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "Technology stack/Technology Stack.rtf",
+    "sha256": "817b0348699b1799116d07a7373975f5ef068c6d6e64f180eac7e5f3b33fb452",
+    "review_status": "Full extracted text read 08 December 2026; supersession findings recorded; exhaustive invariant mapping pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/CURRENT_REQUIREMENTS.md",
+    "sha256": "d0b18fc4afd233db4b0fd60a08d53f008a5cfe55f51831ab39b23ab6c228e388",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/admin_dashboard/code.html",
+    "sha256": "b59227507f09b1174cfe6c2c1eddaf6c68f1f03402651d11125c49ac7fc22c9f",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/admin_dashboard_mobile/code.html",
+    "sha256": "1671b4d89c6da9e8d8e9fa11a376279f84f62b4f117dd68decd9c0fbf782b1bc",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/employee_management/code.html",
+    "sha256": "3b4aa78b819246a9ba5f6f84e88a00d89e6df0f83ce583b1b170086a427b392b",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/employee_management_mobile/code.html",
+    "sha256": "b65032e09085fe5c7d28f8f44675717c015d6c77da882a97befd605a879aa7c0",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/employee_operations_mobile/code.html",
+    "sha256": "2dbd1e7bfafc98b714b6906c87aa6cb160131b1aaac8c0561041ec72404917a1",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/employee_role_deletion_operations/code.html",
+    "sha256": "8187b9deeabd579e11f2030743c80a98c8a434bf1437cbf6c108e0c0dd4a396d",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/forgot_reset_password/code.html",
+    "sha256": "89db4fecbf2561757efe8e04da050ffda0173d9f306d52f8a555624a365c135c",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/forgot_reset_password_mobile/code.html",
+    "sha256": "d0c366c375b8c4f227dd573aa8f5263e0887fd77b5c129eabd21d307927fd12a",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/generate_task/code.html",
+    "sha256": "ba4249f2eb155d883f27f77d9da23adc85eeff0f7115f465eedf2372687dfa12",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/generate_task_mobile/code.html",
+    "sha256": "e4fc2a89ce5d8e4a8067cedd28f53de01503d46e4dc50b4cbf289c4ef4e902dd",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/hod_dashboard/code.html",
+    "sha256": "a38c359cb64f5627d4ac51ba8a5857069e6b4c820a9073f86f470b11380e3cc3",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/hod_dashboard_mobile/code.html",
+    "sha256": "daab07134627992318847b7ee0d785aadfcc068d92fa817669da67fd576a7d93",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/hod_head_dashboard/code.html",
+    "sha256": "b8e1fe3e61d60d8966985719aa4eaa0f63849a90ce43573180a239bef52e2385",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/hod_head_dashboard_mobile/code.html",
+    "sha256": "c1184d393cf2e4bd7e994ad987a9e54e08385d158d5dbb2fc531e2b95640c44c",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/login/code.html",
+    "sha256": "f330ce3b7ad8b5994da6dd586e10973d99a336d37894e6fed82e09b14bd6daf7",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/login_mobile/code.html",
+    "sha256": "3dc3cf0ef761cfc3068f049ee07e4cc3d63ed75d23726ea4d8f9e758ed31e087",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/member_dashboard_mobile/code.html",
+    "sha256": "04a2b33ef44a058353401cedb901d1926dc90f35c188336fd72d0a1d7f6087ff",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/my_profile/code.html",
+    "sha256": "6d020e03a1276b711cb179b78445204e709368beddb0268e9145a3a715483b00",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/my_profile_mobile/code.html",
+    "sha256": "b5a23b87fa37095a4ee0446c5027792484d5c0c7e89e297086e4044b2fc30402",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/my_tasks/code.html",
+    "sha256": "7189a5045ca9dc19ee1d420874e0b680ceb479632674c46b2626bb521434eb68",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/my_tasks_mobile/code.html",
+    "sha256": "9d853c9555f025fcdc29ea1721e79450ad3c20c1ce658f24e7529558a771aef4",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/notifications/code.html",
+    "sha256": "4be76d5b5a5ae2d3a712e8fe18e09075fc0fa94240554bf4f2a082d04814ef03",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/notifications_mobile/code.html",
+    "sha256": "ca33842b6fc0e4cf52dd7f4ea4228902a8d110216d86a11143763816c8eed221",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/registration/code.html",
+    "sha256": "30b7e15c567cc0e8bdbcaffc7d3f1c4b09603d156c6037f64abf0ffaeda6a717",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/registration_mobile/code.html",
+    "sha256": "94d48225db4c9549431b992ae89a1513eca575edf2398bf0150e1aab491adfa8",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/request_log/code.html",
+    "sha256": "eb87628535de64986ae7ae0b8b6a2abe999f98216742773cad3d3b4a33921cde",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/request_log_mobile/code.html",
+    "sha256": "e54cb4f4c0601d6e80775d3dbb7364adc313bc349317921c5c93f99a90f1cc3d",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/task_details/code.html",
+    "sha256": "18460686793df2affc0706fd146b6e04bc4b691b22f145ccb5dbe702d52d98cf",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/task_details_mobile/code.html",
+    "sha256": "5a07528e0571c70ee9f29754647bd42614dae674f790b4559ee1cdee9fccc36a",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/task_log/code.html",
+    "sha256": "3e4df239c66a06af5c200842ec399b552cbe5ae93a789464394d9f68fc574566",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/task_log_mobile/code.html",
+    "sha256": "9c7a44a270229dc05176904bbfa1cbd1e98b9bda1237d42d9370cd64cfba68d8",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/task_operations_mobile/code.html",
+    "sha256": "c7ec2ac4ab376354df50e4eb9ffe87f28283f5aea94337017aafe6efae1abd40",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/task_operations_verification/code.html",
+    "sha256": "41342e2886c199109dcdd70ccff9b3c0f4f0969f50c5c2e2a8feb6c9bd2d3351",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  },
+  {
+    "path": "stitch_tasky/taskflow_design_system.md",
+    "sha256": "e5d21e50ec78a18e1191d0046ee112285ea22d9334e4438b7a38b13abe3100fb",
+    "review_status": "Earlier visible-text scan only; browser/visual review pending",
+    "authority_status": "Unknown source approval; inspect metadata and supersession"
+  }
+]

@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Details — TSK-104 — TaskFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-assigned': '#64748b',
+        'status-in-progress': '#2563eb',
+        'status-under-review': '#a16207',
+        'status-reopened': '#9333ea',
+        'status-completed': '#15803d',
+        'border-subtle': '#E2E2E2',
+        'border-strong': '#C6C6C7',
+        'light-primary': '#760009',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#991B1B',
+        'light-on-primary-container': '#FFAAA1',
+        'light-secondary': '#1D4ED8',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#4069F2',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#003A5C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00527F',
+        'light-on-tertiary-container': '#8CC5F8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADADA',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F3',
+        'light-surface-container': '#EEEEEE',
+        'light-surface-container-high': '#E8E8E8',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#FEDAD6',
+        'light-on-surface-variant': '#59413E',
+        'light-outline': '#8D706D',
+        'light-outline-variant': '#E1BFBB',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F0F1F1',
+        'light-inverse-primary': '#FFB4AC',
+        'dark-primary': '#FFB4AC',
+        'dark-on-primary': '#690007',
+        'dark-primary-container': '#991B1B',
+        'dark-on-primary-container': '#FFAAA1',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#002682',
+        'dark-secondary-container': '#0040CB',
+        'dark-on-secondary-container': '#B2C0FF',
+        'dark-tertiary': '#94CCFF',
+        'dark-on-tertiary': '#003352',
+        'dark-tertiary-container': '#00527F',
+        'dark-on-tertiary-container': '#8CC5F8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#38393A',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#59413E',
+        'dark-on-surface-variant': '#E1BFBB',
+        'dark-outline': '#A88A86',
+        'dark-outline-variant': '#59413E',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#B02D29',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Sidebar (Role: Admin) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] border-r border-border-subtle bg-light-surface-container-lowest flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand & Collapse Toggle -->
+        <div class="h-14 px-4 border-b border-border-subtle flex items-center justify-between gap-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 text-light-on-surface">
+            <span class="flex h-7 w-7 items-center justify-center rounded bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">TaskFlow</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Collapse sidebar" class="inline-flex h-8 w-8 items-center justify-center rounded border border-border-subtle bg-light-surface-container-lowest text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">left_panel_close</span>
+          </button>
+        </div>
+
+        <!-- Role Badge -->
+        <div class="px-4 py-2.5 border-b border-border-subtle bg-light-surface-container-low flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Workspace Role</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Admin</span>
+        </div>
+
+        <!-- Role-Specific Navigation -->
+        <nav aria-label="Main navigation" class="p-3 flex flex-col gap-1">
+          <a href="#dashboard" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Dashboard</span>
+          </a>
+          <a href="#generate-task" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_task</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Generate Task</span>
+          </a>
+          <a href="#task-log" aria-current="page" class="flex items-center gap-2.5 rounded bg-light-surface-variant px-3 py-2 text-light-primary">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">list_alt</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Task Log</span>
+          </a>
+          <a href="#request-log" class="flex items-center justify-between gap-2 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">how_to_reg</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Request Log</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-light-primary px-1.5 text-light-on-primary tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+            </span>
+          </a>
+          <a href="#employee-management" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Employee Management</span>
+          </a>
+
+          <div class="my-2 border-t border-border-subtle"></div>
+
+          <a href="#notifications" class="flex items-center justify-between gap-2 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Notifications</span>
+            </span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="inline-block h-2 w-2 rounded-full bg-light-primary"></span>
+          </a>
+          <a href="#profile" class="flex items-center gap-2.5 rounded px-3 py-2 text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">My Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-border-subtle flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded bg-light-surface-container-high text-light-on-surface font-label text-label-md">AD</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Rajesh Nair</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">System Admin</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Logout" class="inline-flex h-7 w-7 items-center justify-center rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Header (Verbatim shell parity) -->
+      <header class="sticky top-0 z-20 h-14 px-6 border-b border-border-subtle bg-light-surface-container-lowest flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Task Log</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">TSK-104</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-1.5 rounded bg-light-primary px-3 py-1.5 text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_task</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Generate Task</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (3 unread)" class="relative inline-flex h-8 w-8 items-center justify-center rounded border border-border-subtle bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-light-primary px-1 text-light-on-primary font-label text-label-sm tabular-nums">3</span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2 rounded border border-border-subtle bg-light-surface-container-lowest px-2.5 py-1 hover:bg-light-surface-container-low">
+            <span class="flex h-6 w-6 items-center justify-center rounded bg-light-primary text-light-on-primary font-label text-label-sm">AD</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Profile</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="p-6 flex flex-col gap-6">
+        <!-- Task Header -->
+        <section aria-label="Task Header" class="rounded border border-border-subtle bg-light-surface-container-lowest p-5 flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">TSK-104</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-error bg-light-error-container px-2 py-0.5 rounded">Urgent</span>
+              <span data-component-id="badge-status-in-progress" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 rounded border border-border-subtle bg-light-surface-container-lowest px-2 py-0.5 text-status-in-progress">
+                <span class="h-1.5 w-1.5 rounded-full bg-status-in-progress" aria-hidden="true"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">In Progress</span>
+              </span>
+            </div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Client office visit</h1>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">ABC INDUSTRIES</p>
+          </div>
+
+          <a href="#task-log" class="inline-flex items-center gap-1.5 rounded border border-border-strong bg-light-surface-container-lowest px-3 py-1.5 text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Back to Task Log</span>
+          </a>
+        </section>
+
+        <!-- Two-Column Detail Split: Main Panel (8 cols) + Properties & Actions (4 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Main Column (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col gap-5">
+            <!-- Task Description -->
+            <section aria-label="Task Description" class="rounded border border-border-subtle bg-light-surface-container-lowest p-5 flex flex-col gap-2">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Task Description</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface max-w-prose">
+                Visit the client office, verify the required documents and collect the signed application. Confirm authorized signatory details before departing.
+              </p>
+            </section>
+
+            <!-- Private Queries -->
+            <section aria-label="Private Queries" class="rounded border border-border-subtle bg-light-surface-container-lowest p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-border-subtle">
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Private Queries</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Visible only to authorized participants</span>
+              </div>
+
+              <!-- Active Thread: Query #1 -->
+              <div class="rounded border border-border-subtle bg-light-surface-container-low p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Query #1 · Member 1</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">07 Dec · 11:30 AM</span>
+                </div>
+
+                <div class="flex flex-col gap-2.5">
+                  <div class="rounded border border-border-subtle bg-light-surface-container-lowest p-3">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Which documents should I collect?</p>
+                  </div>
+
+                  <div class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 ml-6">
+                    <div class="flex items-center justify-between mb-1">
+                      <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">HOD 1</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">07 Dec · 11:45 AM</span>
+                    </div>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Collect the signed application and identity verification documents.</p>
+                  </div>
+                </div>
+
+                <!-- Reply Input -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                  <input type="text" aria-label="Reply to Query #1" placeholder="Write a private reply..." class="flex-1 rounded border border-border-strong bg-light-surface-container-lowest px-3 py-1.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:outline-none focus:ring-1 focus:ring-light-secondary">
+                  <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded bg-light-primary px-4 py-1.5 text-light-on-primary hover:bg-light-primary-container">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Send Reply</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Historical Thread: Query #2 -->
+              <div class="rounded border border-border-subtle bg-light-surface-container-lowest p-3 flex items-center justify-between gap-2 opacity-75">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">history</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Query #2 · Historical conversation · Read-only</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">05 Dec 2026</span>
+              </div>
+            </section>
+
+            <!-- Completion Submission & Previous Submissions -->
+            <section aria-label="Completion Submission" class="rounded border border-border-subtle bg-light-surface-container-lowest p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Completion Submission</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Assigned employee action</span>
+              </div>
+              <textarea rows="3" aria-label="Completion remarks" placeholder="Enter completion remarks before submitting for review..." class="w-full rounded border border-border-strong bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-secondary focus:outline-none focus:ring-1 focus:ring-light-secondary"></textarea>
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Submitting moves status to <strong>Under Review</strong>.</span>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center rounded bg-light-primary px-4 py-2 text-light-on-primary hover:bg-light-primary-container">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Submit Completion</span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Properties & Management Column (4 cols) -->
+          <aside class="lg:col-span-4 flex flex-col gap-4">
+            <!-- Task Properties -->
+            <section aria-label="Task Properties" class="rounded border border-border-subtle bg-light-surface-container-lowest p-4 flex flex-col gap-3">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface pb-2 border-b border-border-subtle">Task Properties</h2>
+
+              <dl class="flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Status</dt>
+                  <dd data-design-text-token="label-md" class="font-label text-label-md text-status-in-progress">In Progress</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Task Date</dt>
+                  <dd data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">07 Dec 2026</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Current Assigner</dt>
+                  <dd data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">HOD 1</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Assigned To</dt>
+                  <dd data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Member 1</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Generated On</dt>
+                  <dd data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">07 Dec 2026, 10:30 AM</dd>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <dt data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Priority</dt>
+                  <dd data-design-text-token="label-md" class="font-label text-label-md text-light-error">Urgent</dd>
+                </div>
+              </dl>
+            </section>
+
+            <!-- Eligible Task Management Actions -->
+            <section aria-label="Task Management" class="rounded border border-border-subtle bg-light-surface-container-lowest p-4 flex flex-col gap-2.5">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface pb-2 border-b border-border-subtle">Task Management</h2>
+
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded border border-border-strong bg-light-surface-container-lowest px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Edit Task</span>
+              </button>
+
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded border border-border-strong bg-light-surface-container-lowest px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Reassign Task</span>
+              </button>
+
+              <button type="button" class="w-full inline-flex items-center justify-center gap-2 rounded border border-light-error bg-light-surface-container-lowest px-3 py-2 text-light-error hover:bg-light-error-container">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Delete Task</span>
+              </button>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

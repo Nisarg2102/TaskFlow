@@ -1,0 +1,81 @@
+{
+  "scope": "Selected keys only; catalog incomplete and not sufficient for migrations.",
+  "keys": [
+    {
+      "table": "idempotency_records",
+      "columns": [
+        "scope_type",
+        "scope_fingerprint",
+        "operation",
+        "idempotency_key"
+      ],
+      "kind": "unique",
+      "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md \u00a730.5",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "table": "rate_limit_counters",
+      "columns": [
+        "scope_type",
+        "scope_fingerprint",
+        "operation",
+        "window_started_at"
+      ],
+      "kind": "unique",
+      "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md \u00a731.4",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "table": "assignment_relationships",
+      "columns": [
+        "id",
+        "task_id",
+        "employee_id"
+      ],
+      "kind": "unique",
+      "source": "Database design/13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md#relationship-integrity",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "table": "task_queries",
+      "columns": [
+        "task_id",
+        "query_number"
+      ],
+      "kind": "unique",
+      "source": "Database design/04 Physical Design and Constraints/PHYSICAL_DESIGN.md \u00a727",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "table": "query_replies",
+      "columns": [
+        "query_id",
+        "reply_number"
+      ],
+      "kind": "unique",
+      "source": "Database design/04 Physical Design and Constraints/PHYSICAL_DESIGN.md \u00a728",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "table": "email_delivery_attempts",
+      "columns": [
+        "outbox_id",
+        "attempt_number"
+      ],
+      "kind": "unique",
+      "source": "Database design/13 Technical Reconciliation/TECH_REC_001_REVISED_v1.1.md \u00a731",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    },
+    {
+      "table": "email_outbox",
+      "columns": [
+        "business_event_id",
+        "event_type",
+        "destination_fingerprint"
+      ],
+      "kind": "unique",
+      "source": "Database design/13 Technical Reconciliation/TECH_REC_001_REVISED_v1.1.md \u00a731",
+      "status": "SPECIFIED_NOT_IMPLEMENTED"
+    }
+  ]
+}

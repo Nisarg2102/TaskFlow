@@ -1,0 +1,2890 @@
+{
+  "warning": "Non-normative merged design inventory only. FK/index/trigger/grant catalogs, type/default/nullability verification, source precedence and all implementation tests are incomplete. Do not generate migrations from this artifact.",
+  "tables": [
+    {
+      "table": "account_identities",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Permanent identity",
+          "source_line": 252,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Identity creation timestamp",
+          "source_line": 253,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Permanent deletion timestamp",
+          "source_line": 254,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "historical_name",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "nullable while live",
+          "default": "NOT_RECONCILED",
+          "purpose": "set atomically before deletion only when retained history requires; immutable once set",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "historical_role",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "nullable while live",
+          "default": "NOT_RECONCILED",
+          "purpose": "set atomically before deletion only when retained history requires; immutable once set",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "historical_captured_at",
+          "logical_type": "TIMESTAMPTZ(3)",
+          "key_nullability_mutability": "nullable while live",
+          "default": "NOT_RECONCILED",
+          "purpose": "set atomically before deletion only when retained history requires; immutable once set",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "accounts",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, FK, IMM",
+          "default": "Existing identity ID",
+          "purpose": "Permanent identity reference",
+          "source_line": 300,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "full_name",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "NN, MUT",
+          "default": "NONE",
+          "purpose": "Current full name",
+          "source_line": 301,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, MUT",
+          "default": "NONE",
+          "purpose": "Current email address",
+          "source_line": 302,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "normalized_email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, UQ, SYS",
+          "default": "Derived",
+          "purpose": "Normalized email uniqueness",
+          "source_line": 303,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "role",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NULL, MUT",
+          "default": "NULL",
+          "purpose": "Approved operational role",
+          "source_line": 304,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "PENDING",
+          "purpose": "Current account eligibility",
+          "source_line": 305,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "email_verified_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Current email verification time",
+          "source_line": 306,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "is_system_account",
+          "logical_type": "BOOLEAN",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "FALSE",
+          "purpose": "Protected default account indicator",
+          "source_line": 307,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Account creation",
+          "source_line": 308,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest account modification",
+          "source_line": 309,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "activated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Employee activation",
+          "source_line": 310,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "version",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "1",
+          "purpose": "Concurrency protection",
+          "source_line": 311,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "password_credentials",
+      "fields": [
+        {
+          "name": "account_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, FK, IMM",
+          "default": "NONE",
+          "purpose": "Associated live account",
+          "source_line": 377,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "password_hash",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "NONE",
+          "purpose": "Encoded Argon2id password hash",
+          "source_line": 378,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Credential establishment",
+          "source_line": 379,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "password_changed_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest password replacement",
+          "source_line": 380,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "google_identities",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Association identity",
+          "source_line": 430,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "account_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, UQ, NN, IMM",
+          "default": "NONE",
+          "purpose": "Associated live account",
+          "source_line": 431,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "provider_issuer",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Verified provider issuer",
+          "source_line": 432,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "provider_subject",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Stable provider subject",
+          "source_line": 433,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "linked_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Association creation",
+          "source_line": 434,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "sessions",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "Generated ID",
+          "purpose": "Internal session identity",
+          "source_line": 476,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "token_hash",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, UQ, IMM",
+          "default": "NONE",
+          "purpose": "Protected session token representation",
+          "source_line": 477,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "account_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Authenticated account",
+          "source_line": 478,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "scope",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Session eligibility scope",
+          "source_line": 479,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "authentication_method",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Authentication method",
+          "source_line": 480,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Session establishment",
+          "source_line": 481,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_activity_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest tracked activity",
+          "source_line": 482,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "expires_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Security policy",
+          "purpose": "Absolute expiration",
+          "source_line": 483,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "revoked_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Revocation timestamp",
+          "source_line": 484,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reauthenticated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Latest successful reauthentication",
+          "source_line": 485,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "otp_challenges",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "Generated ID",
+          "purpose": "Challenge identity",
+          "source_line": 541,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "account_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Applicable permanent identity",
+          "source_line": 542,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "email_change_request_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Applicable email change request",
+          "source_line": 543,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "operation_scope_hash",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected verification scope",
+          "source_line": 544,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "purpose",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Verification purpose",
+          "source_line": 545,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected destination address",
+          "source_line": 546,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "otp_digest",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected OTP verifier",
+          "source_line": 547,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "ACTIVE",
+          "purpose": "Challenge lifecycle",
+          "source_line": 548,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "failed_attempts",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "0",
+          "purpose": "Failed verification attempts",
+          "source_line": 549,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Challenge issuance",
+          "source_line": 550,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "expires_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Issuance + 5 minutes",
+          "purpose": "Challenge expiration",
+          "source_line": 551,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "consumed_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Successful consumption",
+          "source_line": 552,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "invalidated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Challenge invalidation",
+          "source_line": 553,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "proof_expires_at",
+          "logical_type": "TIMESTAMPTZ(3)",
+          "key_nullability_mutability": "nullable, default NULL",
+          "default": "NULL",
+          "purpose": "purpose and temporal constraints apply",
+          "source": "Database design/13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md#verification-proof-fields",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "proof_consumed_at",
+          "logical_type": "TIMESTAMPTZ(3)",
+          "key_nullability_mutability": "nullable, default NULL",
+          "default": "NULL",
+          "purpose": "purpose and temporal constraints apply",
+          "source": "Database design/13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md#verification-proof-fields",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "email_change_requests",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Email change request identity",
+          "source_line": 624,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "initiated_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Initiating identity",
+          "source_line": 625,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "target_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Affected identity",
+          "source_line": 626,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "previous_email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Previous email snapshot",
+          "source_line": 627,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "proposed_email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Proposed email address",
+          "source_line": 628,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "normalized_proposed_email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Derived",
+          "purpose": "Proposed normalized email",
+          "source_line": 629,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "PENDING",
+          "purpose": "Request lifecycle",
+          "source_line": 630,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Initiation timestamp",
+          "source_line": 631,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "expires_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Creation + 24 hours",
+          "purpose": "Request expiration",
+          "source_line": 632,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reauthenticated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Initiator reauthentication time",
+          "source_line": 633,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "completed_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Successful modification",
+          "source_line": 634,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "invalidated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Request invalidation",
+          "source_line": 635,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "version",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "1",
+          "purpose": "Concurrency protection",
+          "source_line": 636,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "registration_requests",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Internal request identity",
+          "source_line": 694,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "request_id",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "UQ, NN, IMM",
+          "default": "Generated",
+          "purpose": "Readable Request ID",
+          "source_line": 695,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "applicant_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Applicant identity",
+          "source_line": 696,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "full_name",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Submitted name snapshot",
+          "source_line": 697,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Submitted email snapshot",
+          "source_line": 698,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "requested_role",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Requested role",
+          "source_line": 699,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "PENDING",
+          "purpose": "Registration decision status",
+          "source_line": 700,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reviewed_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Reviewing identity",
+          "source_line": 701,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "rejection_reason",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Optional rejection reason",
+          "source_line": 702,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Registration attempt timestamp",
+          "source_line": 703,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reviewed_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Decision timestamp",
+          "source_line": 704,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "version",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "1",
+          "purpose": "Concurrency protection",
+          "source_line": 705,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "tasks",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Internal task identity",
+          "source_line": 787,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_id",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "UQ, NN, IMM",
+          "default": "Generated",
+          "purpose": "Readable Task ID",
+          "source_line": 788,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "title",
+          "logical_type": "VARCHAR(200)",
+          "key_nullability_mutability": "NN, MUT",
+          "default": "NONE",
+          "purpose": "Task title",
+          "source_line": 789,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_date",
+          "logical_type": "DATE",
+          "key_nullability_mutability": "NN, MUT",
+          "default": "NONE",
+          "purpose": "Selected Task Date",
+          "source_line": 791,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "description",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, MUT",
+          "default": "NONE",
+          "purpose": "Task description",
+          "source_line": 792,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "original_creator_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "Authenticated creator",
+          "purpose": "Original Creator",
+          "source_line": 793,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "current_assigner_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, SYS",
+          "default": "Original Creator",
+          "purpose": "Current Assigner",
+          "source_line": 794,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "current_assignee_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "Selected employee",
+          "purpose": "Current Assignee",
+          "source_line": 795,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "priority",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, MUT",
+          "default": "NORMAL",
+          "purpose": "Task priority",
+          "source_line": 796,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "ASSIGNED",
+          "purpose": "Current task status",
+          "source_line": 797,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Original generation timestamp",
+          "source_line": 798,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "assigned_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest actual employee assignment",
+          "source_line": 799,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_modified_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest requirements modification",
+          "source_line": 800,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest operational mutation",
+          "source_line": 801,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "query_counter",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "0",
+          "purpose": "Task-specific query counter",
+          "source_line": 802,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "version",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "1",
+          "purpose": "Concurrency protection",
+          "source_line": 803,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "entity_name",
+          "logical_type": "VARCHAR(150)",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "replaces company_name; normalized, nonunique; mutable only under unfinished task edit rules",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "assigner_responsibility_since",
+          "logical_type": "TIMESTAMPTZ(3)",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "initial generation time; change on assigner change; freeze on completion",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "creator_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at generation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "creator_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at generation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "assignment_relationships",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Relationship identity",
+          "source_line": 935,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Associated task",
+          "source_line": 936,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "assigner_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Relationship assigner",
+          "source_line": 937,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "employee_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Relationship employee",
+          "source_line": 938,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Relationship establishment",
+          "source_line": 939,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "closed_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Relationship closure",
+          "source_line": 940,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "creation_source",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Relationship creation cause",
+          "source_line": 941,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "closure_source",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Relationship closure cause",
+          "source_line": 942,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "assigner_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "not null on new relationships",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at relationship creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "assigner_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "not null on new relationships",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at relationship creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "employee_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "not null on new relationships",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at relationship creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "employee_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "not null on new relationships",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at relationship creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "task_reassignment_history",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "History identity",
+          "source_line": 1011,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Affected task",
+          "source_line": 1012,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "previous_employee_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Previous assignee",
+          "source_line": 1013,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "replacement_employee_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Replacement assignee",
+          "source_line": 1014,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "performed_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Performing identity",
+          "source_line": 1015,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "previous_status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Previous task status",
+          "source_line": 1016,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "source",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Reassignment source",
+          "source_line": 1017,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Reassignment timestamp",
+          "source_line": 1018,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "completion_submissions",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Submission identity",
+          "source_line": 1066,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Associated task",
+          "source_line": 1067,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "assignment_relationship_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Original assignment relationship",
+          "source_line": 1068,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "submitted_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Submitting employee",
+          "source_line": 1069,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "remarks",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Completion remarks",
+          "source_line": 1070,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "PENDING",
+          "purpose": "Submission lifecycle",
+          "source_line": 1071,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "submitted_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Submission timestamp",
+          "source_line": 1072,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reviewed_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Reviewing identity",
+          "source_line": 1073,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reviewed_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Review decision timestamp",
+          "source_line": 1074,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "rejection_instructions",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Applicable rejection instructions",
+          "source_line": 1075,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "superseded_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Exceptional transfer supersession",
+          "source_line": 1076,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "version",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "1",
+          "purpose": "Concurrency protection",
+          "source_line": 1077,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "completed_employee_name",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "required on ACCEPTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "completed_employee_role",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "required on ACCEPTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "employee_snapshot_at",
+          "logical_type": "TIMESTAMPTZ(3)",
+          "key_nullability_mutability": "required on ACCEPTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "employee_snapshot_source",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "required on ACCEPTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "assigner_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "required on ACCEPTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "copy original relationship snapshots; immutable after acceptance",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "assigner_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "required on ACCEPTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "copy original relationship snapshots; immutable after acceptance",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "reviewer_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "required on ACCEPTED or REJECTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture on review; immutable afterwards",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "reviewer_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "required on ACCEPTED or REJECTED; null otherwise",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture on review; immutable afterwards",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "task_queries",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Query identity",
+          "source_line": 1166,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Associated task",
+          "source_line": 1167,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "assignment_relationship_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Original participant relationship",
+          "source_line": 1168,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "query_number",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Allocated",
+          "purpose": "Task-specific query number",
+          "source_line": 1169,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Creating employee",
+          "source_line": 1170,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "message",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Original query message",
+          "source_line": 1171,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "OPEN",
+          "purpose": "Query lifecycle",
+          "source_line": 1172,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_message_author_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, SYS",
+          "default": "Query creator",
+          "purpose": "Latest actual message author",
+          "source_line": 1173,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_message_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Creation time",
+          "purpose": "Latest actual message timestamp",
+          "source_line": 1174,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_resolved_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Latest resolution actor",
+          "source_line": 1175,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_resolved_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Latest resolution timestamp",
+          "source_line": 1176,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_reopened_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Latest reopening actor",
+          "source_line": 1177,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_reopened_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Latest reopening timestamp",
+          "source_line": 1178,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Query creation",
+          "source_line": 1179,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest query mutation",
+          "source_line": 1180,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "version",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "1",
+          "purpose": "Concurrency protection",
+          "source_line": 1181,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "author_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture on creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "author_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture on creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "query_replies",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Reply identity",
+          "source_line": 1270,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "query_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Associated query",
+          "source_line": 1271,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "author_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Reply author",
+          "source_line": 1272,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "reply_number",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Allocated",
+          "purpose": "Internal reply ordering",
+          "source_line": 1273,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "message",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Reply content",
+          "source_line": 1274,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Reply timestamp",
+          "source_line": 1275,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "author_name_snapshot",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture on creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        },
+        {
+          "name": "author_role_snapshot",
+          "logical_type": "existing employee role enum",
+          "key_nullability_mutability": "not null",
+          "default": "NOT_RECONCILED",
+          "purpose": "capture on creation; immutable",
+          "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+          "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "notifications",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Notification identity",
+          "source_line": 1334,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "recipient_account_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Live recipient account",
+          "source_line": 1335,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "business_event_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Originating business event",
+          "source_line": 1336,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "event_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Approved notification event",
+          "source_line": 1337,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "category",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Notification category",
+          "source_line": 1338,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "title",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Safe notification title",
+          "source_line": 1339,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "summary",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Safe notification summary",
+          "source_line": 1340,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "NONE",
+          "purpose": "Destination classification",
+          "source_line": 1341,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_task_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Task destination",
+          "source_line": 1342,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_submission_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Completion destination",
+          "source_line": 1343,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_query_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Private query destination",
+          "source_line": 1344,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_registration_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Registration destination",
+          "source_line": 1345,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Employee identity destination",
+          "source_line": 1346,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_email_change_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, SYS",
+          "default": "NULL",
+          "purpose": "Email verification destination",
+          "source_line": 1347,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "affected_count",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NULL, IMM",
+          "default": "NULL",
+          "purpose": "Original consolidated count",
+          "source_line": 1348,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Notification creation",
+          "source_line": 1349,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "read_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Read timestamp",
+          "source_line": 1350,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "notification_effect_tasks",
+      "fields": [
+        {
+          "name": "notification_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, FK, IMM",
+          "default": "NONE",
+          "purpose": "Associated notification",
+          "source_line": 1463,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, FK, IMM",
+          "default": "NONE",
+          "purpose": "Affected task",
+          "source_line": 1464,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "notification_event_receipts",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Receipt identity",
+          "source_line": 1501,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "business_event_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Originating business event",
+          "source_line": 1502,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "recipient_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Permanent recipient identity",
+          "source_line": 1503,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "event_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Notification event type",
+          "source_line": 1504,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Receipt creation",
+          "source_line": 1505,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "email_outbox",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Outbox event identity",
+          "source_line": 1548,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "business_event_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Originating business event",
+          "source_line": 1549,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "recipient_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Intended recipient identity",
+          "source_line": 1550,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "otp_challenge_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Applicable OTP challenge",
+          "source_line": 1551,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "event_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Approved email event",
+          "source_line": 1552,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_email",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected destination address",
+          "source_line": 1553,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "destination_fingerprint",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Derived",
+          "purpose": "Protected deduplication identifier",
+          "source_line": 1554,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "payload",
+          "logical_type": "JSONB",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Non-sensitive template data",
+          "source_line": 1555,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "protected_payload",
+          "logical_type": "BYTEA",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Encrypted sensitive template data",
+          "source_line": 1556,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "PENDING",
+          "purpose": "Processing lifecycle",
+          "source_line": 1557,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "attempt_count",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "0",
+          "purpose": "Allocated processing attempts",
+          "source_line": 1558,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "next_attempt_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "Current time",
+          "purpose": "Next processing eligibility",
+          "source_line": 1559,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "lease_owner",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Current processing worker",
+          "source_line": 1560,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "lease_expires_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Processing lease expiration",
+          "source_line": 1561,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "lease_token",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Processing ownership token",
+          "source_line": 1562,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "provider_message_id",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Provider acceptance reference",
+          "source_line": 1563,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_error_code",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Safe technical error classification",
+          "source_line": 1564,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Outbox event creation",
+          "source_line": 1565,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest processing update",
+          "source_line": 1566,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "accepted_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Provider acceptance timestamp",
+          "source_line": 1567,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "terminal_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Terminal processing timestamp",
+          "source_line": 1568,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "email_delivery_attempts",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Attempt identity",
+          "source_line": 1655,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "outbox_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Associated outbox event",
+          "source_line": 1656,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "attempt_number",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Allocated",
+          "purpose": "Sequential attempt number",
+          "source_line": 1657,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "worker_id",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Processing worker",
+          "source_line": 1658,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "lease_token",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Attempt ownership token",
+          "source_line": 1659,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "STARTED",
+          "purpose": "Attempt outcome",
+          "source_line": 1660,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "started_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Processing start",
+          "source_line": 1661,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "finished_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Processing completion",
+          "source_line": 1662,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "provider_message_id",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Provider response reference",
+          "source_line": 1663,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "provider_status_code",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Applicable provider response code",
+          "source_line": 1664,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "error_code",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Safe technical error",
+          "source_line": 1665,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "duration_ms",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Processing duration",
+          "source_line": 1666,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "synchronization_revisions",
+      "fields": [
+        {
+          "name": "account_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, FK, IMM",
+          "default": "NONE",
+          "purpose": "Associated live account",
+          "source_line": 1731,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "domain",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "NONE",
+          "purpose": "Synchronization domain",
+          "source_line": 1732,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "revision",
+          "logical_type": "BIGINT",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "0",
+          "purpose": "Monotonic revision",
+          "source_line": 1733,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest revision update",
+          "source_line": 1734,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "idempotency_records",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Record identity",
+          "source_line": 1799,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "actor_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Authenticated actor",
+          "source_line": 1800,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "scope_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Scope classification",
+          "source_line": 1801,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "scope_fingerprint",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected operation scope",
+          "source_line": 1802,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "operation",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Business operation identifier",
+          "source_line": 1803,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "idempotency_key",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Client mutation identifier",
+          "source_line": 1804,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "request_fingerprint",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Canonical request fingerprint",
+          "source_line": 1805,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "business_event_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NULL, IMM",
+          "default": "NULL",
+          "purpose": "Committed business event",
+          "source_line": 1806,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "result_reference",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "NULL, IMM",
+          "default": "NULL",
+          "purpose": "Applicable result identity",
+          "source_line": 1807,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "result_type",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, IMM",
+          "default": "NULL",
+          "purpose": "Result classification",
+          "source_line": 1808,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "response_status",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Committed response status",
+          "source_line": 1809,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "safe_result",
+          "logical_type": "JSONB",
+          "key_nullability_mutability": "NULL, IMM",
+          "default": "NULL",
+          "purpose": "Minimal replay information",
+          "source_line": 1810,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Record creation",
+          "source_line": 1811,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "expires_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Creation + 24 hours",
+          "purpose": "Replay protection expiration",
+          "source_line": 1812,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "rate_limit_counters",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Counter identity",
+          "source_line": 1869,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "scope_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Rate limiting scope",
+          "source_line": 1870,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "scope_fingerprint",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected scope identifier",
+          "source_line": 1871,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "operation",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Protected operation",
+          "source_line": 1872,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "window_started_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Policy-defined",
+          "purpose": "Counting window start",
+          "source_line": 1873,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "window_expires_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Policy-defined",
+          "purpose": "Counting window expiration",
+          "source_line": 1874,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "request_count",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "0",
+          "purpose": "Recorded attempts",
+          "source_line": 1875,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "blocked_until",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Temporary restriction",
+          "source_line": 1876,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest counter update",
+          "source_line": 1877,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "employee_deletion_records",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Deletion record identity",
+          "source_line": 1935,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_identity_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, UQ, NN, IMM",
+          "default": "NONE",
+          "purpose": "Permanently deleted identity",
+          "source_line": 1936,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "employee_name",
+          "logical_type": "VARCHAR(100)",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Name snapshot",
+          "source_line": 1937,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "employee_role",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Role at deletion",
+          "source_line": 1938,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Performing identity",
+          "source_line": 1939,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "transferred_task_count",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "0",
+          "purpose": "Transferred tasks",
+          "source_line": 1940,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "unassigned_task_count",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "0",
+          "purpose": "Newly unassigned tasks",
+          "source_line": 1941,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "assigner_transfer_count",
+          "logical_type": "INTEGER",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "0",
+          "purpose": "Transferred assigner responsibilities",
+          "source_line": 1942,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Permanent deletion timestamp",
+          "source_line": 1943,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "task_deletion_records",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Deletion record identity",
+          "source_line": 1988,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_task_uuid",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "UQ, NN, IMM",
+          "default": "NONE",
+          "purpose": "Former internal task identity",
+          "source_line": 1989,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_task_id",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "UQ, NN, IMM",
+          "default": "NONE",
+          "purpose": "Former readable Task ID",
+          "source_line": 1990,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_title",
+          "logical_type": "VARCHAR(200)",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Task title snapshot",
+          "source_line": 1991,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "current_assigner_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Assigner at deletion",
+          "source_line": 1992,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "current_assignee_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Assignee at deletion",
+          "source_line": 1993,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Task status at deletion",
+          "source_line": 1994,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_by_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, NN, IMM",
+          "default": "NONE",
+          "purpose": "Performing identity",
+          "source_line": 1995,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deleted_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Permanent deletion timestamp",
+          "source_line": 1996,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    },
+    {
+      "table": "deletion_reconciliation_records",
+      "fields": [
+        {
+          "name": "id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "PK, IMM",
+          "default": "UUIDv7",
+          "purpose": "Reconciliation identity",
+          "source_line": 2043,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "business_event_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "UQ, NN, IMM",
+          "default": "NONE",
+          "purpose": "Permanent deletion event",
+          "source_line": 2044,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "deletion_type",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "NONE",
+          "purpose": "Deletion classification",
+          "source_line": 2045,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "employee_deletion_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, UQ, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Employee deletion record",
+          "source_line": 2046,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "task_deletion_id",
+          "logical_type": "UUID",
+          "key_nullability_mutability": "FK, UQ, NULL, IMM",
+          "default": "NULL",
+          "purpose": "Task deletion record",
+          "source_line": 2047,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "status",
+          "logical_type": "ENUM",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "PENDING",
+          "purpose": "External reconciliation state",
+          "source_line": 2048,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "external_reference",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Independent durable reference",
+          "source_line": 2049,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "created_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, IMM",
+          "default": "Current time",
+          "purpose": "Local record creation",
+          "source_line": 2050,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "externally_persisted_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "External durability confirmation",
+          "source_line": 2051,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "updated_at",
+          "logical_type": "TIMESTAMPTZ",
+          "key_nullability_mutability": "NN, SYS",
+          "default": "Current time",
+          "purpose": "Latest processing update",
+          "source_line": 2052,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        },
+        {
+          "name": "last_error_code",
+          "logical_type": "TEXT",
+          "key_nullability_mutability": "NULL, SYS",
+          "default": "NULL",
+          "purpose": "Safe technical failure information",
+          "source_line": 2053,
+          "source": "Database design/03 Logical Design and Dictionary/DATA_DICTIONARY.md",
+          "status": "ORIGINAL_FIELD_NOT_FULLY_RECONCILED"
+        }
+      ],
+      "reconciliation_status": "INCOMPLETE_NOT_FOR_MIGRATION"
+    }
+  ]
+}

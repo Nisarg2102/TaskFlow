@@ -1,0 +1,84 @@
+{
+  "scope": "Documentation checks only; no runtime tests",
+  "result": "PASS",
+  "checks": [
+    "145 consecutive numbered sections",
+    "Balanced fenced blocks in revised document",
+    "Known conflicting OTP/counter/jitter statements removed",
+    "Local deliverable links resolve",
+    "11 source document hashes preserved",
+    "Supplied TECH-REC-001 preserved byte-for-byte"
+  ],
+  "runtime_acceptance": "NOT_RUN",
+  "production_readiness": "NOT_ESTABLISHED",
+  "artifacts": [
+    {
+      "path": "13 Technical Reconciliation/TECH_REC_001_REVISED_v1.1.md",
+      "sha256": "5e90d6d3f53ee68a313626163a0f0807c26cecf82805a696575384864da9488a"
+    },
+    {
+      "path": "13 Technical Reconciliation/CONTRACT_COMPLETION.md",
+      "sha256": "14876c9fbbaff395e33a7183d5a74a52ab27b48b246ed531e62687267c0b8905"
+    },
+    {
+      "path": "13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md",
+      "sha256": "f5691785d1937e3cdba74ce4cd8ab9002408d3a1b088ccb5719dc2b2be6df66b"
+    },
+    {
+      "path": "13 Technical Reconciliation/ACCEPTANCE_CORRECTIONS.md",
+      "sha256": "5e3348160bc02cf152ea98623e77a9b67ff8aa016fdc496a52cff0d847d4b72d"
+    },
+    {
+      "path": "13 Technical Reconciliation/CHANGELOG.md",
+      "sha256": "c56aa5ba5838dd999d2ae4a0a69d088d5de696a14d3364f26934d5726f32aa46"
+    },
+    {
+      "path": "README.md",
+      "sha256": "3ef45730d06d4dc68b671efb10cfe0a86fa346cac045e9887ea5e75ba470fb76"
+    },
+    {
+      "path": "03 Logical Design and Dictionary/CURRENT_CORRECTIONS.md",
+      "sha256": "0671c4216b3fc0c0ed62dd4100d4d6571d8fd4ae00652f5d8008cf087a5c3707"
+    },
+    {
+      "path": "01 Requirements and Entities/CURRENT_CORRECTIONS.md",
+      "sha256": "ca1ba099ee2e3ff33d1133ea46197d0317da51a6088648ce80fdb0855d240d97"
+    },
+    {
+      "path": "08 Migration and Seeding/CURRENT_CORRECTIONS.md",
+      "sha256": "a806024e46fb67fb26c844e1496cbeb68bafdb8410e754b317ecd0733b0d7b59"
+    },
+    {
+      "path": "05 Indexing and Optimization/CURRENT_CORRECTIONS.md",
+      "sha256": "d5a9c21660aa21fded2e2ac5332c27c4777d62806d26722caf39039758806059"
+    },
+    {
+      "path": "04 Physical Design and Constraints/CURRENT_CORRECTIONS.md",
+      "sha256": "4d832c328b88a82471555d3a43a1ae0ae8483b2ef56cbee8712dd2ba2d8a89b8"
+    },
+    {
+      "path": "10 Acceptance Testing/CURRENT_CORRECTIONS.md",
+      "sha256": "642794e44f3533b84f5c66e0a0a6bdd711b66e43de7b1b376e7eb4f6e2f15e4a"
+    },
+    {
+      "path": "06 Transactions and Concurrency/CURRENT_CORRECTIONS.md",
+      "sha256": "842746a6e718f08ca25f8a853c2187d2c2fb9413d08362b3cdd5507d188fada0"
+    },
+    {
+      "path": "09 Prisma and SQL Specification/CURRENT_CORRECTIONS.md",
+      "sha256": "b92cd38f6688df013073f1c1b66880503d50fda8fc78867a08ecd796ab66a084"
+    },
+    {
+      "path": "11 Supplied Final Review/CURRENT_CORRECTIONS.md",
+      "sha256": "d1f17e9e80b1fca3ef083924be4682f8e6a41a43ea91406b931355a5c430d07f"
+    },
+    {
+      "path": "02 Conceptual Design and ERD/CURRENT_CORRECTIONS.md",
+      "sha256": "58099e95debc3fd49fdb0d37f3f7a6350b6a1b9ef284c22d983a543aafbc2803"
+    },
+    {
+      "path": "07 Security and Retention/CURRENT_CORRECTIONS.md",
+      "sha256": "55bfd1d2060bdae466fae8ba43847ec77b3a38ad455636807020e988affd8bb6"
+    }
+  ]
+}

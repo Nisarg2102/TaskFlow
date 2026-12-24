@@ -1,0 +1,47 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { WorkerDatabaseService } from '../infrastructure/database/worker-database.service';
+@Injectable()
+export class PersonalReminders {
+  private timer?: NodeJS.Timeout;
+  lastSuccess = 0;
+  private running = false;
+  private current?: Promise<void>;
+  private tick() {
+    this.current ??= this.run().finally(() => {
+      this.current = undefined;
+    });
+  }
+
+  constructor(
+    @Inject(WorkerDatabaseService) private db: WorkerDatabaseService,
+  ) {}
+  onModuleInit() {
+    if (process.env.REMINDER_RECOVERY_PAUSED === '1') {
+      console.warn('reminders.recovery.paused');
+      return;
+    }
+    this.timer = setInterval(() => this.tick(), 1000);
+    this.tick();
+  }
+  async onModuleDestroy() {
+    clearInterval(this.timer);
+    await this.current;
+  }
+  async run() {
+    if (this.running || process.env.REMINDER_RECOVERY_PAUSED === '1') return;
+    this.running = true;
+    try {
+      for (let batch = 0; batch < 10; batch++) {
+        const [row] = await this.db.getClient().$queryRaw<
+          { count: number }[]
+        >`SELECT app.dispatch_due_reminders() AS count`;
+        if (!row || row.count < 20) break;
+      }
+      this.lastSuccess = Date.now();
+    } catch {
+      console.warn('reminders.dispatch.failed');
+    } finally {
+      this.running = false;
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "original_master": {
+    "path": "/Users/mac/Desktop/System Architecture(LLD)/System Architecture(LLD).rtf",
+    "sha256": "8a83a21b4b44b9e775db59714dfbecbae8da1cc37e7de2392083fac43143c059"
+  },
+  "extracted_inputs": {
+    "tasky-lld.txt": {
+      "sha256": "88bf36edb29758539f3ccd8be3e0e5c4a0817f9e1153b3293a9bb3d2d8b2060f",
+      "bytes": 93938
+    },
+    "lld-cor-1.txt": {
+      "sha256": "d798a38b6a7ef3537efe7f71d591e28e4d5da9d1a47df055644c5d8c27b2b7c6",
+      "bytes": 19167
+    },
+    "lld-cor-2.txt": {
+      "sha256": "4775bf67ad6dfa78c57e62f48655ae3ec7fe234cbf5177dd05eac93a773d29dd",
+      "bytes": 43608
+    },
+    "lld-cor-3.txt": {
+      "sha256": "22af1dd4eff7e0d260019cefe36fd8388bbd2c7cdfa76c3e77a139246c16ac74",
+      "bytes": 53380
+    },
+    "lld-cor-4.txt": {
+      "sha256": "e884693a03bc03497bf43120712bc871f03fb2d774719f11c0c071acb5c49964",
+      "bytes": 89576
+    },
+    "lld-cor-5.txt": {
+      "sha256": "aa34cf547872b0772599ef244aeec87d94b25d9e62631b2c502d307cf6e351f2",
+      "bytes": 106561
+    },
+    "lld-cor-6.txt": {
+      "sha256": "43e54cec37bf34a3c1ca79ffefd1333144b358af31abd2b57c30adf5969b51b3",
+      "bytes": 96134
+    },
+    "lld-cor-7.txt": {
+      "sha256": "7370ac0d75f9a795b87a3eeeabf1bcbaa2584e254d6f1c993c61177f05f8683b",
+      "bytes": 95060
+    },
+    "lld-cor-8.txt": {
+      "sha256": "bb134f0c28f0e061dd0d5c7a98320ea5a5dbd85e577a4a352f8ea47f717b1251",
+      "bytes": 88646
+    },
+    "lld-cor-9.txt": {
+      "sha256": "f49482642b1aa6e4831948dfd24682b73da497a478cdc069fd159c0c97f0e72b",
+      "bytes": 109581
+    },
+    "lld-cor-10.txt": {
+      "sha256": "2c68049f5188d6af4401d3552f2958973089a63e381fc4836101d5471eae6006",
+      "bytes": 111392
+    },
+    "lld-final-reconciliation.txt": {
+      "sha256": "3b0c1716de76bac3c84ff713ed79a2c2181211a6dff77a5158e164ab1f5c9697",
+      "bytes": 31159
+    }
+  },
+  "master_sha256": "22ba184753052ebe4725b5e803a602ff31b027f127d663ea635ada50279f1bb4"
+}

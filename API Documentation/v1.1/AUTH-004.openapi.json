@@ -1,0 +1,341 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TaskFlow AUTH-004 contract supplement",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/auth/google/link": {
+      "post": {
+        "operationId": "startGoogleLink",
+        "summary": "Use fresh local reauthentication to initiate Google association",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "intent": {
+                    "const": "LINK"
+                  }
+                },
+                "required": [
+                  "intent"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "redirectUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "redirectUrl"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard TaskFlow error envelope. Reject stale or absent proof, failed session or CSRF, conflicts, invalid input, rate limits and unavailable journal."
+          }
+        }
+      }
+    },
+    "/auth/google/link/confirm": {
+      "post": {
+        "operationId": "confirmGoogleLink",
+        "summary": "Preview, cancel or explicitly confirm a session-bound link",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "PREVIEW",
+                      "CANCEL",
+                      "CONFIRM"
+                    ]
+                  },
+                  "attemptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "action",
+                  "attemptId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "outcome": {
+                              "const": "VERIFY"
+                            },
+                            "email": {
+                              "type": "string",
+                              "format": "email"
+                            },
+                            "expiresAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "email",
+                            "expiresAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "outcome": {
+                              "const": "CANCELLED"
+                            }
+                          },
+                          "required": [
+                            "outcome"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "outcome": {
+                              "const": "LINKED"
+                            },
+                            "operation": {
+                              "type": "object",
+                              "required": [
+                                "operationId",
+                                "state",
+                                "resultCode"
+                              ],
+                              "properties": {
+                                "operationId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "state": {
+                                  "enum": [
+                                    "PREPARED",
+                                    "UNRESOLVED",
+                                    "COMMITTED",
+                                    "RECONCILED",
+                                    "ABORTED"
+                                  ]
+                                },
+                                "resultCode": {
+                                  "enum": [
+                                    "COMPLETED",
+                                    "PENDING_EXTERNAL_DURABILITY",
+                                    "RECONCILIATION_REQUIRED",
+                                    "ABORTED"
+                                  ]
+                                },
+                                "retryAfterSeconds": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 300
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "operation"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Standard TaskFlow error envelope. Reject stale or absent proof, failed session or CSRF, conflicts, invalid input, rate limits and unavailable journal."
+          },
+          "202": {
+            "description": "Local commit complete. Poll GET /operations/{operationId} without resubmitting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "outcome": {
+                          "const": "PENDING"
+                        },
+                        "operation": {
+                          "type": "object",
+                          "required": [
+                            "operationId",
+                            "state",
+                            "resultCode"
+                          ],
+                          "properties": {
+                            "operationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "state": {
+                              "enum": [
+                                "PREPARED",
+                                "UNRESOLVED",
+                                "COMMITTED",
+                                "RECONCILED",
+                                "ABORTED"
+                              ]
+                            },
+                            "resultCode": {
+                              "enum": [
+                                "COMPLETED",
+                                "PENDING_EXTERNAL_DURABILITY",
+                                "RECONCILIATION_REQUIRED",
+                                "ABORTED"
+                              ]
+                            },
+                            "retryAfterSeconds": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 300
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "outcome",
+                        "operation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "operationId": "googleCallback",
+        "summary": "Existing callback. For a link state only verify identity and redirect to Profile. Never bind on GET.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Continue to the appropriate sign-in, registration or authenticated Profile screen."
+          },
+          "default": {
+            "description": "Invalid OAuth context"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "tasky_session",
+        "description": "__Host-tasky_session when secure cookies are enabled"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token"
+      }
+    }
+  }
+}

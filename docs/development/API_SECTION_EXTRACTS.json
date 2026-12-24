@@ -1,0 +1,1605 @@
+[
+  {
+    "id": "AUTH-01",
+    "method": "GET",
+    "path": "/api/v1/auth/csrf",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 40. CSRF Token Retrieval",
+        "line": 988
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 40. CSRF Token Retrieval\nEndpoint:\nGET /auth/csrf\nPurpose:\nProvide a CSRF token bound to an appropriate pre-authentication or authenticated context.\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"csrfToken\": \"protected-csrf-token\"\n  }\n}\nThe token shall not be treated as an authentication credential.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-02",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 41. Local Login",
+        "line": 1001
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 41. Local Login\nEndpoint:\nPOST /auth/login\nRequest:\n{\n  \"email\": \"employee@example.com\",\n  \"password\": \"user-supplied-password\"\n}\nValidation:\nValid email format.\nRequired password.\nExisting eligible local credentials.\nApplicable rate-limit checks.\nSuccessful response:\n{\n  \"success\": true,\n  \"data\": {\n    \"account\": {\n      \"id\": \"account-uuid\",\n      \"fullName\": \"Employee Name\",\n      \"role\": \"MEMBER\",\n      \"status\": \"ACTIVE\"\n    },\n    \"sessionScope\": \"EMPLOYEE\"\n  }\n}\nThe server shall establish the session through the secure cookie.\nPending and rejected applicants shall receive the restricted session scope.\nInvalid credentials shall produce a generic authentication error.\nThe response shall not disclose whether a supplied email address exists.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-03",
+    "method": "GET",
+    "path": "/api/v1/auth/google",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 42. Google Authentication",
+        "line": 1031
+      },
+      {
+        "section": "## 42. Google Authentication",
+        "line": 1032
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 42. Google Authentication\nEndpoints:\nGET /auth/google\nGET /auth/google/callback\nThe initiation endpoint may accept an approved intent:\nLOGIN.\nREGISTRATION.\nThe backend shall:\nGenerate protected OAuth state.\nEstablish nonce and PKCE protections where applicable.\nRedirect to Google.\nValidate the callback.\nValidate the provider identity.\nValidate issuer, audience, signature, expiration and nonce.\nIdentify the account through issuer and subject.\nApply the approved account lifecycle policy.\nEstablish an eligible application session or registration continuation.\nRedirect to an approved frontend destination.\nGoogle email equality alone shall not automatically link existing accounts.\nProvider access tokens shall not be returned to the frontend.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-04",
+    "method": "GET",
+    "path": "/api/v1/auth/google/callback",
+    "access": "OAuth flow",
+    "references": [
+      {
+        "section": "## 42. Google Authentication",
+        "line": 1032
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 42. Google Authentication\nEndpoints:\nGET /auth/google\nGET /auth/google/callback\nThe initiation endpoint may accept an approved intent:\nLOGIN.\nREGISTRATION.\nThe backend shall:\nGenerate protected OAuth state.\nEstablish nonce and PKCE protections where applicable.\nRedirect to Google.\nValidate the callback.\nValidate the provider identity.\nValidate issuer, audience, signature, expiration and nonce.\nIdentify the account through issuer and subject.\nApply the approved account lifecycle policy.\nEstablish an eligible application session or registration continuation.\nRedirect to an approved frontend destination.\nGoogle email equality alone shall not automatically link existing accounts.\nProvider access tokens shall not be returned to the frontend.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-05",
+    "method": "GET",
+    "path": "/api/v1/auth/session",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "## 43. Session Retrieval",
+        "line": 1051
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 43. Session Retrieval\nEndpoint:\nGET /auth/session\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"account\": {\n      \"id\": \"account-uuid\",\n      \"fullName\": \"Employee Name\",\n      \"email\": \"employee@example.com\",\n      \"role\": \"MEMBER\",\n      \"status\": \"ACTIVE\"\n    },\n    \"sessionScope\": \"EMPLOYEE\",\n    \"authenticationMethod\": \"LOCAL\",\n    \"expiresAt\": \"2026-12-08T12:00:00.000Z\"\n  }\n}\nThe response shall reflect current account status and role.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-06",
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "## 44. Logout",
+        "line": 1071
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 44. Logout\nEndpoint:\nPOST /auth/logout\nBehavior:\nRevoke the current authenticated session.\nClear the session cookie.\nReturn 204.\nPermit safe repeated logout behavior.\nLogout shall not create an in-app notification.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-07",
+    "method": "POST",
+    "path": "/api/v1/auth/reauthenticate",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "## 45. Recent Reauthentication",
+        "line": 1080
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 45. Recent Reauthentication\nEndpoint:\nPOST /auth/reauthenticate\nLocal authentication request:\n{\n  \"password\": \"current-password\"\n}\nSuccessful response:\n{\n  \"success\": true,\n  \"data\": {\n    \"reauthenticatedAt\": \"2026-12-08T05:30:00.000Z\"\n  }\n}\nGoogle-authenticated employees shall use the Google reauthentication flow where required.\nRecent reauthentication shall be recorded against the applicable authenticated session.\n\n# PART E — REGISTRATION API DESIGN",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "AUTH-08",
+    "method": "GET",
+    "path": "/api/v1/auth/google/reauthenticate",
+    "access": "Authenticated",
+    "references": [
+      {
+        "section": "§27 Authentication Endpoints",
+        "line": 562
+      },
+      {
+        "section": "§45 Recent Reauthentication",
+        "line": 1078
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification",
+    "source_excerpt": "## 45. Recent Reauthentication\nEndpoint:\nPOST /auth/reauthenticate\nLocal authentication request:\n{\n  \"password\": \"current-password\"\n}\nSuccessful response:\n{\n  \"success\": true,\n  \"data\": {\n    \"reauthenticatedAt\": \"2026-12-08T05:30:00.000Z\"\n  }\n}\nGoogle-authenticated employees shall use the Google reauthentication flow where required.\nRecent reauthentication shall be recorded against the applicable authenticated session.\n\n# PART E — REGISTRATION API DESIGN",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-01",
+    "method": "POST",
+    "path": "/api/v1/registration/email/otp",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 46. Registration OTP Request",
+        "line": 1098
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 46. Registration OTP Request\nEndpoint:\nPOST /registration/email/otp\nRequest:\n{\n  \"email\": \"applicant@example.com\"\n}\nThe API shall:\nNormalize and validate the email.\nApply applicable technical rate limits.\nEstablish a secure operation scope.\nCreate an eligible OTP challenge.\nPersist the required email outbox event.\nReturn a non-enumerating response.\nThe response shall not reveal whether the address belongs to an existing account.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-02",
+    "method": "POST",
+    "path": "/api/v1/registration/email/verify",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 47. Registration OTP Verification",
+        "line": 1113
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 47. Registration OTP Verification\nEndpoint:\nPOST /registration/email/verify\nRequest:\n{\n  \"otp\": \"123456\"\n}\nThe challenge shall be identified through the securely bound operation context.\nThe API shall validate:\nChallenge purpose.\nOperation scope.\nDestination.\nExpiration.\nCurrent challenge status.\nRemaining verification attempts.\nOTP digest.\nSuccessful verification shall establish a short-lived protected registration verification proof.\nThe proof shall be bound to the verified email and registration operation.\nIts exact persistence mechanism shall be finalized during security design without silently introducing a new application table.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-03",
+    "method": "POST",
+    "path": "/api/v1/registration",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 46. Registration OTP Request",
+        "line": 1098
+      },
+      {
+        "section": "## 47. Registration OTP Verification",
+        "line": 1113
+      },
+      {
+        "section": "## 48. Local Registration",
+        "line": 1132
+      },
+      {
+        "section": "## 49. Google Registration Completion",
+        "line": 1172
+      },
+      {
+        "section": "## 51. Registration Reapplication",
+        "line": 1202
+      },
+      {
+        "section": "## 55. Registration Approval",
+        "line": 1257
+      },
+      {
+        "section": "## 56. Registration Rejection",
+        "line": 1278
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 56. Registration Rejection\nEndpoint:\nPOST /registration-requests/{requestId}/reject\nRequest:\n{\n  \"expectedVersion\": \"1\",\n  \"reason\": \"Optional rejection reason\"\n}\nThe rejection reason may be omitted.\nMaximum reason length: 2,000 characters.\nThe rejection email shall communicate the decision without including the private rejection reason.\nThe reason shall remain available through the authorized applicant interface.\n\n# PART F — PASSWORD RECOVERY AND PROFILE APIs",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-04",
+    "method": "POST",
+    "path": "/api/v1/registration/google/complete",
+    "access": "Verified Google flow",
+    "references": [
+      {
+        "section": "## 49. Google Registration Completion",
+        "line": 1172
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 49. Google Registration Completion\nEndpoint:\nPOST /registration/google/complete\nRequest:\n{\n  \"fullName\": \"Applicant Name\",\n  \"requestedRole\": \"HOD\"\n}\nThe verified Google registration context shall supply the provider identity and verified email.\nA local password shall not be mandatory.\nThe operation shall create the approved Pending account and registration request.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-05",
+    "method": "GET",
+    "path": "/api/v1/registration/me",
+    "access": "Applicant",
+    "references": [
+      {
+        "section": "## 50. Applicant Registration Status",
+        "line": 1183
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 50. Applicant Registration Status\nEndpoint:\nGET /registration/me\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"requestId\": \"REQ-000001\",\n    \"fullName\": \"Applicant Name\",\n    \"email\": \"applicant@example.com\",\n    \"requestedRole\": \"MEMBER\",\n    \"status\": \"REJECTED\",\n    \"rejectionReason\": \"Optional rejection reason\",\n    \"createdAt\": \"2026-12-08T05:30:00.000Z\",\n    \"canReapply\": true\n  }\n}\nThe applicant shall receive only their latest registration attempt.\nPrevious registration attempts shall remain accessible only through approved reviewer interfaces.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-06",
+    "method": "POST",
+    "path": "/api/v1/registration/reapply",
+    "access": "Rejected applicant",
+    "references": [
+      {
+        "section": "## 51. Registration Reapplication",
+        "line": 1202
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 51. Registration Reapplication\nEndpoint:\nPOST /registration/reapply\nRequest:\n{\n  \"fullName\": \"Updated Applicant Name\",\n  \"requestedRole\": \"HOD\"\n}\nRules:\nApplicant must be Rejected.\nExisting account identity shall be preserved.\nExisting verified email shall remain read-only.\nExisting valid verification may be reused.\nNew verification shall be required if previous verification is no longer valid.\nPrevious rejected requests shall remain immutable.\nNew request shall receive a new UUID and readable Request ID.\nPending or approved applicants cannot reapply.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-07",
+    "method": "GET",
+    "path": "/api/v1/registration-requests",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 52. Registration Request Listing",
+        "line": 1219
+      },
+      {
+        "section": "## 53. Registration Request Details",
+        "line": 1235
+      },
+      {
+        "section": "## 54. Registration History",
+        "line": 1252
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 54. Registration History\nEndpoint:\nGET /registration-requests/{requestId}/history\nThe API shall identify previous attempts using the permanent applicant identity.\nHistorical matching shall not depend solely on email address.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-08",
+    "method": "GET",
+    "path": "/api/v1/registration-requests/{requestId}",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 53. Registration Request Details",
+        "line": 1235
+      },
+      {
+        "section": "## 54. Registration History",
+        "line": 1252
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 54. Registration History\nEndpoint:\nGET /registration-requests/{requestId}/history\nThe API shall identify previous attempts using the permanent applicant identity.\nHistorical matching shall not depend solely on email address.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-09",
+    "method": "GET",
+    "path": "/api/v1/registration-requests/{requestId}/history",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 54. Registration History",
+        "line": 1252
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 54. Registration History\nEndpoint:\nGET /registration-requests/{requestId}/history\nThe API shall identify previous attempts using the permanent applicant identity.\nHistorical matching shall not depend solely on email address.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-10",
+    "method": "POST",
+    "path": "/api/v1/registration-requests/{requestId}/approve",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 55. Registration Approval",
+        "line": 1257
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 55. Registration Approval\nEndpoint:\nPOST /registration-requests/{requestId}/approve\nRequest:\n{\n  \"expectedVersion\": \"1\"\n}\nTransaction:\nLock applicant account and registration request.\nRevalidate reviewer authorization.\nVerify Pending state.\nActivate existing account.\nApply approved requested role.\nMark registration Approved.\nRecord reviewer and review timestamp.\nRevoke restricted sessions.\nPersist approval email event.\nUpdate required revisions.\nPersist idempotency result.\nCommit.\nThe first valid committed review decision shall remain authoritative.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REG-11",
+    "method": "POST",
+    "path": "/api/v1/registration-requests/{requestId}/reject",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 56. Registration Rejection",
+        "line": 1278
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 56. Registration Rejection\nEndpoint:\nPOST /registration-requests/{requestId}/reject\nRequest:\n{\n  \"expectedVersion\": \"1\",\n  \"reason\": \"Optional rejection reason\"\n}\nThe rejection reason may be omitted.\nMaximum reason length: 2,000 characters.\nThe rejection email shall communicate the decision without including the private rejection reason.\nThe reason shall remain available through the authorized applicant interface.\n\n# PART F — PASSWORD RECOVERY AND PROFILE APIs",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REC-01",
+    "method": "POST",
+    "path": "/api/v1/auth/password-recovery/otp",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 57. Password Recovery OTP",
+        "line": 1292
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 57. Password Recovery OTP\nEndpoint:\nPOST /auth/password-recovery/otp\nRequest:\n{\n  \"email\": \"employee@example.com\"\n}\nThe response shall remain generic regardless of account existence.\nOnly eligible local credential accounts shall proceed through the applicable recovery workflow.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REC-02",
+    "method": "POST",
+    "path": "/api/v1/auth/password-recovery/verify",
+    "access": "Public",
+    "references": [
+      {
+        "section": "## 58. Password Recovery Verification",
+        "line": 1301
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 58. Password Recovery Verification\nEndpoint:\nPOST /auth/password-recovery/verify\nRequest:\n{\n  \"otp\": \"123456\"\n}\nSuccessful verification shall establish a protected, short-lived, purpose-bound recovery proof.\nFailed verification attempts shall remain durably recorded.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "REC-03",
+    "method": "POST",
+    "path": "/api/v1/auth/password-recovery/reset",
+    "access": "Verified recovery flow",
+    "references": [
+      {
+        "section": "## 59. Password Reset",
+        "line": 1310
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 59. Password Reset\nEndpoint:\nPOST /auth/password-recovery/reset\nRequest:\n{\n  \"newPassword\": \"new-long-secure-passphrase\"\n}\nThe operation shall require a valid recovery proof.\nSuccessful reset shall:\nUpdate password credentials.\nConsume the recovery authorization.\nRevoke existing sessions.\nPersist required notifications and email events.\nUpdate applicable revisions.\nCommit atomically.\nRestricted applicants shall receive applicable email notification only.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-01",
+    "method": "GET",
+    "path": "/api/v1/profile",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 60. Personal Profile Retrieval",
+        "line": 1326
+      },
+      {
+        "section": "## 64. Pending Email Change Retrieval",
+        "line": 1396
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 64. Pending Email Change Retrieval\nEndpoint:\nGET /profile/email-change\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"email-change-uuid\",\n    \"proposedEmail\": \"new-address@example.com\",\n    \"status\": \"PENDING\",\n    \"expiresAt\": \"2026-12-09T05:30:00.000Z\",\n    \"canRequestOtp\": true\n  }\n}\nWhen no effective pending request exists, data may be null.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-02",
+    "method": "PATCH",
+    "path": "/api/v1/profile/name",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 61. Own Name Modification",
+        "line": 1349
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 61. Own Name Modification\nEndpoint:\nPATCH /profile/name\nAccess: Admin and Head.\nRequest:\n{\n  \"fullName\": \"Updated Name\",\n  \"expectedVersion\": \"3\"\n}\nRules:\nMinimum length: 1 character.\nMaximum length: 100 characters.\nTrim approved surrounding whitespace.\nReject prohibited control characters.\nPermit legitimate Unicode names.\nDuplicate names are permitted.\nNo-change requests shall not create revisions or notifications.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-03",
+    "method": "POST",
+    "path": "/api/v1/profile/password/change",
+    "access": "Local credential owner",
+    "references": [
+      {
+        "section": "## 62. Own Password Change",
+        "line": 1366
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 62. Own Password Change\nEndpoint:\nPOST /profile/password/change\nRequest:\n{\n  \"currentPassword\": \"current-password\",\n  \"newPassword\": \"new-long-secure-passphrase\"\n}\nThe API shall:\nVerify existing local credentials.\nValidate the new password.\nApply compromised password checking.\nGenerate the protected password hash.\nUpdate credentials.\nRevoke affected sessions.\nPersist required notifications and email events.\nCommit.\nGoogle-only accounts shall not receive an undocumented password establishment operation.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-04",
+    "method": "POST",
+    "path": "/api/v1/profile/email-change",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 63. Own Email Change Initiation",
+        "line": 1384
+      },
+      {
+        "section": "## 65. Email Change OTP Request",
+        "line": 1411
+      },
+      {
+        "section": "## 66. Email Change Verification",
+        "line": 1422
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 66. Email Change Verification\nEndpoint:\nPOST /profile/email-change/{changeId}/verify\nRequest:\n{\n  \"otp\": \"123456\"\n}\nSuccessful verification shall atomically:\nValidate the email change request.\nValidate and consume the OTP.\nRecheck account eligibility.\nRecheck initiating employee authority.\nRecheck normalized email uniqueness.\nUpdate the live account email.\nMark the email change request Completed.\nRevoke affected employee sessions.\nPersist required notifications.\nPersist security alerts for previous and new email addresses.\nUpdate applicable revisions.\nCommit.\nThe affected employee shall authenticate again using the applicable authentication method.\n\n# PART G — EMPLOYEE MANAGEMENT API DESIGN",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-05",
+    "method": "GET",
+    "path": "/api/v1/profile/email-change",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 64. Pending Email Change Retrieval",
+        "line": 1396
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 64. Pending Email Change Retrieval\nEndpoint:\nGET /profile/email-change\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"email-change-uuid\",\n    \"proposedEmail\": \"new-address@example.com\",\n    \"status\": \"PENDING\",\n    \"expiresAt\": \"2026-12-09T05:30:00.000Z\",\n    \"canRequestOtp\": true\n  }\n}\nWhen no effective pending request exists, data may be null.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-06",
+    "method": "POST",
+    "path": "/api/v1/profile/email-change/{changeId}/otp",
+    "access": "Affected employee",
+    "references": [
+      {
+        "section": "## 65. Email Change OTP Request",
+        "line": 1411
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 65. Email Change OTP Request\nEndpoint:\nPOST /profile/email-change/{changeId}/otp\nOnly the affected employee may request the OTP.\nRules:\nPending request must remain valid.\nProposed email cannot be changed through this endpoint.\nInitiator authority must remain valid.\nPrevious OTP challenge shall be superseded when required.\nResend cooldown shall be enforced.\nEmail change request lifetime shall not be extended.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "PRO-07",
+    "method": "POST",
+    "path": "/api/v1/profile/email-change/{changeId}/verify",
+    "access": "Affected employee",
+    "references": [
+      {
+        "section": "## 66. Email Change Verification",
+        "line": 1422
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 66. Email Change Verification\nEndpoint:\nPOST /profile/email-change/{changeId}/verify\nRequest:\n{\n  \"otp\": \"123456\"\n}\nSuccessful verification shall atomically:\nValidate the email change request.\nValidate and consume the OTP.\nRecheck account eligibility.\nRecheck initiating employee authority.\nRecheck normalized email uniqueness.\nUpdate the live account email.\nMark the email change request Completed.\nRevoke affected employee sessions.\nPersist required notifications.\nPersist security alerts for previous and new email addresses.\nUpdate applicable revisions.\nCommit.\nThe affected employee shall authenticate again using the applicable authentication method.\n\n# PART G — EMPLOYEE MANAGEMENT API DESIGN",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-01",
+    "method": "GET",
+    "path": "/api/v1/employees",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 67. Employee Listing",
+        "line": 1445
+      },
+      {
+        "section": "## 68. Employee Details",
+        "line": 1457
+      },
+      {
+        "section": "## 71. Role Change Preview",
+        "line": 1486
+      },
+      {
+        "section": "## 73. Employee Deletion Preview",
+        "line": 1522
+      },
+      {
+        "section": "## 74. Employee Deletion Candidates",
+        "line": 1544
+      },
+      {
+        "section": "## 115. Employee Dashboard",
+        "line": 2173
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 115. Employee Dashboard\nEndpoint:\nGET /dashboard/employees\nAccess: Admin and Head.\nResponse fields:\nTotal active employees.\nActive employee role distribution.\nApproved employee overview metrics.\nPending and rejected applicants shall not count as active employees.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-02",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 68. Employee Details",
+        "line": 1457
+      },
+      {
+        "section": "## 71. Role Change Preview",
+        "line": 1486
+      },
+      {
+        "section": "## 73. Employee Deletion Preview",
+        "line": 1522
+      },
+      {
+        "section": "## 74. Employee Deletion Candidates",
+        "line": 1544
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 74. Employee Deletion Candidates\nEndpoint:\nGET /employees/{employeeId}/deletion-candidates\nApplicable query parameters:\ntaskId\nsearch\npage\npageSize\nThe API shall return eligible replacement employees for the applicable task and deletion workflow.\nCandidate eligibility shall account for:\nActing employee role.\nDeleted employee role.\nFinal current assigner.\nReplacement employee role.\nReplacement employee active status.\nSelf-assignment restrictions.\nApproved deletion transfer rules.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-03",
+    "method": "PATCH",
+    "path": "/api/v1/employees/{employeeId}/name",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 69. Employee Name Modification",
+        "line": 1470
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 69. Employee Name Modification\nEndpoint:\nPATCH /employees/{employeeId}/name\nRequest:\n{\n  \"fullName\": \"Updated Employee Name\",\n  \"expectedVersion\": \"4\"\n}\nRules:\nAdmin and Head may manage eligible HOD and Member accounts.\nProtected Admin and Head accounts cannot be modified through this endpoint.\nHistorical registration and deletion snapshots shall remain unchanged.\nNo-change requests shall not generate side effects.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-04",
+    "method": "POST",
+    "path": "/api/v1/employees/{employeeId}/email-change",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 70. Manager-Initiated Email Change",
+        "line": 1482
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 70. Manager-Initiated Email Change\nPOST /employees/{employeeId}/email-change. Preserve request fields newEmail and expectedVersion, manager eligibility and recent reauthentication. Initiation atomically persists pending request, initial OTP challenge, encrypted OTP outbox, notification/receipt, revisions and idempotency result. The affected employee alone verifies or requests controlled resend. Follow TECH-REC-001 v1.1; no target-requested initial issuance step.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-05",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}/role-change-preview",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 71. Role Change Preview",
+        "line": 1486
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 71. Role Change Preview\nEndpoint:\nGET /employees/{employeeId}/role-change-preview\nQuery parameter:\ntargetRole=MEMBER\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"currentRole\": \"HOD\",\n    \"targetRole\": \"MEMBER\",\n    \"canChange\": false,\n    \"unfinishedPersonallyAssignedCount\": 2,\n    \"assignerTransferCount\": 5,\n    \"employeeVersion\": \"4\",\n    \"previewToken\": \"protected-preview-token\"\n  }\n}\nThe preview shall not modify data.\nThe preview token shall bind the relevant operation and state without granting independent authorization.\nRestricted HOD information shall remain limited to approved aggregate values.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-06",
+    "method": "POST",
+    "path": "/api/v1/employees/{employeeId}/role-change",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 72. Employee Role Change",
+        "line": 1507
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 72. Employee Role Change\nEndpoint:\nPOST /employees/{employeeId}/role-change\nRequest:\n{\n  \"targetRole\": \"MEMBER\",\n  \"expectedVersion\": \"4\",\n  \"previewToken\": \"protected-preview-token\"\n}\nPermitted role transitions:\nHOD to Member.\nMember to HOD.\nThe operation shall be prohibited if the employee has unfinished personally assigned tasks.\nWhen required, unfinished tasks managed by the demoted HOD shall transfer to Head.\nThe API shall revalidate all conditions inside the transaction.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-07",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}/deletion-preview",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 73. Employee Deletion Preview",
+        "line": 1522
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 73. Employee Deletion Preview\nEndpoint:\nGET /employees/{employeeId}/deletion-preview\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"employeeId\": \"employee-uuid\",\n    \"employeeRole\": \"HOD\",\n    \"unfinishedPersonallyAssignedCount\": 5,\n    \"assignerTransferCount\": 3,\n    \"allowedDeletionModes\": [\n      \"WITH_TRANSFER\",\n      \"WITHOUT_TRANSFER\"\n    ],\n    \"employeeVersion\": \"4\",\n    \"previewToken\": \"protected-preview-token\"\n  }\n}\nThe response shall be role-aware.\nHead deleting an HOD shall receive only the approved aggregate information and permitted deletion mode.\nUnauthorized task details shall not be exposed.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-08",
+    "method": "GET",
+    "path": "/api/v1/employees/{employeeId}/deletion-candidates",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 74. Employee Deletion Candidates",
+        "line": 1544
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 74. Employee Deletion Candidates\nEndpoint:\nGET /employees/{employeeId}/deletion-candidates\nApplicable query parameters:\ntaskId\nsearch\npage\npageSize\nThe API shall return eligible replacement employees for the applicable task and deletion workflow.\nCandidate eligibility shall account for:\nActing employee role.\nDeleted employee role.\nFinal current assigner.\nReplacement employee role.\nReplacement employee active status.\nSelf-assignment restrictions.\nApproved deletion transfer rules.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "EMP-09",
+    "method": "POST",
+    "path": "/api/v1/employees/{employeeId}/delete",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 75. Employee Deletion",
+        "line": 1561
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 75. Employee Deletion\nEndpoint:\nPOST /employees/{employeeId}/delete\nRequest:\n{\n  \"mode\": \"WITH_TRANSFER\",\n  \"expectedVersion\": \"4\",\n  \"previewToken\": \"protected-preview-token\",\n  \"transfers\": [\n    {\n      \"taskId\": \"task-uuid-1\",\n      \"replacementEmployeeId\": \"employee-uuid-2\"\n    },\n    {\n      \"taskId\": \"task-uuid-3\",\n      \"replacementEmployeeId\": \"employee-uuid-4\"\n    }\n  ]\n}\nDeletion without transfer:\n{\n  \"mode\": \"WITHOUT_TRANSFER\",\n  \"expectedVersion\": \"4\",\n  \"previewToken\": \"protected-preview-token\"\n}\nThe API shall reject unauthorized or stale transfer plans.\nThe local business transaction shall:\nLock affected accounts.\nRevalidate deletion authority.\nLock affected tasks.\nRevalidate transfer candidates.\nTransfer eligible selected tasks.\nUnassign applicable remaining tasks.\nTransfer unfinished assigner responsibilities to Head.\nPreserve or supersede completion submissions as required.\nClose affected assignment relationships.\nCreate applicable replacement relationships.\nPreserve historical identity references.\nRevoke and remove live authentication dependencies.\nRemove the live account.\nCreate deletion accountability records.\nCreate local reconciliation records.\nCreate required notifications.\nUpdate synchronization revisions.\nPersist idempotency result.\nCommit.\nThe success acknowledgement shall follow the independently durable deletion policy established during infrastructure and recovery design.\nThe API shall not claim disaster-recovery-safe deletion before that policy is implemented.\n\n# PART H — TASK MANAGEMENT API DESIGN",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-01",
+    "method": "POST",
+    "path": "/api/v1/tasks",
+    "access": "A, H, D",
+    "references": [
+      {
+        "section": "## 77. Task Generation",
+        "line": 1650
+      },
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      },
+      {
+        "section": "## 85. Task Reassignment",
+        "line": 1767
+      },
+      {
+        "section": "## 87. Unassigned Task Recovery",
+        "line": 1797
+      },
+      {
+        "section": "## 90. Completion Submission",
+        "line": 1883
+      },
+      {
+        "section": "## 93. Completion Acceptance",
+        "line": 1931
+      },
+      {
+        "section": "## 94. Completion Rejection",
+        "line": 1953
+      },
+      {
+        "section": "## 96. Private Query Creation",
+        "line": 1972
+      },
+      {
+        "section": "## 101. Query Reply Creation",
+        "line": 2046
+      },
+      {
+        "section": "## 102. Query Resolution",
+        "line": 2065
+      },
+      {
+        "section": "## 103. Query Reopening",
+        "line": 2078
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 103. Query Reopening\nEndpoint:\nPOST /tasks/{taskId}/queries/{queryId}/reopen\nRequest:\n{\n  \"expectedQueryVersion\": \"3\"\n}\nEither eligible original participant may reopen a Resolved query.\nHistorical relationships shall not regain communication eligibility.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-02",
+    "method": "GET",
+    "path": "/api/v1/tasks",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 7. API Versioning",
+        "line": 191
+      },
+      {
+        "section": "## 78. Task Log Retrieval",
+        "line": 1694
+      },
+      {
+        "section": "## 79. My Tasks Retrieval",
+        "line": 1698
+      },
+      {
+        "section": "## 80. Task Details",
+        "line": 1704
+      },
+      {
+        "section": "## 81. Assignment Candidates",
+        "line": 1708
+      },
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      },
+      {
+        "section": "## 84. Reassignment Candidates",
+        "line": 1758
+      },
+      {
+        "section": "## 86. Unassigned Task Recovery Candidates",
+        "line": 1789
+      },
+      {
+        "section": "## 91. Completion History",
+        "line": 1910
+      },
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      },
+      {
+        "section": "## 97. Private Query Listing",
+        "line": 1997
+      },
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      },
+      {
+        "section": "## 139. Offset Pagination",
+        "line": 2463
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 139. Offset Pagination\nExample:\nGET /tasks?page=1&pageSize=25\nResponse:\n{\n  \"success\": true,\n  \"data\": [],\n  \"meta\": {\n    \"pagination\": {\n      \"page\": 1,\n      \"pageSize\": 25,\n      \"totalItems\": 120,\n      \"totalPages\": 5,\n      \"hasNextPage\": true,\n      \"hasPreviousPage\": false\n    }\n  }\n}\nPage numbering shall begin at 1.\nThe total count shall reflect authorized and filtered results.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-03",
+    "method": "GET",
+    "path": "/api/v1/tasks/my",
+    "access": "H, D, M",
+    "references": [
+      {
+        "section": "## 79. My Tasks Retrieval",
+        "line": 1698
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 79. My Tasks Retrieval\nEndpoint:\nGET /tasks/my\nAccess: Head, HOD and Member.\nThe response shall contain tasks personally assigned to the authenticated employee.\nAdmin shall not access the My Tasks endpoint.\nOrdinary retrieval shall not automatically transition task status.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-04",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 80. Task Details",
+        "line": 1704
+      },
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      },
+      {
+        "section": "## 84. Reassignment Candidates",
+        "line": 1758
+      },
+      {
+        "section": "## 86. Unassigned Task Recovery Candidates",
+        "line": 1789
+      },
+      {
+        "section": "## 91. Completion History",
+        "line": 1910
+      },
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      },
+      {
+        "section": "## 97. Private Query Listing",
+        "line": 1997
+      },
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 100. Query Reply Retrieval\nEndpoint:\nGET /tasks/{taskId}/queries/{queryId}/replies\nReplies shall be ordered by replyNumber.\nCursor pagination shall support chronological retrieval.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-05",
+    "method": "GET",
+    "path": "/api/v1/tasks/assignment-candidates",
+    "access": "A, H, D",
+    "references": [
+      {
+        "section": "## 81. Assignment Candidates",
+        "line": 1708
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 81. Assignment Candidates\nEndpoint:\nGET /tasks/assignment-candidates\nSupported filters:\nsearch\nrole\npage\npageSize\nAssignment hierarchy:\nAssigning Role\nCandidates\nAdmin\nActive Head, HOD and Member\nHead\nActive Member\nHOD\nActive Member\nMember\nNone\nSelf-assignment shall be prohibited.\nThe returned candidate list shall not guarantee eligibility at a later transaction time.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-06",
+    "method": "PATCH",
+    "path": "/api/v1/tasks/{taskId}",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 82. Task Modification",
+        "line": 1729
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 82. Task Modification\nEndpoint:\nPATCH /tasks/{taskId}\nRequest:\n{\n  \"title\": \"Updated Client Visit\",\n  \"entityName\": \"ABC INDUSTRIES\",\n  \"taskDate\": \"2026-12-09\",\n  \"description\": \"Updated inspection instructions.\",\n  \"priority\": \"URGENT\",\n  \"expectedVersion\": \"3\"\n}\nOnly the current assigner may modify an eligible task.\nEditable fields:\nTitle.\nEntity Name.\nDate.\nDescription.\nPriority.\nEligible statuses:\nASSIGNED.\nIN_PROGRESS.\nREOPENED.\nAssignee changes shall use the reassignment or recovery endpoint.\nUnder Review and Completed tasks shall not be editable.\nNo-change requests shall not update modification timestamps or generate notifications.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-07",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/open",
+    "access": "CE",
+    "references": [
+      {
+        "section": "## 83. Deliberate Task Opening",
+        "line": 1754
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 83. Deliberate Task Opening\nPOST /tasks/{taskId}/open with expectedVersion. Only current assignee may open eligible active tasks. ASSIGNED/REOPENED becomes IN_PROGRESS; IN_PROGRESS and UNDER_REVIEW remain unchanged under existing rules. A visible COMPLETED task rejects business actions with TASK_COMPLETED_IMMUTABLE rather than permitting a lifecycle change. Ordinary GET and notification navigation never open tasks.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-08",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/reassignment-candidates",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 84. Reassignment Candidates",
+        "line": 1758
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 84. Reassignment Candidates\nEndpoint:\nGET /tasks/{taskId}/reassignment-candidates\nThe API shall:\nVerify current assigner authority.\nVerify eligible task status.\nExclude the existing assigned employee.\nExclude inactive employees.\nApply current assigner assignment hierarchy.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-09",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/reassign",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 85. Task Reassignment",
+        "line": 1767
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 85. Task Reassignment\nEndpoint:\nPOST /tasks/{taskId}/reassign\nRequest:\n{\n  \"replacementEmployeeId\": \"replacement-employee-uuid\",\n  \"expectedVersion\": \"4\"\n}\nThe operation shall:\nPreserve task identity.\nPreserve original creator.\nPreserve current assigner.\nPreserve approved task fields.\nClose the previous assignment relationship.\nCreate the replacement relationship.\nUpdate current assignee.\nReset task status to Assigned.\nPreserve historical private queries.\nCreate reassignment history.\nCreate required notifications.\nUpdate revisions.\nReassignment to the same employee shall be rejected.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-10",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/recovery-candidates",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 86. Unassigned Task Recovery Candidates",
+        "line": 1789
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 86. Unassigned Task Recovery Candidates\nEndpoint:\nGET /tasks/{taskId}/recovery-candidates\nThe task must:\nHave no current assignee.\nBe in Assigned, In Progress or Reopened.\nBe managed by the authenticated current assigner.\nUnder Review tasks shall not be directly recoverable.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-11",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/recover",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 87. Unassigned Task Recovery",
+        "line": 1797
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 87. Unassigned Task Recovery\nEndpoint:\nPOST /tasks/{taskId}/recover\nRequest:\n{\n  \"assigneeId\": \"eligible-employee-uuid\",\n  \"expectedVersion\": \"5\"\n}\nSuccessful recovery shall:\nPreserve task identity.\nPreserve original creator.\nPreserve current assigner.\nEstablish new assignment relationship.\nAssign the eligible employee.\nReset status to Assigned.\nPreserve historical communication.\nCreate required notification.\nUpdate revisions.\nOrdinary recovery shall not create an ordinary reassignment history record.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "TASK-12",
+    "method": "DELETE",
+    "path": "/api/v1/tasks/{taskId}",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 88. Permanent Task Deletion",
+        "line": 1816
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 88. Permanent Task Deletion\nEndpoint:\nDELETE /tasks/{taskId}\nRequired headers:\nIdempotency-Key: {uuid}\nIf-Match: \"5\"\nThe If-Match value shall represent the expected task version.\nOnly the current assigner may delete eligible tasks.\nEligible statuses:\nASSIGNED.\nIN_PROGRESS.\nREOPENED.\nThe operation shall:\nRevalidate authorization.\nRevalidate expected version.\nPreserve approved deletion accountability.\nRemove approved dependent business records.\nSafely invalidate notification destinations.\nPersist required notification events.\nPersist local reconciliation.\nUpdate revisions.\nCommit.\nSuccessful response: 204 after the applicable deletion acknowledgement requirements are satisfied.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "COMP-01",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/completions",
+    "access": "CE",
+    "references": [
+      {
+        "section": "## 90. Completion Submission",
+        "line": 1883
+      },
+      {
+        "section": "## 93. Completion Acceptance",
+        "line": 1931
+      },
+      {
+        "section": "## 94. Completion Rejection",
+        "line": 1953
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 94. Completion Rejection\nEndpoint:\nPOST /tasks/{taskId}/completions/{submissionId}/reject\nRequest:\n{\n  \"instructions\": \"Please complete the remaining inspection and resubmit.\",\n  \"expectedTaskVersion\": \"6\",\n  \"expectedSubmissionVersion\": \"1\"\n}\nRejection instructions:\nMandatory.\nNon-empty.\nMaximum 5,000 characters.\nThe operation shall mark the submission Rejected and the task Reopened.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "COMP-02",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/completions",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 91. Completion History",
+        "line": 1910
+      },
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 92. Completion Details\nEndpoint:\nGET /tasks/{taskId}/completions/{submissionId}\nThe API shall validate that the submission belongs to the specified task.\nAn unrelated submission identifier shall not bypass task authorization.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "COMP-03",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/completions/{submissionId}",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 92. Completion Details",
+        "line": 1926
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 92. Completion Details\nEndpoint:\nGET /tasks/{taskId}/completions/{submissionId}\nThe API shall validate that the submission belongs to the specified task.\nAn unrelated submission identifier shall not bypass task authorization.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "COMP-04",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/completions/{submissionId}/accept",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 93. Completion Acceptance",
+        "line": 1931
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 93. Completion Acceptance\nEndpoint:\nPOST /tasks/{taskId}/completions/{submissionId}/accept\nRequest:\n{\n  \"expectedTaskVersion\": \"6\",\n  \"expectedSubmissionVersion\": \"1\"\n}\nOnly the current assigner may accept the active pending submission.\nThe transaction shall:\nLock task and pending submission.\nRevalidate current assigner authority.\nVerify Under Review status.\nVerify pending submission.\nMark submission Accepted.\nRecord reviewer and review timestamp.\nMark task Completed.\nUpdate applicable versions.\nCreate required notification.\nUpdate revisions.\nCommit.\nThe completing employee shall be derived from the accepted submission.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "COMP-05",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/completions/{submissionId}/reject",
+    "access": "CA",
+    "references": [
+      {
+        "section": "## 94. Completion Rejection",
+        "line": 1953
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 94. Completion Rejection\nEndpoint:\nPOST /tasks/{taskId}/completions/{submissionId}/reject\nRequest:\n{\n  \"instructions\": \"Please complete the remaining inspection and resubmit.\",\n  \"expectedTaskVersion\": \"6\",\n  \"expectedSubmissionVersion\": \"1\"\n}\nRejection instructions:\nMandatory.\nNon-empty.\nMaximum 5,000 characters.\nThe operation shall mark the submission Rejected and the task Reopened.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-01",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries",
+    "access": "CE",
+    "references": [
+      {
+        "section": "## 96. Private Query Creation",
+        "line": 1972
+      },
+      {
+        "section": "## 101. Query Reply Creation",
+        "line": 2046
+      },
+      {
+        "section": "## 102. Query Resolution",
+        "line": 2065
+      },
+      {
+        "section": "## 103. Query Reopening",
+        "line": 2078
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 103. Query Reopening\nEndpoint:\nPOST /tasks/{taskId}/queries/{queryId}/reopen\nRequest:\n{\n  \"expectedQueryVersion\": \"3\"\n}\nEither eligible original participant may reopen a Resolved query.\nHistorical relationships shall not regain communication eligibility.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-02",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/queries",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 97. Private Query Listing",
+        "line": 1997
+      },
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 100. Query Reply Retrieval\nEndpoint:\nGET /tasks/{taskId}/queries/{queryId}/replies\nReplies shall be ordered by replyNumber.\nCursor pagination shall support chronological retrieval.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-03",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 99. Query Details",
+        "line": 2031
+      },
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 100. Query Reply Retrieval\nEndpoint:\nGET /tasks/{taskId}/queries/{queryId}/replies\nReplies shall be ordered by replyNumber.\nCursor pagination shall support chronological retrieval.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-04",
+    "method": "GET",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/replies",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 100. Query Reply Retrieval",
+        "line": 2041
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 100. Query Reply Retrieval\nEndpoint:\nGET /tasks/{taskId}/queries/{queryId}/replies\nReplies shall be ordered by replyNumber.\nCursor pagination shall support chronological retrieval.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-05",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/replies",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 101. Query Reply Creation",
+        "line": 2046
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 101. Query Reply Creation\nEndpoint:\nPOST /tasks/{taskId}/queries/{queryId}/replies\nRequest:\n{\n  \"message\": \"Please carry the previous inspection report.\",\n  \"expectedQueryVersion\": \"1\"\n}\nThe API shall:\nVerify original participant.\nVerify current relationship eligibility.\nVerify Open query status.\nVerify communication-eligible task state.\nLock the parent query.\nAllocate next reply number.\nPersist immutable reply.\nUpdate latest actual message metadata.\nCreate counterpart notification.\nUpdate revisions.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-06",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/resolve",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 102. Query Resolution",
+        "line": 2065
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 102. Query Resolution\nEndpoint:\nPOST /tasks/{taskId}/queries/{queryId}/resolve\nRequest:\n{\n  \"expectedQueryVersion\": \"2\"\n}\nEither eligible original participant may resolve an Open query.\nResolution shall not:\nModify task status.\nModify completion submission status.\nCreate a reply.\nChange the latest actual message author.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "QUERY-07",
+    "method": "POST",
+    "path": "/api/v1/tasks/{taskId}/queries/{queryId}/reopen",
+    "access": "Participant",
+    "references": [
+      {
+        "section": "## 103. Query Reopening",
+        "line": 2078
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 103. Query Reopening\nEndpoint:\nPOST /tasks/{taskId}/queries/{queryId}/reopen\nRequest:\n{\n  \"expectedQueryVersion\": \"3\"\n}\nEither eligible original participant may reopen a Resolved query.\nHistorical relationships shall not regain communication eligibility.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-01",
+    "method": "GET",
+    "path": "/api/v1/dashboard/overview",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 106. Dashboard Overview",
+        "line": 2101
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 106. Dashboard Overview\nGET /dashboard/overview. For ADMIN/HEAD/HOD, totalTasks and unfinishedTasks both count authorized active tasks; statusCounts contains assigned, inProgress, underReview and reopened only; priorityCounts and managed/assigned counts use active tasks. Omit completed-count/rate/percentage fields. Preserve Member personal analytics. Member has no managedByMe; Admin has no assignedToMe. Use the standard success envelope.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-02",
+    "method": "GET",
+    "path": "/api/v1/dashboard/action-required",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 107. Action Required",
+        "line": 2105
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 107. Action Required\nEndpoint:\nGET /dashboard/action-required\nApplicable response fields:\nNewly assigned personal tasks.\nUrgent unfinished tasks.\nPersonally reopened tasks.\nCompletion approvals awaiting the current assigner.\nPending registrations for Admin and Head.\nPrivate queries awaiting reply.\nUnassigned tasks requiring applicable action.\nEvery count shall follow current authorization.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-03",
+    "method": "GET",
+    "path": "/api/v1/dashboard/distributions",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 108. Status and Priority Distributions",
+        "line": 2116
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 108. Status and Priority Distributions\nGET /dashboard/distributions. Management roles aggregate authorized active tasks only. Member behavior is unchanged. Do not use deleted-employee hiding as the history authorization rule.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-04",
+    "method": "GET",
+    "path": "/api/v1/dashboard/trends",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 109. Dashboard Trends",
+        "line": 2119
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 109. Dashboard Trends\nGET /dashboard/trends retains dateFrom/dateTo/granularity DAY/WEEK/MONTH. For management roles, return authorized generation points and omit completed totals, completion rates and historical completion series. Member personal behavior remains unchanged. Use original generation timestamps and the existing success envelope.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-05",
+    "method": "GET",
+    "path": "/api/v1/dashboard/my-work",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 110. My Work",
+        "line": 2123
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 110. My Work\nEndpoint:\nGET /dashboard/my-work\nThe response shall contain role-applicable information concerning:\nPersonal work for the selected Task Date.\nPersonally assigned unfinished work.\nManaged by Me tasks.\nApproved related counts.\nTask Date shall not be interpreted as a due date.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-06",
+    "method": "GET",
+    "path": "/api/v1/dashboard/task-age",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 111. Task Age",
+        "line": 2132
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 111. Task Age\nEndpoint:\nGET /dashboard/task-age\nApproved unfinished task age groups:\nBucket\nAge\n0–2\n0 to 2 days\n3–7\n3 to 7 days\n8–15\n8 to 15 days\n16–30\n16 to 30 days\n30+\nMore than 30 days\nAge shall be calculated from original task generation.\nAge shall not represent overdue status.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-07",
+    "method": "GET",
+    "path": "/api/v1/dashboard/completions",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 112. Completion Dashboard",
+        "line": 2149
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 112. Completion Dashboard\nGET /dashboard/completions. For management roles expose pending operational completion verification information only, scoped to authorized active tasks. Omit accepted/completed totals and completion analytics. Member-specific personal behavior remains unchanged. Historical review information belongs to authorized Task Log completed details, not management analytic widgets.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-08",
+    "method": "GET",
+    "path": "/api/v1/dashboard/private-queries",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 113. Private Query Dashboard",
+        "line": 2153
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 113. Private Query Dashboard\nEndpoint:\nGET /dashboard/private-queries\nApplicable metrics:\nQueries raised.\nQueries received.\nOpen queries.\nResolved queries.\nAwaiting my reply.\nOnly authorized original participant information shall be aggregated.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-09",
+    "method": "GET",
+    "path": "/api/v1/dashboard/registrations",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 114. Registration Dashboard",
+        "line": 2163
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 114. Registration Dashboard\nEndpoint:\nGET /dashboard/registrations\nAccess: Admin and Head.\nResponse fields:\nPending registration requests.\nApproved registration requests.\nRejected registration requests.\nTotal registration attempts.\nCounts shall represent registration attempts rather than unique applicants unless explicitly stated.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-10",
+    "method": "GET",
+    "path": "/api/v1/dashboard/employees",
+    "access": "A, H",
+    "references": [
+      {
+        "section": "## 115. Employee Dashboard",
+        "line": 2173
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 115. Employee Dashboard\nEndpoint:\nGET /dashboard/employees\nAccess: Admin and Head.\nResponse fields:\nTotal active employees.\nActive employee role distribution.\nApproved employee overview metrics.\nPending and rejected applicants shall not count as active employees.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-11",
+    "method": "GET",
+    "path": "/api/v1/dashboard/recent-tasks",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 116. Recent Tasks",
+        "line": 2181
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 116. Recent Tasks\nGET /dashboard/recent-tasks. Maximum/default five. Head/HOD scopes assigned-to-me and assigned-by-me use the exact current assignment and effective max(assigned_at,assigner_responsibility_since) ordering in TECH-REC-002 v1.1, with UUID tie-breaker. Existing general scope remains authorized, using createdAt/id ordering, and management results exclude completed tasks. Admin has no assigned-to-me scope.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-12",
+    "method": "GET",
+    "path": "/api/v1/dashboard/recent-activities",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 117. Recent Activities",
+        "line": 2185
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 117. Recent Activities\nEndpoint:\nGET /dashboard/recent-activities\nThe API shall derive recent authorized activity from existing approved business records.\nThe endpoint shall not introduce:\nGeneral-purpose audit log.\nEmployee activity surveillance.\nUnapproved historical event persistence.\nOnly activities supported by existing records shall be represented.\nThe API shall not claim a complete historical activity timeline when earlier events are not retained.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "DASH-13",
+    "method": "GET",
+    "path": "/api/v1/dashboard/entities",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 118. Entity Distribution",
+        "line": 2194
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 118. Entity Distribution\nGET /dashboard/entities replaces /dashboard/companies with no operation-count increase. Group authorized records by normalized entityName. Management results use active tasks only; Member personal behavior remains unchanged. No Entity Management table or module.\n",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "WORK-01",
+    "method": "GET",
+    "path": "/api/v1/workload",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 119. Employee Workload",
+        "line": 2197
+      },
+      {
+        "section": "## 120. Individual Workload",
+        "line": 2201
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 120. Individual Workload\nEndpoint:\nGET /workload/{employeeId}\nThe API shall verify that the authenticated employee may view the requested employee's workload.\nThe endpoint shall not expose restricted HOD task information to Head.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "WORK-02",
+    "method": "GET",
+    "path": "/api/v1/workload/{employeeId}",
+    "access": "Authorized viewer",
+    "references": [
+      {
+        "section": "## 120. Individual Workload",
+        "line": 2201
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 120. Individual Workload\nEndpoint:\nGET /workload/{employeeId}\nThe API shall verify that the authenticated employee may view the requested employee's workload.\nThe endpoint shall not expose restricted HOD task information to Head.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-01",
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 124. Notification Listing",
+        "line": 2247
+      },
+      {
+        "section": "## 125. Notification Summary",
+        "line": 2262
+      },
+      {
+        "section": "## 126. Recent Notifications",
+        "line": 2274
+      },
+      {
+        "section": "## 131. Notification Destination Resolution",
+        "line": 2330
+      },
+      {
+        "section": "## 140. Cursor Pagination",
+        "line": 2483
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 140. Cursor Pagination\nExample:\nGET /notifications?limit=25&cursor=opaque-cursor\nResponse:\n{\n  \"success\": true,\n  \"data\": [],\n  \"meta\": {\n    \"pagination\": {\n      \"limit\": 25,\n      \"nextCursor\": \"next-opaque-cursor\",\n      \"hasMore\": true\n    }\n  }\n}\nCursors shall bind the applicable ordering and filter context.\nCursors shall not grant resource authorization.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-02",
+    "method": "GET",
+    "path": "/api/v1/notifications/summary",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 125. Notification Summary",
+        "line": 2262
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 125. Notification Summary\nEndpoint:\nGET /notifications/summary\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"totalCount\": 25,\n    \"unreadCount\": 7\n  }\n}\nUnread count shall represent all owned unread notifications, not only the latest five.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-03",
+    "method": "GET",
+    "path": "/api/v1/notifications/recent",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 126. Recent Notifications",
+        "line": 2274
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 126. Recent Notifications\nEndpoint:\nGET /notifications/recent\nMaximum records: 5.\nThe response shall support the notification bell.\nOrdering shall remain deterministic.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-04",
+    "method": "POST",
+    "path": "/api/v1/notifications/{notificationId}/read",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 127. Mark Individual Notification as Read",
+        "line": 2280
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 127. Mark Individual Notification as Read\nEndpoint:\nPOST /notifications/{notificationId}/read\nBehavior:\nVerify notification ownership.\nSet read timestamp when unread.\nPreserve existing read timestamp when already read.\nUpdate applicable revision only when state changes.\nRepeated requests shall remain safe.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-05",
+    "method": "POST",
+    "path": "/api/v1/notifications/read-all",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 128. Mark All Notifications as Read",
+        "line": 2289
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 128. Mark All Notifications as Read\nEndpoint:\nPOST /notifications/read-all\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"updatedCount\": 7\n  }\n}\nThe operation shall apply to all owned notifications within the operation's established server-side cutoff.\nIt shall not be restricted to the current frontend filter.\nNew notifications outside the operation cutoff shall remain unaffected.\nThe implementation shall use a transactionally consistent target set rather than relying solely on wall-clock timestamps.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-06",
+    "method": "DELETE",
+    "path": "/api/v1/notifications/{notificationId}",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 129. Delete Individual Notification",
+        "line": 2303
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 129. Delete Individual Notification\nEndpoint:\nDELETE /notifications/{notificationId}\nThe operation shall:\nVerify ownership.\nDelete the notification.\nRemove dependent effect references.\nPreserve required notification deduplication receipts.\nUpdate applicable revision.\nSuccessful response: 204.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-07",
+    "method": "POST",
+    "path": "/api/v1/notifications/clear",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 130. Clear All Notifications",
+        "line": 2313
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 130. Clear All Notifications\nEndpoint:\nPOST /notifications/clear\nThe frontend shall display the approved confirmation dialog.\nThe backend shall:\nEstablish the operation target set.\nDelete applicable owned notifications.\nPreserve required deduplication receipts.\nPreserve newer notifications outside the cutoff.\nUpdate revisions.\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"deletedCount\": 25\n  }\n}",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "NOT-08",
+    "method": "GET",
+    "path": "/api/v1/notifications/{notificationId}/destination",
+    "access": "Owner",
+    "references": [
+      {
+        "section": "## 131. Notification Destination Resolution",
+        "line": 2330
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 131. Notification Destination Resolution\nEndpoint:\nGET /notifications/{notificationId}/destination\nExample response:\n{\n  \"success\": true,\n  \"data\": {\n    \"available\": true,\n    \"type\": \"TASK\",\n    \"resourceId\": \"task-uuid\"\n  }\n}\nUnavailable destination:\n{\n  \"success\": true,\n  \"data\": {\n    \"available\": false,\n    \"type\": \"NONE\"\n  }\n}\nThe API shall revalidate destination authorization at retrieval time.\nSelecting a notification shall mark it as read through the read endpoint.\nDestination resolution shall not independently transition task status.\n\n# PART M — SYNCHRONIZATION API DESIGN",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "SYNC-01",
+    "method": "GET",
+    "path": "/api/v1/synchronization",
+    "access": "All",
+    "references": [
+      {
+        "section": "## 132. Synchronization Endpoint",
+        "line": 2355
+      }
+    ],
+    "review": "Automated locator only; contract completeness and authorization/effect semantics require manual verification",
+    "source_excerpt": "## 132. Synchronization Endpoint\nEndpoint:\nGET /synchronization\nResponse:\n{\n  \"success\": true,\n  \"data\": {\n    \"revisions\": {\n      \"TASKS\": \"120\",\n      \"WORKLOAD\": \"85\",\n      \"COMPLETIONS\": \"35\",\n      \"EMPLOYEES\": \"12\",\n      \"REGISTRATIONS\": \"7\",\n      \"PRIVATE_QUERIES\": \"22\",\n      \"AUTHORIZATION\": \"4\",\n      \"PROFILE\": \"3\",\n      \"NOTIFICATIONS\": \"91\"\n    }\n  }\n}\nOnly domains applicable to the authenticated account shall be exposed.\nThe endpoint shall not return other employees' revision values.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "OPS-01",
+    "method": "GET",
+    "path": "/api/v1/health/live",
+    "access": "Infrastructure",
+    "references": [
+      {
+        "section": "§38 Operational Endpoints",
+        "line": 933
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification",
+    "source_excerpt": "## 38. Operational Endpoints\nID\nMethod\nEndpoint\nAccess\nOPS-01\nGET\n/health/live\nInfrastructure\nOPS-02\nGET\n/health/ready\nInfrastructure\nOPS-03\nGET\n/operations/{operationId}\nOriginal actor with current authorization\nHealth endpoints shall not expose business information, database credentials or detailed infrastructure configuration. OPS-03 is an authenticated operation-status endpoint, not a public health endpoint. It returns only the original actor’s safe operation status/result according to TECH-REC-001 v1.1.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "OPS-02",
+    "method": "GET",
+    "path": "/api/v1/health/ready",
+    "access": "Infrastructure",
+    "references": [
+      {
+        "section": "§38 Operational Endpoints",
+        "line": 933
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification",
+    "source_excerpt": "## 38. Operational Endpoints\nID\nMethod\nEndpoint\nAccess\nOPS-01\nGET\n/health/live\nInfrastructure\nOPS-02\nGET\n/health/ready\nInfrastructure\nOPS-03\nGET\n/operations/{operationId}\nOriginal actor with current authorization\nHealth endpoints shall not expose business information, database credentials or detailed infrastructure configuration. OPS-03 is an authenticated operation-status endpoint, not a public health endpoint. It returns only the original actor’s safe operation status/result according to TECH-REC-001 v1.1.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  },
+  {
+    "id": "OPS-03",
+    "method": "GET",
+    "path": "/api/v1/operations/{operationId}",
+    "access": "Original actor with current authorization; recovery status only",
+    "references": [
+      {
+        "section": "§38 Operational Endpoints",
+        "line": 933
+      }
+    ],
+    "review": "Manually located registry and applicable prose; full request/response/negative-case schema still requires verification",
+    "source_excerpt": "## 38. Operational Endpoints\nID\nMethod\nEndpoint\nAccess\nOPS-01\nGET\n/health/live\nInfrastructure\nOPS-02\nGET\n/health/ready\nInfrastructure\nOPS-03\nGET\n/operations/{operationId}\nOriginal actor with current authorization\nHealth endpoints shall not expose business information, database credentials or detailed infrastructure configuration. OPS-03 is an authenticated operation-status endpoint, not a public health endpoint. It returns only the original actor’s safe operation status/result according to TECH-REC-001 v1.1.",
+    "completeness": "UNREVIEWED: verify operation-specific fields and cross-cutting corrections"
+  }
+]

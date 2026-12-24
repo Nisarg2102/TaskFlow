@@ -1,0 +1,227 @@
+[
+  {
+    "table": "otp_challenges",
+    "column": "proof_expires_at",
+    "physical_type": "TIMESTAMPTZ(3)",
+    "nullability": "nullable, default NULL",
+    "lifecycle": "purpose and temporal constraints apply",
+    "source": "Database design/13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md#verification-proof-fields",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "otp_challenges",
+    "column": "proof_consumed_at",
+    "physical_type": "TIMESTAMPTZ(3)",
+    "nullability": "nullable, default NULL",
+    "lifecycle": "purpose and temporal constraints apply",
+    "source": "Database design/13 Technical Reconciliation/SCHEMA_CONTRACT_AMENDMENTS.md#verification-proof-fields",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "account_identities",
+    "column": "historical_name",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "nullable while live",
+    "lifecycle": "set atomically before deletion only when retained history requires; immutable once set",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "account_identities",
+    "column": "historical_role",
+    "physical_type": "existing employee role enum",
+    "nullability": "nullable while live",
+    "lifecycle": "set atomically before deletion only when retained history requires; immutable once set",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "account_identities",
+    "column": "historical_captured_at",
+    "physical_type": "TIMESTAMPTZ(3)",
+    "nullability": "nullable while live",
+    "lifecycle": "set atomically before deletion only when retained history requires; immutable once set",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "tasks",
+    "column": "entity_name",
+    "physical_type": "VARCHAR(150)",
+    "nullability": "not null",
+    "lifecycle": "replaces company_name; normalized, nonunique; mutable only under unfinished task edit rules",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "tasks",
+    "column": "assigner_responsibility_since",
+    "physical_type": "TIMESTAMPTZ(3)",
+    "nullability": "not null",
+    "lifecycle": "initial generation time; change on assigner change; freeze on completion",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "tasks",
+    "column": "creator_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "not null",
+    "lifecycle": "capture at generation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "tasks",
+    "column": "creator_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "not null",
+    "lifecycle": "capture at generation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "assignment_relationships",
+    "column": "assigner_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "not null on new relationships",
+    "lifecycle": "capture at relationship creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "assignment_relationships",
+    "column": "assigner_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "not null on new relationships",
+    "lifecycle": "capture at relationship creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "assignment_relationships",
+    "column": "employee_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "not null on new relationships",
+    "lifecycle": "capture at relationship creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "assignment_relationships",
+    "column": "employee_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "not null on new relationships",
+    "lifecycle": "capture at relationship creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "completed_employee_name",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "required on ACCEPTED; null otherwise",
+    "lifecycle": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "completed_employee_role",
+    "physical_type": "existing employee role enum",
+    "nullability": "required on ACCEPTED; null otherwise",
+    "lifecycle": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "employee_snapshot_at",
+    "physical_type": "TIMESTAMPTZ(3)",
+    "nullability": "required on ACCEPTED; null otherwise",
+    "lifecycle": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "employee_snapshot_source",
+    "physical_type": "TEXT",
+    "nullability": "required on ACCEPTED; null otherwise",
+    "lifecycle": "capture at acceptance or from tagged deletion evidence; immutable after acceptance",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "assigner_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "required on ACCEPTED; null otherwise",
+    "lifecycle": "copy original relationship snapshots; immutable after acceptance",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "assigner_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "required on ACCEPTED; null otherwise",
+    "lifecycle": "copy original relationship snapshots; immutable after acceptance",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "reviewer_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "required on ACCEPTED or REJECTED; null otherwise",
+    "lifecycle": "capture on review; immutable afterwards",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "completion_submissions",
+    "column": "reviewer_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "required on ACCEPTED or REJECTED; null otherwise",
+    "lifecycle": "capture on review; immutable afterwards",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "task_queries",
+    "column": "author_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "not null",
+    "lifecycle": "capture on creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "task_queries",
+    "column": "author_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "not null",
+    "lifecycle": "capture on creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "query_replies",
+    "column": "author_name_snapshot",
+    "physical_type": "VARCHAR(100)",
+    "nullability": "not null",
+    "lifecycle": "capture on creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  },
+  {
+    "table": "query_replies",
+    "column": "author_role_snapshot",
+    "physical_type": "existing employee role enum",
+    "nullability": "not null",
+    "lifecycle": "capture on creation; immutable",
+    "source": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md#physical-dictionary-delta",
+    "status": "DESIGN_DELTA_NOT_IMPLEMENTED"
+  }
+]

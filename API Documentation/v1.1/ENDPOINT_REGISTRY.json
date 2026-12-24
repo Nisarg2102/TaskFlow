@@ -1,0 +1,650 @@
+{
+  "source": "API Documentation/API Documentation.rtf",
+  "source_version": "1.0",
+  "base_path": "/api/v1",
+  "source_operations": 88,
+  "reconciled_operations": 105,
+  "changes": [
+    "DASH-13 renamed companies to entities; count unchanged",
+    "OPS-03 recovery-status read added from TECH-REC-001 v1.1",
+    "CR-002 adds two task transfer operations (91)",
+    "AUTH-004 adds two authenticated linking operations (93) and extends AUTH-04",
+    "Profile password OTP dispatch and verification added (95)",
+    "CR-003 expands TRANSFER-01 and TRANSFER-02 without adding endpoints",
+    "CR-004 adds CHAT-01 through CHAT-06 (101)",
+    "CR-005 adds REMINDER-01 through REMINDER-04 (105)"
+  ],
+  "operations": [
+    {
+      "id": "AUTH-01",
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "access": "Public"
+    },
+    {
+      "id": "AUTH-02",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "access": "Public"
+    },
+    {
+      "id": "AUTH-03",
+      "method": "GET",
+      "path": "/api/v1/auth/google",
+      "access": "Public"
+    },
+    {
+      "id": "AUTH-04",
+      "method": "GET",
+      "path": "/api/v1/auth/google/callback",
+      "access": "OAuth flow. Linking requires the initiating authenticated session."
+    },
+    {
+      "id": "AUTH-05",
+      "method": "GET",
+      "path": "/api/v1/auth/session",
+      "access": "Authenticated"
+    },
+    {
+      "id": "AUTH-06",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "access": "Authenticated"
+    },
+    {
+      "id": "AUTH-07",
+      "method": "POST",
+      "path": "/api/v1/auth/reauthenticate",
+      "access": "Authenticated"
+    },
+    {
+      "id": "AUTH-08",
+      "method": "GET",
+      "path": "/api/v1/auth/google/reauthenticate",
+      "access": "Authenticated"
+    },
+    {
+      "id": "REG-01",
+      "method": "POST",
+      "path": "/api/v1/registration/email/otp",
+      "registrationResponse": "REG-PRIV-001: accepted true with expiry and cooldown, or accepted false with status ACTIVE, PENDING or REJECTED",
+      "access": "Public"
+    },
+    {
+      "id": "REG-02",
+      "method": "POST",
+      "path": "/api/v1/registration/email/verify",
+      "access": "Public"
+    },
+    {
+      "id": "REG-03",
+      "method": "POST",
+      "path": "/api/v1/registration",
+      "access": "Public"
+    },
+    {
+      "id": "REG-04",
+      "method": "POST",
+      "path": "/api/v1/registration/google/complete",
+      "access": "Verified Google flow"
+    },
+    {
+      "id": "REG-05",
+      "method": "GET",
+      "path": "/api/v1/registration/me",
+      "access": "Applicant"
+    },
+    {
+      "id": "REG-06",
+      "method": "POST",
+      "path": "/api/v1/registration/reapply",
+      "access": "Rejected applicant"
+    },
+    {
+      "id": "REG-07",
+      "method": "GET",
+      "path": "/api/v1/registration-requests",
+      "access": "A, H"
+    },
+    {
+      "id": "REG-08",
+      "method": "GET",
+      "path": "/api/v1/registration-requests/{requestId}",
+      "access": "A, H"
+    },
+    {
+      "id": "REG-09",
+      "method": "GET",
+      "path": "/api/v1/registration-requests/{requestId}/history",
+      "access": "A, H"
+    },
+    {
+      "id": "REG-10",
+      "method": "POST",
+      "path": "/api/v1/registration-requests/{requestId}/approve",
+      "access": "A, H"
+    },
+    {
+      "id": "REG-11",
+      "method": "POST",
+      "path": "/api/v1/registration-requests/{requestId}/reject",
+      "access": "A, H"
+    },
+    {
+      "id": "REC-01",
+      "method": "POST",
+      "path": "/api/v1/auth/password-recovery/otp",
+      "access": "Public"
+    },
+    {
+      "id": "REC-02",
+      "method": "POST",
+      "path": "/api/v1/auth/password-recovery/verify",
+      "access": "Public"
+    },
+    {
+      "id": "REC-03",
+      "method": "POST",
+      "path": "/api/v1/auth/password-recovery/reset",
+      "access": "Verified recovery flow"
+    },
+    {
+      "id": "PRO-01",
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "access": "All"
+    },
+    {
+      "id": "PRO-02",
+      "method": "PATCH",
+      "path": "/api/v1/profile/name",
+      "access": "A, H"
+    },
+    {
+      "id": "PRO-03",
+      "method": "POST",
+      "path": "/api/v1/profile/password/change",
+      "access": "Local credential owner"
+    },
+    {
+      "id": "PRO-04",
+      "method": "POST",
+      "path": "/api/v1/profile/email-change",
+      "access": "A, H"
+    },
+    {
+      "id": "PRO-05",
+      "method": "GET",
+      "path": "/api/v1/profile/email-change",
+      "access": "All"
+    },
+    {
+      "id": "PRO-06",
+      "method": "POST",
+      "path": "/api/v1/profile/email-change/{changeId}/otp",
+      "access": "Affected employee"
+    },
+    {
+      "id": "PRO-07",
+      "method": "POST",
+      "path": "/api/v1/profile/email-change/{changeId}/verify",
+      "access": "Affected employee"
+    },
+    {
+      "id": "EMP-01",
+      "method": "GET",
+      "path": "/api/v1/employees",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-02",
+      "method": "GET",
+      "path": "/api/v1/employees/{employeeId}",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-03",
+      "method": "PATCH",
+      "path": "/api/v1/employees/{employeeId}/name",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-04",
+      "method": "POST",
+      "path": "/api/v1/employees/{employeeId}/email-change",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-05",
+      "method": "GET",
+      "path": "/api/v1/employees/{employeeId}/role-change-preview",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-06",
+      "method": "POST",
+      "path": "/api/v1/employees/{employeeId}/role-change",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-07",
+      "method": "GET",
+      "path": "/api/v1/employees/{employeeId}/deletion-preview",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-08",
+      "method": "GET",
+      "path": "/api/v1/employees/{employeeId}/deletion-candidates",
+      "access": "A, H"
+    },
+    {
+      "id": "EMP-09",
+      "method": "POST",
+      "path": "/api/v1/employees/{employeeId}/delete",
+      "access": "A, H"
+    },
+    {
+      "id": "TASK-01",
+      "method": "POST",
+      "path": "/api/v1/tasks",
+      "access": "A, H, D"
+    },
+    {
+      "id": "TASK-02",
+      "method": "GET",
+      "path": "/api/v1/tasks",
+      "access": "All"
+    },
+    {
+      "id": "TASK-03",
+      "method": "GET",
+      "path": "/api/v1/tasks/my",
+      "access": "H, D, M"
+    },
+    {
+      "id": "TASK-04",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}",
+      "access": "Authorized viewer"
+    },
+    {
+      "id": "TASK-05",
+      "method": "GET",
+      "path": "/api/v1/tasks/assignment-candidates",
+      "access": "A, H, D"
+    },
+    {
+      "id": "TASK-06",
+      "method": "PATCH",
+      "path": "/api/v1/tasks/{taskId}",
+      "access": "CA"
+    },
+    {
+      "id": "TASK-07",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/open",
+      "access": "CE"
+    },
+    {
+      "id": "TASK-08",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/reassignment-candidates",
+      "access": "CA"
+    },
+    {
+      "id": "TASK-09",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/reassign",
+      "access": "CA"
+    },
+    {
+      "id": "TASK-10",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/recovery-candidates",
+      "access": "CA"
+    },
+    {
+      "id": "TASK-11",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/recover",
+      "access": "CA"
+    },
+    {
+      "id": "TASK-12",
+      "method": "DELETE",
+      "path": "/api/v1/tasks/{taskId}",
+      "access": "CA"
+    },
+    {
+      "id": "COMP-01",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/completions",
+      "access": "CE"
+    },
+    {
+      "id": "COMP-02",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/completions",
+      "access": "Authorized viewer"
+    },
+    {
+      "id": "COMP-03",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/completions/{submissionId}",
+      "access": "Authorized viewer"
+    },
+    {
+      "id": "COMP-04",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/completions/{submissionId}/accept",
+      "access": "CA"
+    },
+    {
+      "id": "COMP-05",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/completions/{submissionId}/reject",
+      "access": "CA"
+    },
+    {
+      "id": "QUERY-01",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/queries",
+      "access": "CE"
+    },
+    {
+      "id": "QUERY-02",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/queries",
+      "access": "Participant"
+    },
+    {
+      "id": "QUERY-03",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/queries/{queryId}",
+      "access": "Participant"
+    },
+    {
+      "id": "QUERY-04",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/queries/{queryId}/replies",
+      "access": "Participant"
+    },
+    {
+      "id": "QUERY-05",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/queries/{queryId}/replies",
+      "access": "Participant"
+    },
+    {
+      "id": "QUERY-06",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/queries/{queryId}/resolve",
+      "access": "Participant"
+    },
+    {
+      "id": "QUERY-07",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/queries/{queryId}/reopen",
+      "access": "Participant"
+    },
+    {
+      "id": "DASH-01",
+      "method": "GET",
+      "path": "/api/v1/dashboard/overview",
+      "access": "All"
+    },
+    {
+      "id": "DASH-02",
+      "method": "GET",
+      "path": "/api/v1/dashboard/action-required",
+      "access": "All"
+    },
+    {
+      "id": "DASH-03",
+      "method": "GET",
+      "path": "/api/v1/dashboard/distributions",
+      "access": "All"
+    },
+    {
+      "id": "DASH-04",
+      "method": "GET",
+      "path": "/api/v1/dashboard/trends",
+      "access": "All"
+    },
+    {
+      "id": "DASH-05",
+      "method": "GET",
+      "path": "/api/v1/dashboard/my-work",
+      "access": "All"
+    },
+    {
+      "id": "DASH-06",
+      "method": "GET",
+      "path": "/api/v1/dashboard/task-age",
+      "access": "All"
+    },
+    {
+      "id": "DASH-07",
+      "method": "GET",
+      "path": "/api/v1/dashboard/completions",
+      "access": "All"
+    },
+    {
+      "id": "DASH-08",
+      "method": "GET",
+      "path": "/api/v1/dashboard/private-queries",
+      "access": "All"
+    },
+    {
+      "id": "DASH-09",
+      "method": "GET",
+      "path": "/api/v1/dashboard/registrations",
+      "access": "A, H"
+    },
+    {
+      "id": "DASH-10",
+      "method": "GET",
+      "path": "/api/v1/dashboard/employees",
+      "access": "A, H"
+    },
+    {
+      "id": "DASH-11",
+      "method": "GET",
+      "path": "/api/v1/dashboard/recent-tasks",
+      "access": "All"
+    },
+    {
+      "id": "DASH-12",
+      "method": "GET",
+      "path": "/api/v1/dashboard/recent-activities",
+      "access": "All"
+    },
+    {
+      "id": "DASH-13",
+      "method": "GET",
+      "path": "/api/v1/dashboard/entities",
+      "access": "All"
+    },
+    {
+      "id": "WORK-01",
+      "method": "GET",
+      "path": "/api/v1/workload",
+      "access": "All"
+    },
+    {
+      "id": "WORK-02",
+      "method": "GET",
+      "path": "/api/v1/workload/{employeeId}",
+      "access": "Authorized viewer"
+    },
+    {
+      "id": "NOT-01",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-02",
+      "method": "GET",
+      "path": "/api/v1/notifications/summary",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-03",
+      "method": "GET",
+      "path": "/api/v1/notifications/recent",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-04",
+      "method": "POST",
+      "path": "/api/v1/notifications/{notificationId}/read",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-05",
+      "method": "POST",
+      "path": "/api/v1/notifications/read-all",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-06",
+      "method": "DELETE",
+      "path": "/api/v1/notifications/{notificationId}",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-07",
+      "method": "POST",
+      "path": "/api/v1/notifications/clear",
+      "access": "Owner"
+    },
+    {
+      "id": "NOT-08",
+      "method": "GET",
+      "path": "/api/v1/notifications/{notificationId}/destination",
+      "access": "Owner"
+    },
+    {
+      "id": "SYNC-01",
+      "method": "GET",
+      "path": "/api/v1/synchronization",
+      "access": "All"
+    },
+    {
+      "id": "OPS-01",
+      "method": "GET",
+      "path": "/api/v1/health/live",
+      "access": "Infrastructure"
+    },
+    {
+      "id": "OPS-02",
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "access": "Infrastructure"
+    },
+    {
+      "id": "OPS-03",
+      "method": "GET",
+      "path": "/api/v1/operations/{operationId}",
+      "access": "Original actor with current authorization; recovery status only"
+    },
+    {
+      "id": "TRANSFER-01",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/transfer-candidates",
+      "access": "Eligible current assignee under CR-003 (Head, HOD or Member)"
+    },
+    {
+      "id": "TRANSFER-02",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/transfer",
+      "access": "Eligible current assignee under CR-003 (Head, HOD or Member)"
+    },
+    {
+      "id": "AUTH-09",
+      "method": "POST",
+      "path": "/api/v1/auth/google/link",
+      "access": "Own employee session with fresh local proof"
+    },
+    {
+      "id": "AUTH-10",
+      "method": "POST",
+      "path": "/api/v1/auth/google/link/confirm",
+      "access": "Initiating employee session only"
+    },
+    {
+      "id": "PRO-08",
+      "method": "POST",
+      "path": "/api/v1/profile/password/otp",
+      "access": "Employee with local credentials, original app"
+    },
+    {
+      "id": "PRO-09",
+      "method": "POST",
+      "path": "/api/v1/profile/password/verify",
+      "access": "Employee with local credentials, original app"
+    },
+    {
+      "id": "CHAT-01",
+      "method": "GET",
+      "path": "/api/v1/chat/employees",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-02",
+      "method": "GET",
+      "path": "/api/v1/chat/conversations",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-03",
+      "method": "GET",
+      "path": "/api/v1/chat/unread",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-04",
+      "method": "GET",
+      "path": "/api/v1/chat/messages",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-05",
+      "method": "POST",
+      "path": "/api/v1/chat/messages",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-06",
+      "method": "POST",
+      "path": "/api/v1/chat/read",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "REMINDER-01",
+      "method": "GET",
+      "path": "/api/v1/reminders",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    },
+    {
+      "id": "REMINDER-02",
+      "method": "POST",
+      "path": "/api/v1/reminders",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    },
+    {
+      "id": "REMINDER-03",
+      "method": "PATCH",
+      "path": "/api/v1/reminders",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    },
+    {
+      "id": "REMINDER-04",
+      "method": "POST",
+      "path": "/api/v1/reminders/cancel",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-08",
+  "scope": "Document structure, selected regression phrases, source preservation and local links; not runtime or exhaustive semantic proof",
+  "result": "PASS",
+  "master_numbered_sections": 91,
+  "planned_acceptance_cases": 90,
+  "affected_api_operations": 11,
+  "complete_api_inventory": "VERIFIED_88_SOURCE_89_RECONCILED",
+  "preserved_database_sources": 11,
+  "supplied_stage15b_preserved": true,
+  "runtime_tests": "NOT_RUN",
+  "production_readiness": "NOT_ESTABLISHED",
+  "working_document_method": "Versioned replacement sections; original source bodies preserved",
+  "mermaid": "Source checked by inspection; not rendered",
+  "artifacts": [
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/ACCEPTANCE_REGISTRY.md",
+      "sha256": "339e74c52d233ddf2d70040270aad4b8aa4f359a776f60a996f1d35edfb82301"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/API_CONTRACT.md",
+      "sha256": "78cd0ab46c1d06135a780deb4e44781425190ab74cb00f963f97c320edd86268"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CHANGELOG.md",
+      "sha256": "5f60e7d8057081bc7027434c6a7081879674a88ce3a274eedfbccd16bc69c2c0"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_001_REQUIREMENTS_v1.1.md",
+      "sha256": "7f61c1244e706cfc9a97af304b2c2f0f93a753d6374d5ac3aac9c374cc17a4ca"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_002_CONCEPTUAL_v1.1.md",
+      "sha256": "9f769fbd84927d2d9135eb6b4f92c07e6ad290172ba755e98fb7d29068dffb06"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_003_DICTIONARY_v1.1.md",
+      "sha256": "e8fe5d9a8af004925677d7a7380669129f22f45df041d1f9db4191be5135e9b2"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_004_PHYSICAL_v1.1.md",
+      "sha256": "82cc0c337ceb7458f1e2ff6b7af43377f374a0a1376e9219745edb35828f3d99"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_005_INDEXES_v1.1.md",
+      "sha256": "b5171b600b21f811f2ad7c9cf6c8264a63364ef4000dc19d5ce45b578b6a8bbf"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_006_TRANSACTIONS_v1.1.md",
+      "sha256": "26eb3451da7276e94fe257d6166eca68c5bf9c55bde4de7a5d722f6edb44b42f"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_007_SECURITY_RETENTION_v1.1.md",
+      "sha256": "65734d9a81bad1d74fdaaa3d400e68292e183779684a6864565c5c622b7d14f5"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_008_MIGRATIONS_v1.1.md",
+      "sha256": "a419f88f6cb5fa83319b92f4d9f9c1b9fc12127f430ff3324cb3a07a500db727"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_009_PRISMA_SQL_v1.1.md",
+      "sha256": "1711a9d478f09ad853acd576aa678724be9f57ece2f9f4e04bebd10dab05eae9"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_010_ACCEPTANCE_v1.1.md",
+      "sha256": "569642c3158c5fed8216bd448b92912ebc0c5ac082342a9cc9514b8e478caf5e"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/DB_DES_011_REVIEW_v1.1.md",
+      "sha256": "2ece70dc5c17a6a63934b3ec5f5ebeab2dd9a071fd6fd1b39ef771a43c327fce"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/CURRENT_DESIGN/README.md",
+      "sha256": "dcba8213b64feaf78537aa3992bf24cba2e20e8f72683bd416a1b0c001794f51"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/HISTORICAL_TASK_CONTRACTS.md",
+      "sha256": "ebe339fe4a6b96cfd019bceb1428cf010bbd18c15d4c2efc5ca0194d6feac1fe"
+    },
+    {
+      "path": "Database design/15 Stage 15B Reconciliation/v1.1/TECH_REC_002_REVISED_v1.1.md",
+      "sha256": "7bfaa69ad7ab9a797ab369790f2a4feb9d78e3af2a4c8cff3ac82acaee44852f"
+    },
+    {
+      "path": "Task Document/System Architecture(LLD)/v1.2/CR-001 Reconciled LLD.md",
+      "sha256": "8c04675d3a4d965c752a0ec624314461c341092add13173caad0ba39fdab543f"
+    }
+  ],
+  "source_recheck": "Document Reconciliation/FULL_FOLDER_RECHECK.md"
+}
