@@ -573,3 +573,7 @@ The dependency patch is shared across both branches. Keep the demo on Master. Ve
 ## Stage 16 fresh production start
 
 ST16-FRESH-01 closes the import decision. See [fresh start](../operations/STAGE_16_RUNBOOK.md#fresh-production-start). CI passed for main fecab18 and Master 0ddea6a. Public DNS still shows the existing mail alias. No authenticated DNS panel was available for full export. Do not activate the pending Render preview or initialize accounts without authorization.
+
+## ST16-POLICY-01 · Local verification
+
+Owner-approved policy details added locally. The original frontend build, type check, targeted lint and all seven public-page Playwright tests passed, including mobile layout, contact links and accessibility checks. The same page and test changes are in Master. No publication, DNS changes or email delivery.

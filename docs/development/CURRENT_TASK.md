@@ -72,4 +72,4 @@ Stage 16 local preparation verified. No deployment authorized. [Runbook](../oper
 
 ## Stage 16 fresh production start
 
-Production data decision closed. Hold account creation, deployments, DNS edits and email. Pending owner identities, policy approval, authoritative zone export and commercial hosting eligibility. OAuth secret exposure remains open.
+Production data decision closed. Hold account creation, deployments, DNS edits and email. Both policies and the support contact are owner-approved. Pending protected account identities, authoritative zone export and commercial hosting eligibility. OAuth secret exposure remains open.

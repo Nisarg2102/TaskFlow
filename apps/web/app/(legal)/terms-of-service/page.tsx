@@ -1,9 +1,12 @@
+import { PolicyDetails } from '../policy-details';
+
 export const metadata = { title: 'Terms of Service | TaskFlow' };
 
 export default function TermsOfService() {
   return (
     <>
       <h1>Terms of Service</h1>
+      <PolicyDetails />
       <p>
         These terms apply when you register for or use TaskFlow to manage work
         for your organization. If you cannot follow these terms, contact your

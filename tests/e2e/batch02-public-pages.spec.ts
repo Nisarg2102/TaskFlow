@@ -40,6 +40,14 @@ test('public policies are linked on mobile and accessible without a session', as
       .click();
     await expect(page).toHaveURL(new RegExp(path + '$'));
     await page.reload();
+    const main = page.getByRole('main');
+    await expect(main.getByText('H S Mehta & Associates')).toBeVisible();
+    await expect(main).toContainText(
+      'Effective upon official production launch.',
+    );
+    await expect(
+      main.getByRole('link', { name: 'nisarg21022006@gmail.com' }),
+    ).toHaveAttribute('href', 'mailto:nisarg21022006@gmail.com');
     await expect(
       page.getByRole('heading', { level: 1, name: title }),
     ).toBeVisible();
