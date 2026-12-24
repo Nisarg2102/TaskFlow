@@ -2,6 +2,15 @@
 
 Master is the preparation branch. Owner-authorized provider preparation is recorded below and in the development handover. No release or DNS change is authorized. See [gap report](STAGE_16_GAP_REPORT.md) for DNS and provider procedures.
 
+## Current release checkpoint · 25 December 2026 IST
+
+Hold public release. Earlier Blueprint and empty Vercel project notes below describe initial provisioning only. Do not recreate services. Personal preview is ready, Render API runs af6eb06 and worker runs 70ebd08. Only API auth changed between these revisions. Both track main with automatic deployment off. Use reviewed original main for release, excluding demo tooling. Verify monitoring checks on both release branches before activation.
+
+1. Before cutover confirm commercial hosting eligibility, the approved release SHA, protected operator identities and authorization. Preserve the personal preview settings separately. Never import test records. Stop test traffic and isolate the test frontend from production before switching services.
+2. Recheck both fresh Neon main branches. During an approved maintenance window quiesce both services and switch both database connections and chat host together, retaining distinct restricted credentials. Restore the production app origin, secure cookies and both callbacks. Keep public access closed until verified. On failure keep processing stopped and isolate any new writes before rollback.
+3. The archived cPanel printout lists 32 records and both matching nameservers. Reconfirm access and export a current zone with TTLs before changes. Preserve existing mail alias, MX, SPF and website. Confirm provider targets for taskflow and api at cutover. Resend has four proposed records below, including the tracking CNAME. Verify which are required with tracking disabled. Avoid replacing any existing record.
+4. Google Audience is External / Testing. The exposed secret remains a risk. Verify public policy URLs and delivery after approval. Keep the local monitoring trigger empty until authorized. Recheck the two service origins, D1 and alert delivery before enabling the schedule.
+
 ## Release sequence after separate authorization
 
 1. Review the Master diff and successful CI before promoting a tested revision to main. Do not import the Render blueprint or connect production Git integrations during local testing. Initial provisioning can start a deploy even with automatic deploys disabled.

@@ -581,3 +581,25 @@ ST16-FRESH-01 closes the import decision. See [fresh start](../operations/STAGE_
 ## ST16-POLICY-01 · Local verification
 
 Owner-approved policy details added locally. The original frontend build, type check, targeted lint and all seven public-page Playwright tests passed, including mobile layout, contact links and accessibility checks. The same page and test changes are in Master. No publication, DNS changes or email delivery.
+
+## ST16 personal test deployment · 2026-12-24 UTC
+
+Original main 9466a3c. Render Free API and worker live. Vercel Hobby protected preview https://taskflow-46fedmkwl-hi-6b33.vercel.app is the temporary API APP_ORIGIN. Restore the approved custom origin before cutover. Google callbacks still target the future domain. Six public pages and proxied readiness and CSRF returned 200, anonymous session 401. Worker initially 503 after cleanup failures, chat recovered after one minute and database cleanup at 21:14 UTC. Both live and ready endpoints on both services returned 200. Neon accounts, tasks and outbox empty. DNS untouched. No authenticated, OAuth or mail delivery checks.
+
+## ST16 personal test branches · 2026-12-24 UTC
+
+Render API dep-dcmoq84ipgvc739ufnq0 and worker dep-dcmoq5cipgvc739ufdmg now use taskflow-personal-test on both Neon projects. Application br-dry-field-biymbcuk and chat br-ancient-butterfly-biv1790g confirmed through restricted role connections. Synthetic data only. Never promote these branches. Restore original database URLs and chat host on both services before launch. No DNS edits. Six API sign-ins and sign-outs across four roles passed, including dashboard, task list, chat and role boundaries. Preview login and proxied readiness passed. Worker startup chat failure recovered. No browser-authenticated or external delivery checks.
+
+## Personal preview browser verification · 25 December 2026 IST
+
+Use https://taskflow-3s3iwzpkk-hi-6b33.vercel.app/login. Frontend 3f48865, Render API and worker 70ebd08 on the two personal-test branches. Main CI green. Master contains local uncommitted equivalents. The API uses TASKFLOW_SERIAL_LOGIN=1 and UV_THREADPOOL_SIZE=4 for this free instance only. Reassess throughput before any wider rollout. Do not promote test data.
+
+## Hosted capacity follow-up · 25 December 2026 IST
+
+Personal API updated to main af6eb06. Joined credential and session lookups and narrowed serialized login work. No hashing or rate policy changes. See TEST_REGISTER.md for measurements. Six browsers passed. 50 API sessions passed functional load, but burst login remains CPU constrained and both one-second pacing runs missed latency goals. Keep 44 QA-2bda4692 tasks confined to the temporary branch. No production or DNS action. Retest on more CPU before promising burst capacity.
+
+## Stage 16 release hold · 25 December 2026 IST
+
+See STAGE_16_RUNBOOK.md current release checkpoint and TEST_REGISTER.md preflight. Local worker URLs prepared, schedule disabled. No deployment, DNS writes, production accounts or email. Reconfirm cPanel session and obtain fresh zone export before cutover. Private PDF snapshot SHA-256 5fd411ff1476e11133fe1edeb48ec6b01c5b10b8e9312b33a3999289efb715f7. Operator identities deferred. Commercial hosting, OAuth exposure and heavy-load latency remain open.
+
+Monitoring and documentation promotion covers only the six reviewed files. Keep the demo on Master and verify branch-specific CI before release. No deployment or DNS authorization.

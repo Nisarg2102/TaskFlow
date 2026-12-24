@@ -593,3 +593,21 @@ Read-only Neon check found all 29 application tables and chat empty. Isolated Po
 ## ST16-POLICY-01 · Local verification
 
 Owner-approved policy details added locally. The original frontend build, type check, targeted lint and all seven public-page Playwright tests passed, including mobile layout, contact links and accessibility checks. The same page and test changes are in Master. No publication, DNS changes or email delivery.
+
+## Personal test preview · 25 December 2026 IST
+
+Browser tests covered six sessions and four roles. Task creation initially returned 500 because restricted logins cannot call sequences directly. Fixed task and registration repositories to use app.allocate_readable_id. Verified all four creator roles, shared query replies and resolution, reminders, transfer and reassignment history, completion rejection and acceptance, unassigned recovery, employee role/name restoration, protected routes, chat and logout. Rechecked stale submission feedback after rejection and acceptance on 3f48865. Concurrent login and chat failures prompted bounded serial login on the test API and longer pooled chat connection windows. Two final six-session runs on 70ebd08 returned 12/12 HTTP 200, 4.28–32.84 seconds. All chat lists loaded and sessions signed out. 405 tasks, 50 active employees, zero mail outbox records. Local API 63 and web 71 passed. Local Playwright 30 passed before final runtime tuning. Additional disposable registration rejection, reapplication, email change and new login passed with local capture. Main CI 51673327632 passed. External mail, live Google consent, sustained load and exhaustive combinations remain unverified.
+
+## 25 Dec 2026 IST — personal hosted test, API af6eb06
+
+Temporary Neon application and chat branches only. Main workflow 51677740343 passed. 63 API tests and two local full-stack browser tests passed. Hosted direct API Playwright request contexts, 1 Admin, 1 Head, 4 HOD, 44 Members, batches of up to 3 logins within IP limits. Times in ms, client side.
+
+- One single then six simultaneous logins, including CSRF and session retrieval for the six, 21386 before and 15587 after. Single setup 4496 before and 6922 after. Five subsequent warm login POSTs median 2488. Six concurrent protected preview browser sessions all returned 200, dashboards visible in 5870–19654, six signed out.
+- 120s reads, one second between requests, first pass 4577 successes, p95 Task Log 1090, My Tasks 994, dashboard 732, sync 799. Missed 500 ms list and sync goals.
+- 50 synthetic creates succeeded. First verification requests failed HTTP 400 due to JSON null on GET. Corrected runner to omit body, normalize response version and respect Member deletion prohibition after a 403. Reused these same records.
+- 120s reads at two-second pacing, 2772 successes, p95 filtered Task Log 453, My Tasks 465, dashboard 458, sync 405. Mixed phase 50 recipient verifications, 44 opens, 6 authorized deletes, 60 chat unread, 65 notification summaries, 65 dashboard and 60 sync reads. No failures. 50 sign-outs. 449 tasks after run including 44 in-progress QA records. Email outbox empty. API and worker live and ready HTTP 200 after load.
+- One-second pacing repeat with staggered starts, 4834 successful reads over 120 seconds. Filtered Task Log p95 913 ms, unfiltered 992, My Tasks 891, dashboard 661, sync 668. Login POST p95 7669 with staged sign-ins. All 50 logged out. Performance gate remains open.
+
+## Stage 16 preflight · 25 December 2026 IST
+
+GitHub main run 51677740343 passed. Read-only Neon checks found zero business rows in 29 app tables and zero chat messages. All 12 successful migration checksums match main. Four restricted TLS connections matched expected users with no superuser, createdb or createrole flags. Local staged connection pairs and chat hosts match. D1 services, alerts, history and migration tables present. Both configurations passed four URL assertions. node --test monitoring/worker.test.mjs passed 6/6. Resend values match the runbook, status not_started. No live delivery or production login attempted.
