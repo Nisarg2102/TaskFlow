@@ -157,20 +157,30 @@ export class SessionService {
     const tokenHash = this.crypto.sha256Hex(rawToken);
     const readClient = this.database.getReadClient();
 
-    const session = await readClient.session.findUnique({
-      where: { tokenHash },
-      include: {
-        account: {
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            role: true,
-            status: true,
-          },
-        },
-      },
-    });
+    // Read identity and session from one snapshot on every request.
+    const [session] = await readClient.$queryRaw<
+      Array<{
+        id: string;
+        accountId: string;
+        fullName: string;
+        email: string;
+        role: AuthenticatedActor['role'];
+        status: AuthenticatedActor['status'];
+        scope: SessionScope;
+        authenticationMethod: AuthenticationMethod;
+        lastActivityAt: Date;
+        revokedAt: Date | null;
+        expiresAt: Date;
+        reauthenticatedAt: Date | null;
+      }>
+    >`
+      SELECT s.id,s.account_id AS "accountId",s.scope,s.authentication_method AS "authenticationMethod",
+        s.last_activity_at AS "lastActivityAt",s.revoked_at AS "revokedAt",
+        s.expires_at AS "expiresAt",s.reauthenticated_at AS "reauthenticatedAt",
+        a.full_name AS "fullName",a.email,a.role,a.status
+      FROM app.sessions s JOIN app.accounts a ON a.id=s.account_id
+      WHERE s.token_hash=${tokenHash}
+    `;
 
     if (!session) {
       throw new SessionRevokedError('Session is invalid or signed out.');
@@ -188,7 +198,7 @@ export class SessionService {
     }
 
     const expectedScope: SessionScope =
-      session.account.status === 'ACTIVE' ? 'EMPLOYEE' : 'RESTRICTED_APPLICANT';
+      session.status === 'ACTIVE' ? 'EMPLOYEE' : 'RESTRICTED_APPLICANT';
     if (session.scope !== expectedScope) {
       throw new SessionRevokedError('Session scope no longer matches account.');
     }
@@ -202,17 +212,17 @@ export class SessionService {
 
     return {
       actor: {
-        accountId: session.account.id,
-        identityId: session.account.id,
-        role: session.account.role,
-        status: session.account.status,
+        accountId: session.accountId,
+        identityId: session.accountId,
+        role: session.role,
+        status: session.status,
         sessionId: session.id,
         sessionScope: session.scope,
         reauthenticatedAt: session.reauthenticatedAt,
         csrfSecretToken: this.security.computeSessionCsrfToken(session.id),
       },
-      accountEmail: session.account.email,
-      accountFullName: session.account.fullName,
+      accountEmail: session.email,
+      accountFullName: session.fullName,
       authenticationMethod: session.authenticationMethod,
       expiresAt: session.expiresAt,
     };

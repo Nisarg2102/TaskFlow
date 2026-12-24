@@ -102,43 +102,7 @@ export class AuthService {
       emailDigest,
     );
 
-    if (process.env.TASKFLOW_SERIAL_LOGIN !== '1') {
-      return this.verifyAndIssue(input, normalizedEmail);
-    }
-    if (this.pendingLogins >= 20) throw new ServiceUnavailableException();
-    this.pendingLogins++;
-    const previous = this.loginTail;
-    let release!: () => void;
-    this.loginTail = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    try {
-      await previous;
-      return await this.verifyAndIssue(input, normalizedEmail);
-    } finally {
-      this.pendingLogins--;
-      release();
-    }
-  }
-
-  private async verifyAndIssue(input: LoginRequest, normalizedEmail: string) {
-    const account = await this.database.getReadClient().account.findUnique({
-      where: { normalizedEmail },
-      include: {
-        passwordCredential: {
-          select: { passwordHash: true },
-        },
-      },
-    });
-
-    const verified = await this.passwordPolicy.verifyLoginTimingSafe(
-      input.password,
-      account?.passwordCredential?.passwordHash ?? null,
-    );
-    if (!account || !verified) {
-      throw new InvalidCredentialsError();
-    }
-
+    const account = await this.admitLogin(input, normalizedEmail);
     const scope =
       account.status === 'ACTIVE' ? 'EMPLOYEE' : 'RESTRICTED_APPLICANT';
 
@@ -163,6 +127,51 @@ export class AuthService {
         csrfToken: issuedSession.csrfToken,
       },
     };
+  }
+
+  private async admitLogin(input: LoginRequest, normalizedEmail: string) {
+    if (process.env.TASKFLOW_SERIAL_LOGIN !== '1') {
+      return this.verifyLocalCredentials(input, normalizedEmail);
+    }
+    if (this.pendingLogins >= 20) throw new ServiceUnavailableException();
+    this.pendingLogins++;
+    const previous = this.loginTail;
+    let release!: () => void;
+    this.loginTail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    try {
+      await previous;
+      return await this.verifyLocalCredentials(input, normalizedEmail);
+    } finally {
+      this.pendingLogins--;
+      release();
+    }
+  }
+
+  private async verifyLocalCredentials(
+    input: LoginRequest,
+    normalizedEmail: string,
+  ) {
+    const [account] = await this.database.getReadClient().$queryRaw<
+      Array<{
+        id: string;
+        fullName: string;
+        role: LoginResponse['account']['role'];
+        status: LoginResponse['account']['status'];
+        passwordHash: string | null;
+      }>
+    >`
+      SELECT a.id,a.full_name AS "fullName",a.role,a.status,p.password_hash AS "passwordHash"
+      FROM app.accounts a LEFT JOIN app.password_credentials p ON p.account_id=a.id
+      WHERE a.normalized_email=${normalizedEmail}
+    `;
+    const verified = await this.passwordPolicy.verifyLoginTimingSafe(
+      input.password,
+      account?.passwordHash ?? null,
+    );
+    if (!account || !verified) throw new InvalidCredentialsError();
+    return account;
   }
 
   startGoogleFlow(intent: GoogleOAuthIntent): {
