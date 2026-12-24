@@ -519,3 +519,7 @@ Owner approved [monitoring defaults](../operations/INDEPENDENT_MONITORING.md#app
 ## Stage 16 · Local infrastructure verification
 
 Local checks passed on Master. No push or deployment. Next review provider gates and verify remote CI after an authorized push. Do not provision or send test mail without authorization. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## CI runtime maintenance
+
+Stage 16 commit 1dc283f passed GitHub run 51537243211. Move checkout and setup-node to v6 and pnpm/action-setup to v5 for native Node 24 execution. Keep Node 24.15.0, pnpm 11.25.0 and all checks unchanged. Verify the resulting Master run and annotations before release. No deployment authorized.
