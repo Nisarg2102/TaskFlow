@@ -569,3 +569,7 @@ Master verification supersedes the earlier runtime-test limitation. PostgreSQL t
 ### Original-only promotion from Master 458370f
 
 The owner requested an original-only main branch. This filtered squash excludes demonstration launchers, runtime modes, seed and reset tools, database services, screenshots and dedicated suites. Historical development records refer to Master. The original password flow always consumes the email proof. The production-only contract test rejects the previous alternative payload. Use the Workspace checks run for this revision for final verification. No deployment, DNS or data migration is part of the promotion.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+The dependency patch is shared across both branches. Keep the demo on Master. Verify both GitHub checks and match the unapplied Render preview to the patched main commit before release. No deployment, DNS writes, account initialization or messages authorized. See [review evidence](TEST_REGISTER.md) and [release gates](../operations/STAGE_16_RUNBOOK.md).

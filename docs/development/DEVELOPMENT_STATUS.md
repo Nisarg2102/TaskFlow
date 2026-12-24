@@ -396,3 +396,7 @@ Stage 16 local release checks resumed with isolated Docker and production-build 
 ### Original-only promotion from Master 458370f
 
 The owner requested an original-only main branch. This filtered squash excludes demonstration launchers, runtime modes, seed and reset tools, database services, screenshots and dedicated suites. Historical development records refer to Master. The original password flow always consumes the email proof. The production-only contract test rejects the previous alternative payload. Use the Workspace checks run for this revision for final verification. No deployment, DNS or data migration is part of the promotion.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+Reviewed original-only d9ac8a1. The pending Render plan now reads main. No services provisioned. Verify the dependency correction against each branch’s own GitHub run. Keep the release on hold for the remaining owner, provider and security gates in the [runbook](../operations/STAGE_16_RUNBOOK.md).

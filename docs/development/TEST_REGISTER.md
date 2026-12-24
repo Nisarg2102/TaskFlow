@@ -581,3 +581,7 @@ An isolated checkout with frozen dependencies passed production build, types, pa
 ### Original-only promotion from Master 458370f
 
 The owner requested an original-only main branch. This filtered squash excludes demonstration launchers, runtime modes, seed and reset tools, database services, screenshots and dedicated suites. Historical development records refer to Master. The original password flow always consumes the email proof. The production-only contract test rejects the previous alternative payload. Use the Workspace checks run for this revision for final verification. No deployment, DNS or data migration is part of the promotion.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+Original-only d9ac8a1 plus local Prisma mysql2 override. Frozen install and production audit passed. Build, typecheck, frontend boundary check, lint and format passed. Unit 229/229, disposable PostgreSQL 44/44, production-build Playwright 30/30 in 6.8 minutes, simulated monitoring 6/6. PostgreSQL client emitted a concurrent-query deprecation warning. No live OAuth, email, DNS writes or hosted deployment tests. GitHub success covers the unpatched base only.
