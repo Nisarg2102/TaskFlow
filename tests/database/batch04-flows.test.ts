@@ -329,11 +329,18 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     expect(taskDeleteRec).not.toBeNull();
 
     // 4. Now HOD One has 0 unfinished assigned tasks and 1 unfinished assigner task -> preview allows MEMBER demotion
-    const outside = await adminActor.agent.post('/api/v1/tasks')
+    const outside = await adminActor.agent
+      .post('/api/v1/tasks')
       .set('X-CSRF-Token', adminActor.csrfToken)
       .set('Idempotency-Key', randomUUID())
-      .send({ title: 'Visibility check', entityName: 'Beta', taskDate: '2026-12-09',
-        description: 'Unrelated work', priority: 'NORMAL', assigneeId: member1Actor.id })
+      .send({
+        title: 'Visibility check',
+        entityName: 'Beta',
+        taskDate: '2026-12-09',
+        description: 'Unrelated work',
+        priority: 'NORMAL',
+        assigneeId: member1Actor.id,
+      })
       .expect(201);
     const unrelated = '/api/v1/tasks/' + outside.body.data.id;
     await hod1Actor.agent.get(unrelated).expect(200);
@@ -777,11 +784,18 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
       await submitBeforeDeparture('Under Review Before Deletion');
     const { taskId: rejectTaskId, submissionId: rejectSubmissionId } =
       await submitBeforeDeparture('Rejection after departure');
-    const queueSize = async () => (await adminActor.agent
-      .get('/api/v1/dashboard/action-required').expect(200)).body.data.unassignedTasksCount;
+    const queueSize = async () =>
+      (
+        await adminActor.agent
+          .get('/api/v1/dashboard/action-required')
+          .expect(200)
+      ).body.data.unassignedTasksCount;
     const beforeDeletion = await queueSize();
     const departingWork = await dbClient.prisma.task.count({
-      where: { currentAssigneeId: member2Actor.id, status: { not: 'COMPLETED' } },
+      where: {
+        currentAssigneeId: member2Actor.id,
+        status: { not: 'COMPLETED' },
+      },
     });
     expect(departingWork).toBeGreaterThanOrEqual(3);
     const m2Preview = await adminActor.agent
@@ -822,18 +836,26 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     const newlyUnassigned = await queueSize();
     expect(newlyUnassigned).toBe(beforeDeletion + departingWork);
     await adminActor.agent
-      .post(`/api/v1/tasks/${rejectTaskId}/completions/${rejectSubmissionId}/reject`)
+      .post(
+        `/api/v1/tasks/${rejectTaskId}/completions/${rejectSubmissionId}/reject`,
+      )
       .set('X-CSRF-Token', adminActor.csrfToken)
       .set('Idempotency-Key', randomUUID())
       .send({
-        expectedTaskVersion: (await dbClient.prisma.task.findUniqueOrThrow({
-          where: { id: rejectTaskId },
-        })).version,
+        expectedTaskVersion: (
+          await dbClient.prisma.task.findUniqueOrThrow({
+            where: { id: rejectTaskId },
+          })
+        ).version,
         expectedSubmissionVersion: 1,
         instructions: 'Recheck the ledger.',
-      }).expect(200);
-    expect(await dbClient.prisma.task.findUniqueOrThrow({ where: { id: rejectTaskId } }))
-      .toMatchObject({ currentAssigneeId: null, status: 'REOPENED' });
+      })
+      .expect(200);
+    expect(
+      await dbClient.prisma.task.findUniqueOrThrow({
+        where: { id: rejectTaskId },
+      }),
+    ).toMatchObject({ currentAssigneeId: null, status: 'REOPENED' });
     expect(await queueSize()).toBe(newlyUnassigned);
 
     // Admin accepts Member Two's pending completion submission even after Member Two was deleted!

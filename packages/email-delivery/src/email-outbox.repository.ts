@@ -22,16 +22,21 @@ export class EmailOutboxWorkerRepository {
     private readonly database: DeliveryDatabase,
   ) {}
 
-  async claimById(id: string, owner: string): Promise<ClaimedOutboxEvent | undefined> {
-    const rows = await this.database.getClient().$queryRaw<ClaimedOutboxEvent[]>
-      `SELECT id, lease_token AS "leaseToken", lease_expires_at AS "leaseExpiresAt",
+  async claimById(
+    id: string,
+    owner: string,
+  ): Promise<ClaimedOutboxEvent | undefined> {
+    const rows = await this.database.getClient().$queryRaw<
+      ClaimedOutboxEvent[]
+    >`SELECT id, lease_token AS "leaseToken", lease_expires_at AS "leaseExpiresAt",
        attempt_count AS "attemptCount" FROM app.claim_email_outbox_event_by_id(${id}::uuid, ${owner}::text)`;
     return rows[0];
   }
 
   async eligible(event: ClaimedOutboxEvent, owner: string): Promise<boolean> {
-    const rows = await this.database.getClient().$queryRaw<Array<{ok:boolean}>>
-      `SELECT app.email_send_eligible(${event.id}::uuid,${owner}::text,${event.leaseToken}::uuid) AS ok`;
+    const rows = await this.database.getClient().$queryRaw<
+      Array<{ ok: boolean }>
+    >`SELECT app.email_send_eligible(${event.id}::uuid,${owner}::text,${event.leaseToken}::uuid) AS ok`;
     return rows[0]?.ok === true;
   }
 

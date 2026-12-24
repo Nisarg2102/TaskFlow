@@ -1,5 +1,42 @@
 import { Pool } from 'pg';
 
+export function chatConnection(env: NodeJS.ProcessEnv) {
+  const url = new URL(env.CHAT_DATABASE_URL ?? '');
+  const expected = env.TASKFLOW_DEMO === '1' ? 'chat_demo' : 'chat_original';
+  const test =
+    env.TASKFLOW_CHAT_TEST === '1' &&
+    env.NODE_ENV !== 'production' &&
+    url.pathname === '/chat_test';
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hash)
+    throw Error('Invalid chat connection');
+  if (
+    env.NODE_ENV !== 'production' &&
+    url.hostname === '127.0.0.1' &&
+    !env.CHAT_DATABASE_HOST &&
+    !url.search &&
+    (test ||
+      (url.pathname === '/' + expected &&
+        url.port === (expected === 'chat_demo' ? '5446' : '5445')))
+  )
+    return url.href;
+  const business = new URL(env.DATABASE_URL ?? '');
+  const endpoint = (host: string) => host.split('.')[0].replace(/-pooler$/, '');
+  if (
+    env.NODE_ENV !== 'production' ||
+    env.TASKFLOW_DEMO === '1' ||
+    url.hostname !== env.CHAT_DATABASE_HOST ||
+    !url.hostname.endsWith('.neon.tech') ||
+    endpoint(url.hostname) === endpoint(business.hostname) ||
+    url.pathname !== '/chat_original' ||
+    !url.username ||
+    !url.password ||
+    (url.port && url.port !== '5432') ||
+    url.search !== '?sslmode=verify-full'
+  )
+    throw Error('Chat storage isolation required');
+  return url.href;
+}
+
 // No fallback to the durable business database.
 export class ChatStore {
   private pool?: Pool;
@@ -8,23 +45,8 @@ export class ChatStore {
   }
   private get db() {
     if (!this.pool) {
-      const url = new URL(process.env.CHAT_DATABASE_URL ?? '');
-      const expected =
-        process.env.TASKFLOW_DEMO === '1' ? 'chat_demo' : 'chat_original';
-      const test =
-        process.env.TASKFLOW_CHAT_TEST === '1' &&
-        process.env.NODE_ENV !== 'production' &&
-        url.pathname === '/chat_test';
-      if (
-        url.search ||
-        url.hostname !== '127.0.0.1' ||
-        (!test &&
-          (url.pathname !== '/' + expected ||
-            url.port !== (expected === 'chat_demo' ? '5446' : '5445')))
-      )
-        throw Error('Chat storage isolation required');
       this.pool = new Pool({
-        connectionString: url.href,
+        connectionString: chatConnection(process.env),
         max: 10,
         connectionTimeoutMillis: 2000,
         statement_timeout: 4000,

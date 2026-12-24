@@ -88,3 +88,7 @@ Independent storage procurement and 30-day retention are deferred until upgrade.
 ## Stage 16 · Hosting and branch decisions
 
 DR-NEON-02 removes journal procurement. The runtime dependency remains open. Vercel Hobby selection and Master casing are settled. Commercial eligibility remains a release limitation.
+
+## Stage 16 · Local infrastructure verification
+
+Hosted verification requires actual worker URL, provider settings, verified sender and release approval. Commercial plan restrictions and shared Render hours remain open. [Runbook](../operations/STAGE_16_RUNBOOK.md)

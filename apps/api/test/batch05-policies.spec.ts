@@ -64,18 +64,30 @@ describe('BATCH-05 DashboardPolicy filters, CR-001 restrictions, IST age buckets
     const count = jest.fn().mockResolvedValue(0);
     const findMany = jest.fn().mockResolvedValue([]);
     const service = new DashboardService(
-      { getReadClient: () => ({ completionSubmission: { count, findMany } }) } as never,
-      policy, new TasksPolicy(), new QueriesPolicy(),
+      {
+        getReadClient: () => ({ completionSubmission: { count, findMany } }),
+      } as never,
+      policy,
+      new TasksPolicy(),
+      new QueriesPolicy(),
     );
-    await service.getCompletionsDashboard(makeActor('member-manager', 'MEMBER'));
-    expect(count).toHaveBeenCalledWith({ where: {
-      status: 'PENDING',
-      task: { status: 'UNDER_REVIEW', currentAssignerId: 'member-manager' },
-    } });
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {
-      status: 'PENDING',
-      task: { status: 'UNDER_REVIEW', currentAssignerId: 'member-manager' },
-    } }));
+    await service.getCompletionsDashboard(
+      makeActor('member-manager', 'MEMBER'),
+    );
+    expect(count).toHaveBeenCalledWith({
+      where: {
+        status: 'PENDING',
+        task: { status: 'UNDER_REVIEW', currentAssignerId: 'member-manager' },
+      },
+    });
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          status: 'PENDING',
+          task: { status: 'UNDER_REVIEW', currentAssignerId: 'member-manager' },
+        },
+      }),
+    );
   });
 
   it('computes approved unfinished task age buckets in Asia/Kolkata calendar days without overdue semantics', () => {

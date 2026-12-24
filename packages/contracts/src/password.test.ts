@@ -13,11 +13,19 @@ describe('new password structural validation', () => {
     expect(newPasswordSchema.safeParse('😀'.repeat(128)).success).toBe(true);
     expect(newPasswordSchema.safeParse('😀'.repeat(129)).success).toBe(false);
   });
-  it.each([[7, false], [8, true], [9, true], [14, true], [15, true], [128, true], [129, false]])(
-    'validates %i code points', (length, expected) => {
-      expect(newPasswordSchema.safeParse('x'.repeat(length)).success).toBe(expected);
-    },
-  );
+  it.each([
+    [7, false],
+    [8, true],
+    [9, true],
+    [14, true],
+    [15, true],
+    [128, true],
+    [129, false],
+  ])('validates %i code points', (length, expected) => {
+    expect(newPasswordSchema.safeParse('x'.repeat(length)).success).toBe(
+      expected,
+    );
+  });
   it('rejects short input without including the supplied password in the error', () => {
     const password = 'short7!';
     const result = newPasswordSchema.safeParse(password);

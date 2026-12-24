@@ -22,12 +22,10 @@ import { ChatService } from './chat.service';
 @Injectable()
 class AccountMatch {
   canActivate(context: ExecutionContext) {
-    const request = context
-      .switchToHttp()
-      .getRequest<{
-        headers: Record<string, string | undefined>;
-        actor?: AuthenticatedActor;
-      }>();
+    const request = context.switchToHttp().getRequest<{
+      headers: Record<string, string | undefined>;
+      actor?: AuthenticatedActor;
+    }>();
     const expected = request.headers['x-chat-account'];
     return expected === undefined || expected === request.actor?.accountId;
   }

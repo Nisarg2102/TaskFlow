@@ -65,3 +65,7 @@ Original and rebuilt demo passed the local scenarios described in the [test regi
 ## Stage 16 · Planning complete
 
 Implementation paused. No deployment or live testing authorized by this approval.
+
+## Stage 16 · Local infrastructure verification
+
+Stage 16 local preparation verified. No deployment authorized. [Runbook](../operations/STAGE_16_RUNBOOK.md)

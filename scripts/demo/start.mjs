@@ -64,7 +64,7 @@ try {
   const build = spawnSync('pnpm', [
     '--recursive', '--filter', '@tasky/config', '--filter', '@tasky/utils',
     '--filter', '@tasky/contracts', '--filter', '@tasky/database',
-    '--filter', '@tasky/api', '--filter', '@tasky/worker', '--if-present', 'build',
+    '--filter', '@tasky/email-delivery', '--filter', '@tasky/api', '--filter', '@tasky/worker', '--if-present', 'build',
   ], { cwd: root, env: baseEnv, stdio: 'inherit' });
   if (build.error || build.status !== 0) {
     throw build.error ?? new Error('Demo application build failed.');
@@ -89,7 +89,7 @@ try {
 
   const programs = [
     { name: 'API', cwd: `${root}/apps/api`, args: ['dist/main.js'], env: { PORT: '3011', HOST: '127.0.0.1' } },
-    { name: 'worker', cwd: `${root}/apps/worker`, args: ['dist/main.js'], env: { WORKER_ID: 'taskflow-demo-worker' } },
+    { name: 'worker', cwd: `${root}/apps/worker`, args: ['dist/main.js'], env: { PORT:'3012', HOST:'127.0.0.1', WORKER_ID: 'taskflow-demo-worker' } },
     { name: 'web', cwd: `${root}/apps/web`, args: [next, 'start', '-H', '127.0.0.1', '-p', '3010'], env: webEnv },
   ];
 

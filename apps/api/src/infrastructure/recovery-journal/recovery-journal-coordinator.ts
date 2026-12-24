@@ -150,8 +150,7 @@ export class RecoveryJournalCoordinator {
       throw new DomainError({
         code: 'DATABASE_UNAVAILABLE',
         httpStatus: 503,
-        message:
-          'A production-durable external recovery journal adapter is required in production mode.',
+        message: 'Persistent operation storage is required in production mode.',
       });
     }
 

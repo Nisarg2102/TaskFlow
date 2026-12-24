@@ -1,5 +1,7 @@
 # TaskFlow – Final Infrastructure & Deployment Specification
 
+**Local implementation update** — See the [release runbook and test evidence](STAGE_16_RUNBOOK.md). Earlier gap descriptions and implementation pauses below describe the planning baseline. Hosting and external verification remain pending.
+
 ## 1. Project Architecture
 
 TaskFlow will use a separate frontend, backend API, and background worker, with PostgreSQL as its primary database.

@@ -36,5 +36,6 @@ for attempt in $(seq 1 30); do
 done
 test "$(psql -XAtc 'SELECT pg_is_in_recovery()')" = f
 test "$(psql -XAtc 'SELECT marker FROM public.restore_probe ORDER BY marker')" = before
-test "$(psql -XAtc "SELECT count(*) FROM information_schema.tables WHERE table_schema='app' AND table_type='BASE TABLE'")" = 28
+test "$(psql -XAtc "SELECT count(*) FROM information_schema.tables WHERE table_schema='app' AND table_type='BASE TABLE'")" = 29
+test "$(psql -XAtc "SELECT to_regclass('app.operation_receipts') IS NOT NULL")" = t
 echo 'Named restore point verified'

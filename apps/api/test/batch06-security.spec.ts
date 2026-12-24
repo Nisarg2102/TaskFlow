@@ -94,7 +94,9 @@ describe('BATCH-06 Security Hardening Controls', () => {
             return 'should-not-run';
           },
         }),
-      ).rejects.toThrow(/production-durable external recovery journal/i);
+      ).rejects.toThrow(
+        /Persistent operation storage is required in production mode/i,
+      );
       expect(executedLocal).toBe(false);
     } finally {
       process.env.NODE_ENV = prevNodeEnv;

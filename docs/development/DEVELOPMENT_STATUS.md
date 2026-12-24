@@ -360,3 +360,7 @@ Original and rebuilt demo passed the local scenarios described in the [test regi
 ## Stage 16 · Planning complete
 
 [Stage 16 planning](../operations/STAGE_16_GAP_REPORT.md) closed. Implementation, configuration, hosted verification and release remain separate and incomplete.
+
+## Stage 16 · Local infrastructure verification
+
+Implemented locally and tested. Hosted acceptance pending. [Runbook](../operations/STAGE_16_RUNBOOK.md)

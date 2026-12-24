@@ -2,10 +2,7 @@ import { Inject, Injectable, OnModuleDestroy, Optional } from '@nestjs/common';
 import { WORKER_DEFAULTS } from '@tasky/config';
 import { DeliveryDatabase } from './ports';
 import { DeliveryLogger } from './ports';
-import {
-  EMAIL_PROVIDER,
-  type EmailProvider,
-} from './email-provider.interface';
+import { EMAIL_PROVIDER, type EmailProvider } from './email-provider.interface';
 import {
   EmailOutboxWorkerRepository,
   type ClaimedOutboxEvent,
@@ -20,6 +17,11 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
   private readonly inFlightTasks = new Set<Promise<void>>();
   private activeTick: Promise<void> | null = null;
   private pollTickCount = 0;
+  private lastPoll = 0;
+  private maxPollAge = 30000;
+  get healthy() {
+    return !this.pollingStopped && Date.now() - this.lastPoll < this.maxPollAge;
+  }
 
   constructor(
     @Inject(EmailOutboxWorkerRepository)
@@ -76,6 +78,7 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
 
     this.pollingStopped = false;
     const intervalMs = params.pollIntervalMs ?? WORKER_DEFAULTS.pollIntervalMs;
+    this.maxPollAge = Math.max(30000, intervalMs * 3);
     const batchSize = params.batchSize ?? WORKER_DEFAULTS.maxClaimBatch;
     const concurrency =
       params.concurrency ?? WORKER_DEFAULTS.concurrencyPerReplica;
@@ -109,6 +112,7 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
             claimLimit,
             params.workerId,
           );
+          this.lastPoll = Date.now();
           for (const event of claimed) {
             const task = this.processClaimedEvent(
               params.workerId,
@@ -166,12 +170,14 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
     const renewalTimer = setInterval(() => {
       void this.repository
         .renewLease(event.id, workerId, event.leaseToken)
-        .then(ok => { if (!ok) abortController.abort(); })
+        .then((ok) => {
+          if (!ok) abortController.abort();
+        })
         .catch(() => abortController.abort());
     }, WORKER_DEFAULTS.leaseRenewalIntervalSeconds * 1000);
 
     try {
-      if (!(await this.repository.eligible(event,workerId))) return;
+      if (!(await this.repository.eligible(event, workerId))) return;
       const reserved = await this.repository.reserveAttempt(
         event.id,
         workerId,
@@ -207,7 +213,11 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
             text: 'Notification',
           };
 
-      if (!(await this.repository.eligible(event,workerId)) || abortController.signal.aborted) return;
+      if (
+        !(await this.repository.eligible(event, workerId)) ||
+        abortController.signal.aborted
+      )
+        return;
       const startedAt = Date.now();
       const timeoutHandle = setTimeout(
         () => abortController.abort(),

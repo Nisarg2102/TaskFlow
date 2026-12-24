@@ -1,5 +1,7 @@
 # Monitoring and immediate mail · pre-implementation review
 
+**Local implementation update** — See the [release runbook and test evidence](STAGE_16_RUNBOOK.md). Earlier gap descriptions and implementation pauses below describe the planning baseline. Hosting and external verification remain pending.
+
 [Owner directive §§1–12](MONITORING_AND_IMMEDIATE_EMAIL.md) supersedes the earlier office-hour monitoring and worker-only delivery proposal. No live configuration or production changes. Keep Vercel, both Render processes, separate Neon business and chat projects, and Resend. DR-NEON-01 remains in force.
 
 ## External schedule and capacity (§§1–4, 7–8)

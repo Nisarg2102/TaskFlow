@@ -543,3 +543,7 @@ Run each build separately with TASKFLOW_DEMO=0 or 1, TASKFLOW_E2E_PRODUCTION=1, 
 ## Seasonal monitoring and immediate email
 
 Baseline pnpm --filter @tasky/worker test passed 9 tests across 5 files. [New integration and hosted cases](../operations/DELIVERY_READINESS.md) not executed.
+
+## Stage 16 · Local infrastructure verification
+
+224 unit, 44 PostgreSQL, 26 Playwright and 3 monitor checks passed. Restricted worker rerun passed 10 of 10. Local D1 simulation passed. CI run 51534315929 failed formatting on the earlier revision. Local format check corrected. [Runbook](../operations/STAGE_16_RUNBOOK.md)

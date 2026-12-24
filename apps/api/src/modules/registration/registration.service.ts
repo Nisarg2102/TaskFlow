@@ -151,15 +151,16 @@ export class RegistrationService {
       }),
     );
 
-    const sealedOpCookie = this.security.sealOperationContext<SealedRegOtpContext>(
-      {
-        kind: 'REG_OTP',
-        scopeId,
-        challengeId: issued.challengeId,
-        email: normalizedEmail,
-      },
-      SECURITY_LIFETIMES.otpValiditySeconds,
-    );
+    const sealedOpCookie =
+      this.security.sealOperationContext<SealedRegOtpContext>(
+        {
+          kind: 'REG_OTP',
+          scopeId,
+          challengeId: issued.challengeId,
+          email: normalizedEmail,
+        },
+        SECURITY_LIFETIMES.otpValiditySeconds,
+      );
 
     return {
       sealedOpCookie,

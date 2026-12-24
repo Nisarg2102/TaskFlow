@@ -38,3 +38,7 @@ Both web builds passed the isolated fixed-rate test with 500 accounts, 100 authe
 ## 22 December 2026 · Variable-rate endurance retest
 
 Both isolated builds passed with 100 concurrent authenticated users each. Each processed 108,000 writes and verified 13,500 completed tasks. Highest operation p95 was 108.44 ms on original and 105.07 ms on demo against 500 ms. [Measurements](variable-rate-results.json). See [scope](TEST_REGISTER.md#22-december-2026--variable-rate-endurance-retest). Local HTTP measurements exclude browser rendering and production hosting.
+
+## Stage 16 · Local infrastructure verification
+
+Free service suspension may prevent scheduled processing. Local operation receipts roll back with Neon. No independent recovery or commercial hosting assurance. [Runbook](../operations/STAGE_16_RUNBOOK.md)

@@ -227,3 +227,7 @@ REMINDER-01..04 add GET, POST and PATCH /api/v1/reminders and POST /api/v1/remin
 ## CR-006 v1.1 · 21 December 2026
 
 API Documentation/CURRENT_REQUIREMENTS.md §CR-006 v1.1 documents shared create, patch, strict transfer, reassignment, rejection, completion history, active and completed filters and notification changes. No new endpoint or permission.
+
+## Stage 16 · Local infrastructure verification
+
+Worker GET /health/live and /health/ready expose service status only. Readiness returns 503 for missing processor heartbeats or unavailable database. API health paths unchanged. [Runbook](../operations/STAGE_16_RUNBOOK.md)

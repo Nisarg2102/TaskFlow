@@ -23,7 +23,9 @@ export class TransactionCoordinator {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(TransactionRetryService)
     private readonly retryService: TransactionRetryService,
-    @Optional() @Inject(ImmediateEmailDispatcher) private readonly dispatcher?: ImmediateEmailDispatcher,
+    @Optional()
+    @Inject(ImmediateEmailDispatcher)
+    private readonly dispatcher?: ImmediateEmailDispatcher,
   ) {}
 
   async run<T>(
@@ -69,7 +71,7 @@ export class TransactionCoordinator {
               timeout: timeoutMs + 1000,
             },
           );
-          return {value,pendingEmailIds};
+          return { value, pendingEmailIds };
         } catch (error) {
           if (error instanceof DomainError) {
             throw error;

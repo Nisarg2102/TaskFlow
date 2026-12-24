@@ -1,5 +1,7 @@
 # Stage 16 · Deployment gap report
 
+**Local implementation update** — See the [release runbook and test evidence](STAGE_16_RUNBOOK.md). Earlier gap descriptions and implementation pauses below describe the planning baseline. Hosting and external verification remain pending.
+
 [Final specification](FINAL_INFRASTRUCTURE_SPECIFICATION.md) reviewed against the local Master worktree. Planning review only. The owner paused implementation. No approval to purchase, publish DNS, send mail, migrate or deploy. The monitoring amendment supersedes the original provider proposal. Apply the following decisions when interpreting it.
 
 ## Decisions and constraints

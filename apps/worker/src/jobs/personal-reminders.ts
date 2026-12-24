@@ -3,7 +3,15 @@ import { WorkerDatabaseService } from '../infrastructure/database/worker-databas
 @Injectable()
 export class PersonalReminders {
   private timer?: NodeJS.Timeout;
+  lastSuccess = 0;
   private running = false;
+  private current?: Promise<void>;
+  private tick() {
+    this.current ??= this.run().finally(() => {
+      this.current = undefined;
+    });
+  }
+
   constructor(
     @Inject(WorkerDatabaseService) private db: WorkerDatabaseService,
   ) {}
@@ -12,11 +20,12 @@ export class PersonalReminders {
       console.warn('reminders.recovery.paused');
       return;
     }
-    this.timer = setInterval(() => void this.run(), 1000);
-    void this.run();
+    this.timer = setInterval(() => this.tick(), 1000);
+    this.tick();
   }
-  onModuleDestroy() {
+  async onModuleDestroy() {
     clearInterval(this.timer);
+    await this.current;
   }
   async run() {
     if (this.running || process.env.REMINDER_RECOVERY_PAUSED === '1') return;
@@ -28,6 +37,7 @@ export class PersonalReminders {
         >`SELECT app.dispatch_due_reminders() AS count`;
         if (!row || row.count < 20) break;
       }
+      this.lastSuccess = Date.now();
     } catch {
       console.warn('reminders.dispatch.failed');
     } finally {

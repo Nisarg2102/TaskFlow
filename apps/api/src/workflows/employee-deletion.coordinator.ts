@@ -1069,7 +1069,9 @@ export class EmployeeDeletionCoordinator {
           this.reconciliation.markPersistedInTransaction(
             ctx,
             operationId,
-            `journal:${operationId}`,
+            process.env.NODE_ENV === 'production'
+              ? `postgres:${operationId}`
+              : `journal:${operationId}`,
           ),
         )
         .catch(() => undefined);

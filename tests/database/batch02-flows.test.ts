@@ -263,13 +263,20 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
     const checkExisting = async (status: string) => {
       const visitor = request.agent(server);
       const csrf = await visitor.get('/api/v1/auth/csrf').expect(200);
-      const result = await visitor.post('/api/v1/registration/email/otp')
+      const result = await visitor
+        .post('/api/v1/registration/email/otp')
         .set('X-CSRF-Token', csrf.body.data.csrfToken)
-        .send({ email: 'PRIYA.HOD@tasky.test' }).expect(200);
+        .send({ email: 'PRIYA.HOD@tasky.test' })
+        .expect(200);
       expect(result.body.data).toEqual({ accepted: false, status });
-      expect(await prismaCheck.prisma.emailOutbox.count({
-        where: { eventType: 'REGISTRATION_OTP', destinationEmail: 'priya.hod@tasky.test' },
-      })).toBe(1);
+      expect(
+        await prismaCheck.prisma.emailOutbox.count({
+          where: {
+            eventType: 'REGISTRATION_OTP',
+            destinationEmail: 'priya.hod@tasky.test',
+          },
+        }),
+      ).toBe(1);
     };
     await checkExisting('PENDING');
     // Applicant can inspect own pending registration
@@ -291,10 +298,17 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
       .expect(200);
     const adminToken = adminLoginRes.body.data.csrfToken as string;
 
-    expect(await prismaCheck.prisma.notification.count({
-      where: { destinationRegistrationId: req1Id, eventType: 'REGISTRATION_SUBMITTED' },
-    })).toBe(2);
-    const inbox = await adminAgent.get('/api/v1/notifications/recent').expect(200);
+    expect(
+      await prismaCheck.prisma.notification.count({
+        where: {
+          destinationRegistrationId: req1Id,
+          eventType: 'REGISTRATION_SUBMITTED',
+        },
+      }),
+    ).toBe(2);
+    const inbox = await adminAgent
+      .get('/api/v1/notifications/recent')
+      .expect(200);
     expect(inbox.body.data.items).toContainEqual(
       expect.objectContaining({ eventType: 'REGISTRATION_SUBMITTED' }),
     );

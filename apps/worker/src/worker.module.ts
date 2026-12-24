@@ -1,3 +1,5 @@
+import { DatabaseCleanup } from './jobs/database-cleanup';
+import { WorkerHealthController } from './worker-health.controller';
 import { DeliveryDatabase, DeliveryLogger } from '@tasky/email-delivery';
 import { TaskDeadlines } from './jobs/task-deadlines';
 import { PersonalReminders } from './jobs/personal-reminders';
@@ -16,7 +18,9 @@ import { EmailRetryService } from './jobs/email-delivery/email-retry.service';
 import { EmailTemplateRenderer } from './jobs/email-delivery/email-template.renderer';
 
 @Module({
+  controllers: [WorkerHealthController],
   providers: [
+    DatabaseCleanup,
     { provide: DeliveryDatabase, useExisting: WorkerDatabaseService },
     { provide: DeliveryLogger, useExisting: WorkerLoggerService },
     ChatStore,

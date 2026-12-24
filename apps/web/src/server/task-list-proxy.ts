@@ -61,7 +61,7 @@ export function taskListProxy(path: '/api/v1/tasks' | '/api/v1/tasks/my') {
           },
         );
         upstream.on('error', reject);
-        upstream.setTimeout(30000, () =>
+        upstream.setTimeout(90000, () =>
           upstream.destroy(new Error('API timeout')),
         );
         res.once('close', () => upstream.destroy());

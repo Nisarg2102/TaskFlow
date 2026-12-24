@@ -183,3 +183,7 @@ REQ-RECOVERY-001 · Interim Neon Free only. Revisit 30-day retention and indepen
 ## Stage 16 · Hosting and branch decisions
 
 REQ-RECOVERY-001 amended by DR-NEON-02. No independent journal at launch or upgrade. Preserve restoration safety checks and verify protected operations before release. Business backup retention of 30 days remains deferred.
+
+## Stage 16 · Local infrastructure verification
+
+Final infrastructure sections 3–13 map to render.yaml, apps/api and apps/worker bootstrap, packages/database/src/chat.ts, PostgreSQL receipt migration and monitoring/worker.mjs. Section 14 hosted checks remain open. [Runbook](../operations/STAGE_16_RUNBOOK.md)

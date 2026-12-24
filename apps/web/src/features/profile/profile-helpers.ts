@@ -136,8 +136,7 @@ export function evaluatePasswordDraft(
   if (/[0-9]/.test(normalizedNew)) categories += 1;
   if (/[^A-Za-z0-9]/.test(normalizedNew)) categories += 1;
 
-  let varietyHint =
-    'Advisory: Use a memorable passphrase of 8–128 characters.';
+  let varietyHint = 'Advisory: Use a memorable passphrase of 8–128 characters.';
   if (codePointLength > 0 && !meetsMinLength) {
     varietyHint = `Advisory: ${8 - codePointLength} more character${8 - codePointLength === 1 ? '' : 's'} needed to reach 8.`;
   } else if (meetsMinLength && categories >= 3) {

@@ -230,19 +230,17 @@ export class ProfileService {
         throw new InvalidCredentialsError();
     } else {
       if (demoPasswordMode) throw new InvalidVerificationProofError();
-      const proof = await this.database
-        .getReadClient()
-        .otpChallenge.findFirst({
-          where: {
-            id: params.challengeId,
-            accountIdentityId: account.id,
-            operationScopeHash,
-            status: 'CONSUMED',
-            proofConsumedAt: null,
-            proofExpiresAt: { gt: new Date() },
-          },
-          select: { id: true },
-        });
+      const proof = await this.database.getReadClient().otpChallenge.findFirst({
+        where: {
+          id: params.challengeId,
+          accountIdentityId: account.id,
+          operationScopeHash,
+          status: 'CONSUMED',
+          proofConsumedAt: null,
+          proofExpiresAt: { gt: new Date() },
+        },
+        select: { id: true },
+      });
       if (!proof) throw new InvalidVerificationProofError();
     }
     const validatedNew = await this.passwordPolicy.validateAndScreenNewPassword(

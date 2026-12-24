@@ -238,38 +238,64 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
   });
 
   it('serializes transfer against a receiving employee role change', async () => {
-    const created = await hodAActor.agent.post('/api/v1/tasks')
+    const created = await hodAActor.agent
+      .post('/api/v1/tasks')
       .set('X-CSRF-Token', hodAActor.csrfToken)
       .set('Idempotency-Key', randomUUID())
-      .send({ title: 'Role change race', entityName: 'RACE',
-        taskDate: '2026-12-09', description: 'Concurrent role verification',
-        assigneeId: memberAActor.id, priority: 'NORMAL' }).expect(201);
+      .send({
+        title: 'Role change race',
+        entityName: 'RACE',
+        taskDate: '2026-12-09',
+        description: 'Concurrent role verification',
+        assigneeId: memberAActor.id,
+        priority: 'NORMAL',
+      })
+      .expect(201);
     const task = created.body.data;
     const preview = await adminActor.agent
-      .get(`/api/v1/employees/${memberBActor.id}/role-change-preview?targetRole=HOD`)
+      .get(
+        `/api/v1/employees/${memberBActor.id}/role-change-preview?targetRole=HOD`,
+      )
       .expect(200);
     expect(preview.body.data.canChange).toBe(true);
     const [transfer, roleChange] = await Promise.all([
-      memberAActor.agent.post(`/api/v1/tasks/${task.id}/transfer`)
+      memberAActor.agent
+        .post(`/api/v1/tasks/${task.id}/transfer`)
         .set('X-CSRF-Token', memberAActor.csrfToken)
         .set('Idempotency-Key', randomUUID())
-        .send({ replacementEmployeeId: memberBActor.id, expectedVersion: Number(task.version) }),
-      adminActor.agent.post(`/api/v1/employees/${memberBActor.id}/role-change`)
+        .send({
+          replacementEmployeeId: memberBActor.id,
+          expectedVersion: Number(task.version),
+        }),
+      adminActor.agent
+        .post(`/api/v1/employees/${memberBActor.id}/role-change`)
         .set('X-CSRF-Token', adminActor.csrfToken)
         .set('Idempotency-Key', randomUUID())
-        .send({ targetRole: 'HOD', expectedVersion: Number(preview.body.data.employeeVersion),
-          previewToken: preview.body.data.previewToken }),
+        .send({
+          targetRole: 'HOD',
+          expectedVersion: Number(preview.body.data.employeeVersion),
+          previewToken: preview.body.data.previewToken,
+        }),
     ]);
-    expect([transfer.status === 200, roleChange.status === 200].filter(Boolean)).toHaveLength(1);
-    const finalTask = await dbClient.prisma.task.findUniqueOrThrow({ where: { id: task.id } });
-    const receiver = await dbClient.prisma.account.findUniqueOrThrow({ where: { id: memberBActor.id } });
+    expect(
+      [transfer.status === 200, roleChange.status === 200].filter(Boolean),
+    ).toHaveLength(1);
+    const finalTask = await dbClient.prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+    const receiver = await dbClient.prisma.account.findUniqueOrThrow({
+      where: { id: memberBActor.id },
+    });
     if (transfer.status === 200) {
       expect(finalTask.currentAssigneeId).toBe(memberBActor.id);
       expect(receiver.role).toBe('MEMBER');
     } else {
       expect(receiver.role).toBe('HOD');
       expect(finalTask.currentAssigneeId).toBe(memberAActor.id);
-      await dbClient.prisma.account.update({ where: { id: memberBActor.id }, data: { role: 'MEMBER' } });
+      await dbClient.prisma.account.update({
+        where: { id: memberBActor.id },
+        data: { role: 'MEMBER' },
+      });
     }
   });
 
@@ -497,7 +523,9 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
     expect(ids).toContain(memberBActor.id);
     expect(ids).not.toContain(memberAActor.id);
     const workloadFor = (currentAssigneeId: string) =>
-      dbClient.prisma.task.count({ where: { currentAssigneeId, status: { not: 'COMPLETED' } } });
+      dbClient.prisma.task.count({
+        where: { currentAssigneeId, status: { not: 'COMPLETED' } },
+      });
     const fromCount = await workloadFor(memberAActor.id);
     const toCount = await workloadFor(memberBActor.id);
     const reassignRes = await hodAActor.agent
@@ -651,9 +679,13 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
       .expect(200);
     expect(acceptRes.body.data.status).toBe('ACCEPTED');
 
-    const decisions = await memberBActor.agent.get('/api/v1/notifications/recent').expect(200);
+    const decisions = await memberBActor.agent
+      .get('/api/v1/notifications/recent')
+      .expect(200);
     for (const eventType of ['COMPLETION_ACCEPTED', 'COMPLETION_REJECTED']) {
-      expect(decisions.body.data.items).toContainEqual(expect.objectContaining({ eventType }));
+      expect(decisions.body.data.items).toContainEqual(
+        expect.objectContaining({ eventType }),
+      );
     }
     const completedDetailRes = await hodAActor.agent
       .get(`/api/v1/tasks/${task.id}`)
@@ -964,10 +996,14 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
         .set('X-CSRF-Token', memberAActor.csrfToken)
         .send({ expectedVersion: Number(created.body.data.version) })
         .expect(200);
-      const question = await memberAActor.agent.post(path + '/queries')
+      const question = await memberAActor.agent
+        .post(path + '/queries')
         .set('X-CSRF-Token', memberAActor.csrfToken)
         .set('Idempotency-Key', randomUUID())
-        .send({ message: 'Which period applies?', expectedTaskVersion: opened.body.data.version })
+        .send({
+          message: 'Which period applies?',
+          expectedTaskVersion: opened.body.data.version,
+        })
         .expect(201);
       if (previousStatus === 'REOPENED') {
         const submitted = await memberAActor.agent
@@ -976,7 +1012,8 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
           .set('Idempotency-Key', randomUUID())
           .send({
             remarks: 'Review filing',
-            expectedVersion: (await memberAActor.agent.get(path).expect(200)).body.data.version,
+            expectedVersion: (await memberAActor.agent.get(path).expect(200))
+              .body.data.version,
           })
           .expect(201);
         const history = await hodAActor.agent
@@ -995,11 +1032,18 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
           .expect(200);
       }
       if (previousStatus === 'REOPENED') {
-        const rejected = await hodAActor.agent.get(path + '/completions').expect(200);
-        expect(await dbClient.prisma.notification.count({ where: {
-          destinationSubmissionId: rejected.body.data.items[0].id,
-          recipientAccountId: memberAActor.id, eventType: 'COMPLETION_REJECTED',
-        } })).toBe(1);
+        const rejected = await hodAActor.agent
+          .get(path + '/completions')
+          .expect(200);
+        expect(
+          await dbClient.prisma.notification.count({
+            where: {
+              destinationSubmissionId: rejected.body.data.items[0].id,
+              recipientAccountId: memberAActor.id,
+              eventType: 'COMPLETION_REJECTED',
+            },
+          }),
+        ).toBe(1);
       }
       const detail = await memberAActor.agent.get(path).expect(200);
       expect(detail.body.data.status).toBe(previousStatus);
@@ -1011,17 +1055,30 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
           expectedVersion: Number(detail.body.data.version),
         })
         .expect(200);
-      const preserved = await memberBActor.agent.get(path + '/queries').expect(200);
+      const preserved = await memberBActor.agent
+        .get(path + '/queries')
+        .expect(200);
       expect(preserved.body.data.items[0].id).toBe(question.body.data.id);
       for (const recipient of [memberBActor, hodAActor]) {
         const recipientAccountId = recipient.id;
-        const inbox = await recipient.agent.get('/api/v1/notifications/recent').expect(200);
-        expect(inbox.body.data.items).toContainEqual(expect.objectContaining({
-          title: 'Task transferred', eventType: 'TASK_REASSIGNED_TO',
-        }));
-        expect(await dbClient.prisma.notification.count({ where: {
-          destinationTaskId: created.body.data.id, recipientAccountId, eventType: 'TASK_REASSIGNED_TO',
-        } })).toBe(1);
+        const inbox = await recipient.agent
+          .get('/api/v1/notifications/recent')
+          .expect(200);
+        expect(inbox.body.data.items).toContainEqual(
+          expect.objectContaining({
+            title: 'Task transferred',
+            eventType: 'TASK_REASSIGNED_TO',
+          }),
+        );
+        expect(
+          await dbClient.prisma.notification.count({
+            where: {
+              destinationTaskId: created.body.data.id,
+              recipientAccountId,
+              eventType: 'TASK_REASSIGNED_TO',
+            },
+          }),
+        ).toBe(1);
       }
       const result = await memberBActor.agent.get(path).expect(200);
       expect(result.body.data.status).toBe('ASSIGNED');
@@ -1099,26 +1156,44 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
       .post('/api/v1/tasks')
       .set('X-CSRF-Token', hodAActor.csrfToken)
       .set('Idempotency-Key', randomUUID())
-      .send({ title: 'Transfer deletion race', entityName: 'RACE',
-        taskDate: '2026-12-09', description: 'Concurrent operation verification',
-        assigneeId: memberAActor.id, priority: 'NORMAL' })
+      .send({
+        title: 'Transfer deletion race',
+        entityName: 'RACE',
+        taskDate: '2026-12-09',
+        description: 'Concurrent operation verification',
+        assigneeId: memberAActor.id,
+        priority: 'NORMAL',
+      })
       .expect(201);
     const task = created.body.data;
     const [transfer, deletion] = await Promise.all([
-      memberAActor.agent.post(`/api/v1/tasks/${task.id}/transfer`)
+      memberAActor.agent
+        .post(`/api/v1/tasks/${task.id}/transfer`)
         .set('X-CSRF-Token', memberAActor.csrfToken)
         .set('Idempotency-Key', randomUUID())
-        .send({ replacementEmployeeId: memberBActor.id, expectedVersion: Number(task.version) }),
-      hodAActor.agent.delete(`/api/v1/tasks/${task.id}`)
+        .send({
+          replacementEmployeeId: memberBActor.id,
+          expectedVersion: Number(task.version),
+        }),
+      hodAActor.agent
+        .delete(`/api/v1/tasks/${task.id}`)
         .set('X-CSRF-Token', hodAActor.csrfToken)
         .set('If-Match', `"${task.version}"`)
         .set('Idempotency-Key', randomUUID()),
     ]);
-    expect([transfer.status === 200, deletion.status === 204].filter(Boolean)).toHaveLength(1);
-    const remaining = await dbClient.prisma.task.findUnique({ where: { id: task.id } });
+    expect(
+      [transfer.status === 200, deletion.status === 204].filter(Boolean),
+    ).toHaveLength(1);
+    const remaining = await dbClient.prisma.task.findUnique({
+      where: { id: task.id },
+    });
     if (transfer.status === 200) {
       expect(remaining?.currentAssigneeId).toBe(memberBActor.id);
-      expect(await dbClient.prisma.taskReassignmentHistory.count({ where: { taskId: task.id } })).toBe(1);
+      expect(
+        await dbClient.prisma.taskReassignmentHistory.count({
+          where: { taskId: task.id },
+        }),
+      ).toBe(1);
     } else {
       expect(remaining).toBeNull();
     }
@@ -1162,10 +1237,16 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
       .get(`/api/v1/tasks/${taskId}`)
       .expect(200);
     expect(unassignedDetail.body.data.isUnassigned).toBe(true);
-    await hodAActor.agent.get(`/api/v1/tasks/${taskId}/transfer-candidates`).expect(404);
-    await hodAActor.agent.post(`/api/v1/tasks/${taskId}/transfer`)
+    await hodAActor.agent
+      .get(`/api/v1/tasks/${taskId}/transfer-candidates`)
+      .expect(404);
+    await hodAActor.agent
+      .post(`/api/v1/tasks/${taskId}/transfer`)
       .set('X-CSRF-Token', hodAActor.csrfToken)
-      .send({ replacementEmployeeId: memberBActor.id, expectedVersion: Number(unassignedDetail.body.data.version) })
+      .send({
+        replacementEmployeeId: memberBActor.id,
+        expectedVersion: Number(unassignedDetail.body.data.version),
+      })
       .expect(404);
     expect(unassignedDetail.body.data.availableActions.recover).toBe(true);
 
@@ -1317,31 +1398,54 @@ describe('BATCH-03 end-to-end task lifecycle, completion, history, and private q
   });
 
   it('serializes transfer against deletion of the receiving employee', async () => {
-    const created = await hodAActor.agent.post('/api/v1/tasks')
+    const created = await hodAActor.agent
+      .post('/api/v1/tasks')
       .set('X-CSRF-Token', hodAActor.csrfToken)
       .set('Idempotency-Key', randomUUID())
-      .send({ title: 'Deletion race', entityName: 'RACE', taskDate: '2026-12-09',
-        description: 'Concurrent deletion verification', assigneeId: memberAActor.id, priority: 'NORMAL' })
+      .send({
+        title: 'Deletion race',
+        entityName: 'RACE',
+        taskDate: '2026-12-09',
+        description: 'Concurrent deletion verification',
+        assigneeId: memberAActor.id,
+        priority: 'NORMAL',
+      })
       .expect(201);
     const task = created.body.data;
     const preview = await adminActor.agent
-      .get(`/api/v1/employees/${memberBActor.id}/deletion-preview`).expect(200);
+      .get(`/api/v1/employees/${memberBActor.id}/deletion-preview`)
+      .expect(200);
     const [transfer, deletion] = await Promise.all([
-      memberAActor.agent.post(`/api/v1/tasks/${task.id}/transfer`)
+      memberAActor.agent
+        .post(`/api/v1/tasks/${task.id}/transfer`)
         .set('X-CSRF-Token', memberAActor.csrfToken)
         .set('Idempotency-Key', randomUUID())
-        .send({ replacementEmployeeId: memberBActor.id, expectedVersion: Number(task.version) }),
-      adminActor.agent.post(`/api/v1/employees/${memberBActor.id}/delete`)
+        .send({
+          replacementEmployeeId: memberBActor.id,
+          expectedVersion: Number(task.version),
+        }),
+      adminActor.agent
+        .post(`/api/v1/employees/${memberBActor.id}/delete`)
         .set('X-CSRF-Token', adminActor.csrfToken)
         .set('Idempotency-Key', randomUUID())
-        .send({ mode: 'WITHOUT_TRANSFER', expectedVersion: Number(preview.body.data.employeeVersion),
-          previewToken: preview.body.data.previewToken, transfers: [] }),
+        .send({
+          mode: 'WITHOUT_TRANSFER',
+          expectedVersion: Number(preview.body.data.employeeVersion),
+          previewToken: preview.body.data.previewToken,
+          transfers: [],
+        }),
     ]);
-    const finalTask = await dbClient.prisma.task.findUniqueOrThrow({ where: { id: task.id } });
-    const account = await dbClient.prisma.account.findUnique({ where: { id: memberBActor.id } });
+    const finalTask = await dbClient.prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+    const account = await dbClient.prisma.account.findUnique({
+      where: { id: memberBActor.id },
+    });
     if (!account) expect(finalTask.currentAssigneeId).not.toBe(memberBActor.id);
-    if (transfer.status === 200 && account) expect(finalTask.currentAssigneeId).toBe(memberBActor.id);
-    expect([transfer.status === 200, deletion.status === 200].some(Boolean)).toBe(true);
+    if (transfer.status === 200 && account)
+      expect(finalTask.currentAssigneeId).toBe(memberBActor.id);
+    expect(
+      [transfer.status === 200, deletion.status === 200].some(Boolean),
+    ).toBe(true);
   });
-
 });

@@ -30,15 +30,13 @@ export class OperationsController {
       actor.accountId,
       async () =>
         Boolean(
-          await this.db
-            .getReadClient()
-            .googleIdentity.findFirst({
-              where: {
-                accountId: actor.accountId,
-                linkOperationId: parsed.data,
-              },
-              select: { id: true },
-            }),
+          await this.db.getReadClient().googleIdentity.findFirst({
+            where: {
+              accountId: actor.accountId,
+              linkOperationId: parsed.data,
+            },
+            select: { id: true },
+          }),
         ),
     );
   }

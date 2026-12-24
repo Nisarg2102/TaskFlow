@@ -301,6 +301,7 @@ enum DeletionReconciliationStatus {
 }
 
 model AccountIdentity {
+  operationReceipts OperationReceipt[]
  deadlineDeliveries DeadlineJob[]
  modifiedDeadlines Task[] @relation("DeadlineEditor")
   id                  String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -954,5 +955,21 @@ model PersonalTaskReminder {
   relationship AssignmentRelationship @relation(fields:[relationshipId],references:[id],onDelete:Cascade,onUpdate:Restrict)
   notification Notification? @relation(fields:[notificationId],references:[id],onDelete:Cascade,onUpdate:Restrict)
   @@map("personal_task_reminders")
+  @@schema("app")
+}
+
+model OperationReceipt {
+  operationId String @id @map("operation_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  actor AccountIdentity @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  recordType String @map("record_type")
+  requestDigest String @map("request_digest")
+  planDigest String @map("plan_digest")
+  planRevision Int @map("plan_revision")
+  state String @default(dbgenerated("'PREPARED'::text"))
+  version Int @default(dbgenerated("1"))
+  createdAt DateTime @default(dbgenerated("clock_timestamp()")) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("updated_at") @db.Timestamptz(3)
+  @@map("operation_receipts")
   @@schema("app")
 }

@@ -113,7 +113,11 @@ export class ApiClient {
       throw new ApiClientError({
         code: 'NETWORK_ERROR',
         message:
-          error instanceof Error ? error.message : 'Network request failed.',
+          error instanceof Error && error.message === 'Request timeout'
+            ? 'The service is taking longer than expected. Check for updates before trying again.'
+            : error instanceof Error
+              ? error.message
+              : 'Network request failed.',
         httpStatus: 0,
         requestId,
         cause: error,

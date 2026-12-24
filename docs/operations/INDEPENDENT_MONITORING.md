@@ -1,6 +1,7 @@
 # TaskFlow – Independent Infrastructure Monitoring Specification
 
-**Stage 16 status** — Approved monitoring design only. All implementation, provisioning, deployment and test mail remain paused. The recipient is intentionally omitted from this repository. Configure the single owner-specified inbox privately through ALERT_EMAIL_TO. This specification supersedes prior monitoring provider proposals only.
+**Local implementation update** — See the [release runbook and test evidence](STAGE_16_RUNBOOK.md). Earlier gap descriptions and implementation pauses below describe the planning baseline. Hosting and external verification remain pending.
+
 
 ## 1. Objective
 

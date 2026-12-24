@@ -90,3 +90,7 @@ Real accounts untouched by login tests per owner. Original web and API tested lo
 ## Stages 5–8 · Isolated browser and security retest · 22 December 2026
 
 Original and rebuilt demo passed the local scenarios described in the [test register](TEST_REGISTER.md#isolated-rendering-and-security-retest). [Aggregated results](stage8-render-results.json). The 100 sessions per build included four rendered Chromium sessions and 96 background clients. Real accounts, live Google consent and external mail remained excluded. Independent assessment and hosted security checks remain open. No new business conflict, production rollout, schema or API change.
+
+## Stage 16 · Local infrastructure verification
+
+Production requires HTTPS, secure cookies, separate pinned chat TLS and persistent receipts. Local checks used restricted PostgreSQL roles. Confirm hosted grants and separate Neon projects before release. [Runbook](../operations/STAGE_16_RUNBOOK.md)

@@ -291,6 +291,10 @@ test.describe('BATCH-07 Complete Live Full-Stack System Integration (CD-26)', ()
       // Boot real NestJS API (compiled dist)
       apiApp = await NestFactory.create(AppModule, { logger: false });
       configureApiApp(apiApp);
+      const { DevelopmentOnlyEmailProvider } =
+        await import('../../apps/worker/dist/providers/email/development-email.provider.js');
+      apiApp.get<EmailProvider>(DevelopmentOnlyEmailProvider).send =
+        emailProvider.send;
       await apiApp.listen(0, '127.0.0.1');
       const apiOrigin = await apiApp.getUrl();
 

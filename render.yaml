@@ -1,0 +1,93 @@
+services:
+  - type: web
+    name: taskflow-api
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: off
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter "@tasky/api..." run build
+    startCommand: pnpm --filter @tasky/api start
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: NODE_ENV
+        value: 'production'
+      - key: NODE_VERSION
+        value: '24.15.0'
+      - key: HOST
+        value: '0.0.0.0'
+      - key: DATABASE_URL
+        sync: false
+      - key: CHAT_DATABASE_URL
+        sync: false
+      - key: CHAT_DATABASE_HOST
+        sync: false
+      - key: OUTBOX_ENCRYPTION_KEY
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: 'resend'
+      - key: RESEND_FROM_EMAIL
+        value: 'support@mail.hsmehta.com'
+      - key: RESEND_API_KEY
+        sync: false
+      - key: LOG_LEVEL
+        value: 'info'
+      - key: APP_ORIGIN
+        value: 'https://taskflow.hsmehta.com'
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: SESSION_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        value: 'https://taskflow.hsmehta.com/api/v1/auth/google/callback'
+      - key: GOOGLE_REAUTH_REDIRECT_URI
+        value: 'https://taskflow.hsmehta.com/api/v1/auth/google/reauthenticate'
+      - key: HIBP_SCREENING_MODE
+        value: 'offline'
+  - type: web
+    name: taskflow-worker
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: off
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter "@tasky/worker..." run build
+    startCommand: pnpm --filter @tasky/worker start
+    healthCheckPath: /health/live
+    envVars:
+      - key: NODE_ENV
+        value: 'production'
+      - key: NODE_VERSION
+        value: '24.15.0'
+      - key: HOST
+        value: '0.0.0.0'
+      - key: DATABASE_URL
+        sync: false
+      - key: CHAT_DATABASE_URL
+        sync: false
+      - key: CHAT_DATABASE_HOST
+        sync: false
+      - key: OUTBOX_ENCRYPTION_KEY
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: 'resend'
+      - key: RESEND_FROM_EMAIL
+        value: 'support@mail.hsmehta.com'
+      - key: RESEND_API_KEY
+        sync: false
+      - key: LOG_LEVEL
+        value: 'info'
+      - key: WORKER_ID
+        value: 'render-worker'
+      - key: WORKER_POLL_INTERVAL_MS
+        value: '1000'
+      - key: WORKER_BATCH_SIZE
+        value: '20'
+      - key: WORKER_CONCURRENCY
+        value: '5'
+      - key: REMINDER_RECOVERY_PAUSED
+        value: '0'
+      - key: DEADLINE_RECOVERY_PAUSED
+        value: '0'

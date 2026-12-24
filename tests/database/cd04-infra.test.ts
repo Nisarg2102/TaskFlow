@@ -1,3 +1,11 @@
+import { NestFactory } from '@nestjs/core';
+import { WorkerModule } from '../../apps/worker/src/worker.module';
+import { WorkerHealthController } from '../../apps/worker/src/worker-health.controller';
+import type { TransactionContext } from '../../packages/database/src';
+import { ImmediateEmailDispatcher } from '../../apps/api/src/infrastructure/email-outbox/immediate-email-dispatcher';
+import { PostgresReceipts } from '../../apps/api/src/infrastructure/recovery-journal/postgres-receipts';
+import { RecoveryJournalCoordinator } from '../../apps/api/src/infrastructure/recovery-journal/recovery-journal-coordinator';
+import { DatabaseCleanup } from '../../apps/worker/src/jobs/database-cleanup';
 import { execFile } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -385,4 +393,206 @@ describe('CD-04 transactional effects, idempotency, rate limiting, and worker pr
       httpStatus: 429,
     });
   });
+  it('dispatches committed mail without a polling worker, skips rollback and races safely', async () => {
+    const dispatcher = new ImmediateEmailDispatcher(workerProcessor);
+    const tx = new TransactionCoordinator(
+      dbService,
+      new TransactionRetryService(),
+      dispatcher,
+    );
+    const destinationEmail = 'recipient@example.invalid';
+    const enqueue = (ctx: TransactionContext, businessEventId: string) =>
+      emailOutbox.enqueueInTransaction(ctx, {
+        businessEventId,
+        eventType: 'PASSWORD_CHANGED',
+        destinationEmail,
+        payload: { kind: 'notice' },
+      });
+    const before = devEmailProvider.sentMessages.length;
+    await expect(
+      tx.run(async (ctx) => {
+        await enqueue(ctx, randomUUID());
+        throw Error('rollback');
+      }),
+    ).rejects.toThrow('rollback');
+    const event = randomUUID();
+    await tx.run(async (ctx) => {
+      await enqueue(ctx, event);
+      expect(devEmailProvider.sentMessages).toHaveLength(before);
+    });
+    await tx.run((ctx) => enqueue(ctx, event));
+    await dispatcher.onModuleDestroy();
+    expect(devEmailProvider.sentMessages).toHaveLength(before + 1);
+    const jobs = await coordinator.run((ctx) =>
+      Promise.all(Array.from({ length: 4 }, () => enqueue(ctx, randomUUID()))),
+    );
+    await Promise.all([
+      workerProcessor.runPollCycle('worker'),
+      ...jobs.map((job) => workerProcessor.dispatchById(job.outboxId!, 'api')),
+    ]);
+    expect(devEmailProvider.sentMessages).toHaveLength(before + 5);
+    expect(
+      new Set(
+        devEmailProvider.sentMessages
+          .slice(before)
+          .map((m) => m.idempotencyKey),
+      ).size,
+    ).toBe(5);
+  });
+
+  it('cancels expired, superseded, invalidated and consumed OTPs before provider calls', async () => {
+    const before = devEmailProvider.sentMessages.length;
+    for (const status of [
+      'ACTIVE',
+      'SUPERSEDED',
+      'INVALIDATED',
+      'CONSUMED',
+    ] as const) {
+      const job = await coordinator.run(async (ctx) => {
+        const destinationEmail = 'otp@example.invalid';
+        const otp = await ctx.tx.otpChallenge.create({
+          data: {
+            purpose: 'REGISTRATION',
+            destinationEmail,
+            operationScopeHash: randomUUID(),
+            otpDigest: 'fixture',
+            status,
+            createdAt: new Date(Date.now() - 60000),
+            expiresAt: new Date(
+              Date.now() + (status === 'ACTIVE' ? -1000 : 60000),
+            ),
+            consumedAt: status === 'CONSUMED' ? new Date() : null,
+            invalidatedAt:
+              status === 'INVALIDATED' || status === 'SUPERSEDED'
+                ? new Date()
+                : null,
+          },
+        });
+        return emailOutbox.enqueueInTransaction(ctx, {
+          businessEventId: randomUUID(),
+          eventType: 'REGISTRATION_OTP',
+          destinationEmail,
+          otpChallengeId: otp.id,
+          protectedPayloadPlaintext: '{}',
+          encryptionKey: randomBytes(32),
+        });
+      });
+      await workerProcessor.dispatchById(job.outboxId!, 'api');
+      expect(
+        (
+          await dbService
+            .getReadClient()
+            .emailOutbox.findUniqueOrThrow({ where: { id: job.outboxId! } })
+        ).status,
+      ).toBe('CANCELLED');
+    }
+    expect(devEmailProvider.sentMessages).toHaveLength(before);
+  });
+
+  it('persists local operation status across adapters and fences duplicate transitions', async () => {
+    const actor = await dbService.getReadClient().account.findFirstOrThrow();
+    const isolated = new URL(databaseUrl);
+    isolated.username = 'receipt_check';
+    isolated.password = randomBytes(24).toString('hex');
+    await dbService
+      .getWriteClient()
+      .$executeRawUnsafe(
+        `CREATE ROLE receipt_check LOGIN PASSWORD '${isolated.password}' IN ROLE app_api`,
+      );
+    const restricted = new DatabaseService(isolated.href);
+    try {
+      const receipt = new PostgresReceipts(restricted);
+      const input = {
+        operationId: randomUUID(),
+        actorIdentityId: actor.id,
+        recordType: 'SECURITY_STATE_CHANGE' as const,
+        requestDigest: 'request',
+        planDigest: 'digest',
+        planRevision: 1,
+        targetIds: [],
+        expectedVersions: {},
+      };
+      const result = await new RecoveryJournalCoordinator(
+        receipt,
+      ).executeProtectedOperation({
+        prepareInput: input,
+        executeLocal: async () => true,
+      });
+      expect(result.httpStatus).toBe(200);
+      const restarted = new PostgresReceipts(restricted);
+      expect((await restarted.getEntry(input.operationId))?.state).toBe(
+        'COMMITTED',
+      );
+      await expect(
+        restarted.markAborted(input.operationId, 1),
+      ).rejects.toThrow();
+      await expect(restarted.prepareIntent(input)).rejects.toThrow();
+      await expect(
+        new RecoveryJournalCoordinator(restarted).getSafeOperationStatus(
+          input.operationId,
+          randomUUID(),
+        ),
+      ).rejects.toThrow();
+    } finally {
+      await restricted.onModuleDestroy();
+    }
+  });
+
+  it('runs bounded cleanup and reports worker readiness on isolated storage', async () => {
+    const cleanup = new DatabaseCleanup(workerDb);
+    await Promise.all([cleanup.run(), cleanup.run()]);
+    expect(cleanup.lastSuccess).toBeGreaterThan(0);
+  });
+
+  it('serves isolated health probes and fails readiness on stopped polling', async () => {
+    const isolated = new URL(databaseUrl);
+    isolated.username = 'worker_check';
+    isolated.password = randomBytes(24).toString('hex');
+    await dbService
+      .getWriteClient()
+      .$executeRawUnsafe(
+        `CREATE ROLE worker_check LOGIN PASSWORD '${isolated.password}' IN ROLE app_worker`,
+      );
+    const old = process.env;
+    process.env = {
+      ...old,
+      NODE_ENV: 'test',
+      DATABASE_URL: isolated.href,
+      EMAIL_PROVIDER: 'development',
+      CHAT_DATABASE_URL: '',
+      OUTBOX_ENCRYPTION_KEY: 'a'.repeat(64),
+    };
+    try {
+      const app = await NestFactory.create(WorkerModule, {
+        logger: false,
+        abortOnError: false,
+      });
+      try {
+        await app.listen(0, '127.0.0.1');
+        const get = async (path: string) => fetch((await app.getUrl()) + path);
+        expect((await get('/health/live')).status).toBe(200);
+        expect((await get('/health/ready')).status).toBe(503);
+        expect((await get('/api/v1/tasks')).status).toBe(404);
+        const mail = app.get(EmailOutboxProcessor);
+        mail.startPolling({
+          workerId: 'probe',
+          pollIntervalMs: 1000,
+          batchSize: 20,
+          concurrency: 5,
+        });
+        app.get(WorkerHealthController).start();
+        await expect
+          .poll(async () => (await get('/health/ready')).status, {
+            timeout: 7000,
+          })
+          .toBe(200);
+        await mail.stopPolling();
+        expect((await get('/health/ready')).status).toBe(503);
+      } finally {
+        await app.close();
+      }
+    } finally {
+      process.env = old;
+    }
+  }, 15000);
 });

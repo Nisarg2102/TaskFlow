@@ -1,3 +1,4 @@
+import { PostgresReceipts } from './postgres-receipts';
 import { Global, Module } from '@nestjs/common';
 import { DeletionReconciliationRepository } from './deletion-reconciliation.repository';
 import {
@@ -10,10 +11,14 @@ import { RECOVERY_JOURNAL_PORT } from './recovery-journal.port';
 @Module({
   providers: [
     DeletionReconciliationRepository,
+    PostgresReceipts,
     DevelopmentOnlyInMemoryRecoveryJournalAdapter,
     {
       provide: RECOVERY_JOURNAL_PORT,
-      useExisting: DevelopmentOnlyInMemoryRecoveryJournalAdapter,
+      useExisting:
+        process.env.NODE_ENV === 'production'
+          ? PostgresReceipts
+          : DevelopmentOnlyInMemoryRecoveryJournalAdapter,
     },
     RecoveryJournalCoordinator,
   ],

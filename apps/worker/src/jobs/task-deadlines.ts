@@ -3,7 +3,15 @@ import { WorkerDatabaseService } from '../infrastructure/database/worker-databas
 @Injectable()
 export class TaskDeadlines {
   private timer?: NodeJS.Timeout;
+  lastSuccess = 0;
   private running = false;
+  private current?: Promise<void>;
+  private tick() {
+    this.current ??= this.run().finally(() => {
+      this.current = undefined;
+    });
+  }
+
   constructor(
     @Inject(WorkerDatabaseService) private db: WorkerDatabaseService,
   ) {}
@@ -15,11 +23,12 @@ export class TaskDeadlines {
       console.warn('deadlines.recovery.paused');
       return;
     }
-    this.timer = setInterval(() => void this.run(), 1000);
-    void this.run();
+    this.timer = setInterval(() => this.tick(), 1000);
+    this.tick();
   }
-  onModuleDestroy() {
+  async onModuleDestroy() {
     clearInterval(this.timer);
+    await this.current;
   }
   async run() {
     if (
@@ -36,6 +45,7 @@ export class TaskDeadlines {
         >`SELECT app.dispatch_due_deadlines() AS count`;
         if (!row || row.count < 20) break;
       }
+      this.lastSuccess = Date.now();
     } catch {
       console.warn('deadlines.dispatch.failed');
     } finally {

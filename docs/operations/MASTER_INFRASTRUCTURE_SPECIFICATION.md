@@ -1,5 +1,7 @@
 # TASKFLOW — MASTER INFRASTRUCTURE, HOSTING & PRODUCTION DEPLOYMENT SPECIFICATION
 
+**Local implementation update** — See the [release runbook and test evidence](STAGE_16_RUNBOOK.md). Earlier gap descriptions and implementation pauses below describe the planning baseline. Hosting and external verification remain pending.
+
 **Document purpose:** This is the master reference for Codex to understand, configure, test and deploy TaskFlow infrastructure.
 
 **Deployment approach:** Cost-minimizing, independently deployable services, upgrade-ready architecture.

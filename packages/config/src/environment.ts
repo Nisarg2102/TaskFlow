@@ -51,7 +51,7 @@ const apiEnvironmentSchema = z.object({
   HOST: z.string().min(1).default('127.0.0.1'),
   APP_ORIGIN: httpOriginSchema.default('http://127.0.0.1:3000'),
   DATABASE_URL: postgresUrlSchema.optional(),
-  EMAIL_PROVIDER: z.enum(['development','resend']).optional(),
+  EMAIL_PROVIDER: z.enum(['development', 'resend']).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_FROM_EMAIL: z.email().optional(),
   SESSION_SECRET: z.string().min(32).optional(),
@@ -71,6 +71,8 @@ const apiEnvironmentSchema = z.object({
 });
 
 const workerEnvironmentSchema = z.object({
+  HOST: z.string().min(1).default('127.0.0.1'),
+  PORT: portSchema.optional(),
   NODE_ENV: nodeEnvSchema,
   DATABASE_URL: postgresUrlSchema.optional(),
   OUTBOX_ENCRYPTION_KEY: hexKey32Schema.optional(),

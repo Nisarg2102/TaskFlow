@@ -28,12 +28,10 @@ import { RemindersService } from './reminders.service';
 const key = () => Headers('idempotency-key');
 class OwnerMatch {
   canActivate(ctx: ExecutionContext) {
-    const request = ctx
-      .switchToHttp()
-      .getRequest<{
-        actor?: AuthenticatedActor;
-        headers: Record<string, string | undefined>;
-      }>();
+    const request = ctx.switchToHttp().getRequest<{
+      actor?: AuthenticatedActor;
+      headers: Record<string, string | undefined>;
+    }>();
     const expected = request.headers['x-reminder-account'];
     return expected === undefined || expected === request.actor?.accountId;
   }

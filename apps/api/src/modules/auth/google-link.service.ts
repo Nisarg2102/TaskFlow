@@ -285,11 +285,9 @@ export class GoogleLinkService {
     );
     const id = input.attemptId;
     if (input.action === 'CANCEL') {
-      await this.db
-        .getWriteClient()
-        .googleLinkAttempt.deleteMany({
-          where: { id, sessionId: actor.sessionId },
-        });
+      await this.db.getWriteClient().googleLinkAttempt.deleteMany({
+        where: { id, sessionId: actor.sessionId },
+      });
       return { body: { outcome: 'CANCELLED' }, status: 200 };
     }
     const { ctx, expiresAt } = await this.readVerified(

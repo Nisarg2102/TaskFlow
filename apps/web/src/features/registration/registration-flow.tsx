@@ -93,8 +93,10 @@ export function RegistrationFlow({
       if (!result.accepted) {
         const messages = {
           ACTIVE: 'Your account already exists. Please sign in.',
-          PENDING: 'Your registration is awaiting approval from an Admin or Head.',
-          REJECTED: 'Your registration was rejected. Please sign in to reapply.',
+          PENDING:
+            'Your registration is awaiting approval from an Admin or Head.',
+          REJECTED:
+            'Your registration was rejected. Please sign in to reapply.',
         };
         otpForm.reset();
         setStep('EMAIL');

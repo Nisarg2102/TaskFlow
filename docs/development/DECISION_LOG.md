@@ -120,3 +120,7 @@ Vercel Hobby selected for now. Master is the development branch and main is prod
 ## Stage 16 · Planning complete
 
 Use a 30-second timeout per health request, a 10-second retry delay and a 90-second cold-start grace period. Switch seasons manually. Confirm downtime after two consecutive failed cycles per service and recovery after one successful cycle. Suppress duplicate downtime alerts throughout each continuous outage. Preserve existing email verification and security notification routing.
+
+## Stage 16 · Local infrastructure verification
+
+DR-NEON-02 uses business database receipts for restart continuity only. Independent recovery is excluded. Manual normal and peak monitoring windows use exclusive stop times. [Runbook](../operations/STAGE_16_RUNBOOK.md)

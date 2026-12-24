@@ -4,18 +4,30 @@ import { WorkerDatabaseService } from '../infrastructure/database/worker-databas
 @Injectable()
 export class ChatCleanup {
   private timer?: NodeJS.Timeout;
+  lastSuccess = 0;
   private running = false;
+  private current?: Promise<void>;
+  private tick() {
+    this.current ??= this.run().finally(() => {
+      this.current = undefined;
+    });
+  }
+
   constructor(
     @Inject(ChatStore) private store: ChatStore,
     @Inject(WorkerDatabaseService) private db: WorkerDatabaseService,
   ) {}
+  get healthy() {
+    return !this.store.enabled || Date.now() - this.lastSuccess < 130000;
+  }
   onModuleInit() {
     if (!this.store.enabled) return;
-    this.timer = setInterval(() => void this.run(), 60000);
-    void this.run();
+    this.timer = setInterval(() => this.tick(), 60000);
+    this.tick();
   }
-  onModuleDestroy() {
+  async onModuleDestroy() {
     clearInterval(this.timer);
+    await this.current;
   }
   async run() {
     if (this.running) return;
@@ -40,6 +52,7 @@ export class ChatCleanup {
         deleted,
         backlog: await this.store.backlog(),
       });
+      this.lastSuccess = Date.now();
     } catch {
       console.warn('chat.cleanup.failed');
     } finally {

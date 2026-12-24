@@ -5,7 +5,7 @@ export interface LinkedAbortController {
 
 export function createRequestAbortSignal(
   externalSignal?: AbortSignal,
-  timeoutMs = 15_000,
+  timeoutMs = process.env.NODE_ENV === 'production' ? 95_000 : 15_000,
 ): LinkedAbortController {
   const controller = new AbortController();
 

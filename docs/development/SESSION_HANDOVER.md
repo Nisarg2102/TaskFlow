@@ -515,3 +515,7 @@ Documentation only. Vercel Hobby selected, Master for development, main for prod
 ## Stage 16 · Planning complete
 
 Owner approved [monitoring defaults](../operations/INDEPENDENT_MONITORING.md#approved-monitoring-defaults) and existing email verification. No implementation changes. Preserve paused work and deployment constraints.
+
+## Stage 16 · Local infrastructure verification
+
+Local checks passed on Master. No push or deployment. Next review provider gates and verify remote CI after an authorized push. Do not provision or send test mail without authorization. [Runbook](../operations/STAGE_16_RUNBOOK.md)

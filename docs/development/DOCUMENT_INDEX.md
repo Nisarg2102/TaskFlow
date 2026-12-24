@@ -238,3 +238,7 @@ Task Document/CR-005 Personal Task Reminders.md governs the change. See the curr
 ## Stage 16 · Independent monitoring
 
 [Independent infrastructure monitoring](../operations/INDEPENDENT_MONITORING.md) controls the monitoring portions of the master and final specifications.
+
+## Stage 16 · Local infrastructure verification
+
+Deployment configuration, monitoring and local evidence are indexed in the runbook. [Runbook](../operations/STAGE_16_RUNBOOK.md)

@@ -41,9 +41,14 @@ export class ResendEmailProvider implements EmailProvider {
         const body = (await response.json().catch(() => ({}))) as {
           id?: string;
         };
+        if (typeof body?.id !== 'string' || !body.id.trim())
+          return {
+            outcome: 'TIMEOUT_UNKNOWN',
+            errorCode: 'RESEND_INVALID_RECEIPT',
+          };
         return {
           outcome: 'ACCEPTED',
-          providerMessageId: body.id ?? `resend-${Date.now()}`,
+          providerMessageId: body.id,
           statusCode: response.status,
         };
       }

@@ -58,7 +58,7 @@ describe('PostgreSQL 18 schema, migrations, triggers, functions, and grants', ()
     if (container) await container.stop();
   });
 
-  it('runs PostgreSQL 18 and creates all 28 tables and canonical sequences', async () => {
+  it('runs PostgreSQL 18 and creates all 29 tables and canonical sequences', async () => {
     const versionRows = await db.prisma.$queryRaw<
       Array<{ server_version_num: string }>
     >`SHOW server_version_num`;
