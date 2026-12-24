@@ -1,4 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type {
   CsrfTokenResponse,
   GoogleOAuthIntent,
@@ -77,6 +81,11 @@ export class AuthService {
     };
   }
 
+  // On small instances keep Argon2 from occupying every native thread.
+  // Admit before reading credentials so a queued login never uses an old hash.
+  private loginTail = Promise.resolve();
+  private pendingLogins = 0;
+
   async loginWithPassword(
     input: LoginRequest,
     clientIp: string,
@@ -93,6 +102,26 @@ export class AuthService {
       emailDigest,
     );
 
+    if (process.env.TASKFLOW_SERIAL_LOGIN !== '1') {
+      return this.verifyAndIssue(input, normalizedEmail);
+    }
+    if (this.pendingLogins >= 20) throw new ServiceUnavailableException();
+    this.pendingLogins++;
+    const previous = this.loginTail;
+    let release!: () => void;
+    this.loginTail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    try {
+      await previous;
+      return await this.verifyAndIssue(input, normalizedEmail);
+    } finally {
+      this.pendingLogins--;
+      release();
+    }
+  }
+
+  private async verifyAndIssue(input: LoginRequest, normalizedEmail: string) {
     const account = await this.database.getReadClient().account.findUnique({
       where: { normalizedEmail },
       include: {

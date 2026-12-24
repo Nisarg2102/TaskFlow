@@ -45,7 +45,9 @@ export class ChatStore {
       this.pool = new Pool({
         connectionString: chatConnection(process.env),
         max: 10,
-        connectionTimeoutMillis: 2000,
+        // Keep pooled connections across the one-minute cleanup interval.
+        idleTimeoutMillis: 75000,
+        connectionTimeoutMillis: 10000,
         statement_timeout: 4000,
       });
       this.pool.on('error', () => console.warn('Chat connection unavailable'));
