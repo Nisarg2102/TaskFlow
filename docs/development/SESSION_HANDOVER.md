@@ -523,3 +523,5 @@ Local checks passed on Master. No push or deployment. Next review provider gates
 ## CI runtime maintenance
 
 Stage 16 commit 1dc283f passed GitHub run 51537243211. Move checkout and setup-node to v6 and pnpm/action-setup to v5 for native Node 24 execution. Keep Node 24.15.0, pnpm 11.25.0 and all checks unchanged. Verify the resulting Master run and annotations before release. No deployment authorized.
+
+Run 51540076636 cleared the Node 20 warning but timed out waiting for Task Title during concurrent browser tests. Run the full suite serially against the local Next.js build, using isolated data. No change to assertions or test timeouts.
