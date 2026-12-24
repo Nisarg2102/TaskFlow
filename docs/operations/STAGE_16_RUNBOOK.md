@@ -18,7 +18,7 @@ The workspace build, lint, type checks, shared package boundaries and formatting
 
 ## Render planning checkpoint
 
-The [pre-patch preview](https://dashboard.render.com/blueprint/exs-dcmdtbm8bjmc73fvp1ig/sync/exe-dcmik1m8bjmc738dhcv0) reads render.yaml from main at d9ac8a1. Both Singapore services use main. Automatic sync and automatic deploys are off. Zero resources were created. First approval starts deployment. Leave the plan unapplied. Refresh after promoting the dependency patch and compare the exact checked commit before approval.
+The [pending Render preview](https://dashboard.render.com/blueprint/exs-dcmdtbm8bjmc73fvp1ig/sync/exe-dcmj2l8ae00c73dih1eg) targets main fecab18. Both Singapore services use main. Automatic sync and automatic deploys are off. No resources have been created. First approval starts deployment. Leave the preview unapplied and compare its commit to the release before approval.
 
 | Planned Free service | Region    | Health probe        | Readiness            |
 | -------------------- | --------- | ------------------- | -------------------- |
@@ -27,7 +27,7 @@ The [pre-patch preview](https://dashboard.render.com/blueprint/exs-dcmdtbm8bjmc7
 
 Both services run the Node web runtime from main. The original-only promotion is complete. Before first approval review and promote the tested revision, check the production Blueprint source and re-plan against the approved revision. Verify the Git provider has access. Another Free web service already shares this workspace. Review available hours before activation.
 
-Local .env.render.api and .env.render.worker are private mode 0600, Git-ignored, and contain distinct pooled credentials, the shared outbox key and an API-only session secret. Preserve these values. Use sync-disabled fields in the pending plan to supply credentials at activation. Do not import development provider credentials. The approved RESEND_API_KEY is staged locally for both services. Google credentials are staged for the API only. Replace the disclosed Google secret before importing any credentials. Verify the sender domain and OAuth redirects before live testing. Render supplies PORT. Use the actual worker URL for monitoring after activation.
+Local .env.render.api and .env.render.worker are private mode 0600, Git-ignored, and contain distinct pooled credentials, the shared outbox key and an API-only session secret. Preserve these values. Use sync-disabled fields in the pending plan to supply credentials at activation. Do not import development provider credentials. The approved RESEND_API_KEY is staged locally for both services. Google credentials are staged for the API only. Review the unresolved Google secret exposure before importing credentials. Verify the sender domain and OAuth redirects before live testing. Render supplies PORT. Use the actual worker URL for monitoring after activation.
 
 ## Vercel Hobby preparation
 
@@ -54,17 +54,28 @@ Wait for verified status. After deployment approval, transfer the staged applica
 
 Use https://taskflow.hsmehta.com/about as the public Google homepage. The root enters the dashboard. Link https://taskflow.hsmehta.com/privacy-policy and https://taskflow.hsmehta.com/terms-of-service in Branding after both work publicly on the verified domain. Confirm the intended production project, display name, operator identity, support channel and approval of both drafts before publication. No working inbound mailbox was assumed.
 
-1. Rotate the disclosed production OAuth secret directly in Google, replace it in the ignored API file and disable the old secret. Review separation from localhost. Verify both callbacks against render.yaml. A matching URL alone cannot establish OAuth success.
+1. The owner declined rotation of the disclosed OAuth secret. Exposure remains unresolved. Rotation and disabling the old value remain recommended. Review separation from localhost. Verify both callbacks against render.yaml. A matching URL alone cannot establish OAuth success.
 2. Use a clean isolated runner with Node 24.15.0 and locked dependencies. Run the existing workspace CI sequence including the API CSRF suite, web build, Playwright public pages, axe and mobile checks. Inspect the release diff for secrets. Include the restricted chat SQL for reproducibility, without replaying the existing Neon grant. Confirm the reviewed revision on main before first Render approval.
 3. Before enabling users, obtain authorized Admin and Head identities and confirm mailbox ownership independently. The system account helper in packages/database/prisma/seed/system-accounts.seed.ts marks email verified. Use only a reviewed one-time operator procedure with validated credentials and Argon2id hashes. Never run development or demo seeds. Verify singleton roles and initial sync records before opening registration. No bootstrap was run.
 4. After separate release authorization verify public pages without cookies, redirects, CSRF and role isolation, then test real sign-in, OTP, alert delivery and worker recovery with authorized test identities. Follow the rollback steps above on failure.
 
 ## Pre-deployment review of d9ac8a1 and local dependency correction
 
-The original-only main revision passed GitHub checks. The linked pre-patch Render plan predates the Prisma dependency correction. Do not release until the patched revision passes CI. Keep demo tooling on Master.
+The original-only main revision passed GitHub checks. The patched main and Master revisions passed CI. Keep demo tooling on Master.
 
-- All twelve migration checksums matched Neon. Four restricted pooled logins passed read-only role checks with verify-full. Main had zero accounts and tasks. Chat had zero messages, one protective trigger and unlogged storage. Confirm the initial data source and protected identities before bootstrap.
+- All twelve migration checksums matched Neon. Four restricted pooled logins passed read-only role checks with verify-full. Main had zero accounts and tasks. Chat had zero messages, one protective trigger and unlogged storage. The owner selected a fresh start. Protected identities are deferred.
 - Public DNS returned ns3.niftysolutions.co.in and ns4.niftysolutions.co.in. Preserve mail.hsmehta.com CNAME hsmehta.com (observed TTL 14400), apex MX, website and existing SPF. The proposed API, frontend and three Resend record names returned NXDOMAIN. At cutover export the authoritative zone first. Verify control of this zone before assuming cPanel writes are authoritative. Recheck provider targets and TTLs. On rollback remove only new entries and restore any changed records from that export.
 - Vercel had no deployment or domain. Both production proxy settings matched. The project must remain disconnected during preparation. Verify root, install and build settings again when connecting.
 - D1 taskflow-monitor contains migration 0001_monitor.sql and the three application tables. Local cron and public routes remain disabled. Add the real worker URLs only after provisioning. Resend sender verification has not started.
-- Rotate the exposed OAuth secret before transferring settings. Confirm branding, support, policy content and publishing separately. Never use production mail for rehearsals. Preserve the approved Neon-only recovery limits. Keep restored jobs paused until the reconciliation procedure above is complete.
+- Treat the exposed OAuth secret as compromised. The owner chose to retain it. Confirm branding, support, policy content and publishing separately. Never use production mail for rehearsals. Preserve the approved Neon-only recovery limits. Keep restored jobs paused until the reconciliation procedure above is complete.
+
+## Fresh production start
+
+Reuse the migrated taskflow-main and taskflow-chat projects. Do not reset, import local records, multiply projects or run demo seeds. A read-only check returned zero rows across all 29 app tables and zero chat messages. Migration metadata is outside these counts.
+
+1. Keep registration and public access closed until operator setup is authorized. Before any writes, recheck the intended Neon project, migration checksums and empty business tables. Stop on unexpected records and investigate without deleting them.
+2. Await both protected identities and separate authorization. Verify mailbox ownership independently because the helper sets emailVerifiedAt. Validate distinct normalized addresses and credentials under the existing policy. Use the system account helper with Argon2id hashes in a private operator session. Keep inputs out of Git, shell history and logs.
+3. Verify exactly one protected ADMIN and one protected HEAD with the intended identities, two credentials and nine synchronization rows each. A retry preserves existing role holders. Stop on an identity mismatch. Confirm no tasks, requests or queued emails before opening registration.
+4. Before DNS changes obtain an authoritative zone export with TTLs. Public lookups are partial. Preserve the existing mail alias. Use the current targets supplied by Vercel and Render after provisioning. Recheck Resend records in its dashboard.
+
+Google setup steps 1–4 were owner-confirmed. Public publishing and live OAuth remain untested. The policy pages point employees to workplace support. The operator and support channel still need owner confirmation. No inbound mailbox is implied.

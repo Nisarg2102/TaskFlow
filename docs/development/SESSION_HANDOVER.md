@@ -573,3 +573,7 @@ The owner requested an original-only main branch. This filtered squash excludes 
 ## Stage 16 pre-deployment review · 24 December 2026
 
 The dependency patch is shared across both branches. Keep the demo on Master. Verify both GitHub checks and match the unapplied Render preview to the patched main commit before release. No deployment, DNS writes, account initialization or messages authorized. See [review evidence](TEST_REGISTER.md) and [release gates](../operations/STAGE_16_RUNBOOK.md).
+
+## Stage 16 fresh production start
+
+ST16-FRESH-01 closes the import decision. See [fresh start](../operations/STAGE_16_RUNBOOK.md#fresh-production-start). CI passed for main fecab18 and Master 0ddea6a. Public DNS still shows the existing mail alias. No authenticated DNS panel was available for full export. Do not activate the pending Render preview or initialize accounts without authorization.

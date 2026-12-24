@@ -124,3 +124,7 @@ Use a 30-second timeout per health request, a 10-second retry delay and a 90-sec
 ## Stage 16 · Local infrastructure verification
 
 DR-NEON-02 uses business database receipts for restart continuity only. Independent recovery is excluded. Manual normal and peak monitoring windows use exclusive stop times. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## Stage 16 fresh production start
+
+ST16-FRESH-01 — Owner selected a fresh production database. Reuse the empty migrated Neon projects. No local or demo data import. Admin and Head details will follow. No initialization authorization was given.
