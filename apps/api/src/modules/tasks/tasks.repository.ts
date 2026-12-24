@@ -54,7 +54,7 @@ export class TasksRepository {
 
   async allocateReadableTaskId(ctx: TransactionContext): Promise<string> {
     const rows = await ctx.tx.$queryRaw<Array<{ seq: bigint }>>`
-      SELECT nextval('app.task_readable_id_seq')::bigint AS seq
+      SELECT app.allocate_readable_id('TASK')::bigint AS seq
     `;
     return formatReadableIdentifier('TASK', rows[0]!.seq);
   }
