@@ -69,3 +69,7 @@ Implementation paused. No deployment or live testing authorized by this approval
 ## Stage 16 · Local infrastructure verification
 
 Stage 16 local preparation verified. No deployment authorized. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+## Stage 16 fresh production start
+
+Production data decision closed. Hold account creation, deployments, DNS edits and email. Pending owner identities, policy approval, authoritative zone export and commercial hosting eligibility. OAuth secret exposure remains open.

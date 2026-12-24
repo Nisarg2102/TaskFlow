@@ -581,3 +581,7 @@ An isolated checkout with frozen dependencies passed production build, types, pa
 ## Stage 16 pre-deployment review · 24 December 2026
 
 Original-only d9ac8a1 plus local Prisma mysql2 override. Frozen install and production audit passed. Build, typecheck, frontend boundary check, lint and format passed. Unit 229/229, disposable PostgreSQL 44/44, production-build Playwright 30/30 in 6.8 minutes, simulated monitoring 6/6. PostgreSQL client emitted a concurrent-query deprecation warning. No live OAuth, email, DNS writes or hosted deployment tests. GitHub success covers the unpatched base only.
+
+## Stage 16 fresh production start
+
+Read-only Neon check found all 29 application tables and chat empty. Isolated PostgreSQL 18 test stage16-fresh-review.test.ts passed in 6.58 s against fecab18. Verified duplicate email rollback, protected roles, idempotent second call, 18 synchronization rows and no queued mail. This new local test is separate from hosted CI.

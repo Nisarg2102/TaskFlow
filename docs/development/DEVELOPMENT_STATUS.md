@@ -396,3 +396,7 @@ Stage 16 local release checks resumed with isolated Docker and production-build 
 ## Stage 16 pre-deployment review · 24 December 2026
 
 Reviewed original-only d9ac8a1. The pending Render plan now reads main. No services provisioned. Verify the dependency correction against each branch’s own GitHub run. Keep the release on hold for the remaining owner, provider and security gates in the [runbook](../operations/STAGE_16_RUNBOOK.md).
+
+## Stage 16 fresh production start
+
+Both remote revisions passed CI. The pending Render preview targets original-only main fecab18. Vercel and the monitor remain undeployed. Resend verification has not started. The owner confirmed Google steps 1–4 and deferred protected identities.
