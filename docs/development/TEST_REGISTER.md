@@ -577,3 +577,7 @@ Passed TypeScript noEmit for apps/web, apps/api and both changed test files, Pre
 ### Master verification — 24 December 2026
 
 An isolated checkout with frozen dependencies passed production build, types, package boundaries, formatting, lint, 229 unit tests and six monitor tests. First concurrent runs failed outbox assertions and the API latency budget. After using database time and serializing database files, all 44 PostgreSQL tests passed including the unchanged 50-request burst and a fast API clock regression. Public routes passed axe and mobile navigation checks. For the full Playwright rerun and final revision use the Workspace checks run attached to the Master commit.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+Original-only d9ac8a1 plus local Prisma mysql2 override. Frozen install and production audit passed. Build, typecheck, frontend boundary check, lint and format passed. Unit 229/229, disposable PostgreSQL 44/44, production-build Playwright 30/30 in 6.8 minutes, simulated monitoring 6/6. PostgreSQL client emitted a concurrent-query deprecation warning. No live OAuth, email, DNS writes or hosted deployment tests. GitHub success covers the unpatched base only.

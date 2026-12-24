@@ -18,14 +18,14 @@ The workspace build, lint, type checks, shared package boundaries and formatting
 
 ## Render planning checkpoint
 
-The owner authorized a pending plan only. [Render preview](https://dashboard.render.com/blueprint/exs-dcmdtbm8bjmc73fvp1ig/sync/exe-dcmdtc68bjmc73fvp3o0) reads render.yaml at Master revision 7a2511e. Reuse this Blueprint. Automatic sync, service automatic deployment and previews are off. The first approval creates services and starts deployments. Leave it pending until separately authorized.
+The [pre-patch preview](https://dashboard.render.com/blueprint/exs-dcmdtbm8bjmc73fvp1ig/sync/exe-dcmik1m8bjmc738dhcv0) reads render.yaml from main at d9ac8a1. Both Singapore services use main. Automatic sync and automatic deploys are off. Zero resources were created. First approval starts deployment. Leave the plan unapplied. Refresh after promoting the dependency patch and compare the exact checked commit before approval.
 
-| Planned Free service | Region | Health probe | Readiness |
-|---|---|---|---|
-| taskflow-api-psct | Singapore | /api/v1/health/live | /api/v1/health/ready |
-| taskflow-worker-psct | Singapore | /health/live | /health/ready |
+| Planned Free service | Region    | Health probe        | Readiness            |
+| -------------------- | --------- | ------------------- | -------------------- |
+| taskflow-api-psct    | Singapore | /api/v1/health/live | /api/v1/health/ready |
+| taskflow-worker-psct | Singapore | /health/live        | /health/ready        |
 
-Both services run the Node web runtime from main. At planning main still contained only the initial commit. Before first approval review and promote the tested revision, check the production Blueprint source and re-plan against the approved revision. Verify the Git provider has access. Another Free web service already shares this workspace. Review available hours before activation.
+Both services run the Node web runtime from main. The original-only promotion is complete. Before first approval review and promote the tested revision, check the production Blueprint source and re-plan against the approved revision. Verify the Git provider has access. Another Free web service already shares this workspace. Review available hours before activation.
 
 Local .env.render.api and .env.render.worker are private mode 0600, Git-ignored, and contain distinct pooled credentials, the shared outbox key and an API-only session secret. Preserve these values. Use sync-disabled fields in the pending plan to supply credentials at activation. Do not import development provider credentials. The approved RESEND_API_KEY is staged locally for both services. Google credentials are staged for the API only. Replace the disclosed Google secret before importing any credentials. Verify the sender domain and OAuth redirects before live testing. Render supplies PORT. Use the actual worker URL for monitoring after activation.
 
@@ -33,7 +33,7 @@ Local .env.render.api and .env.render.worker are private mode 0600, Git-ignored,
 
 [taskflow-web settings](https://vercel.com/hi-6b33/taskflow-web/settings) are saved on Hobby with no Git link or deployments. The project uses Next.js, Node 24.x, Singapore functions, apps/web root, access to shared workspace files and disabled preview deployments. Install from apps/web with `cd ../.. && pnpm install --frozen-lockfile --prod=false` and build with `cd ../.. && pnpm --filter "@tasky/web..." run build`. Production only uses APP_INTERNAL_API_ORIGIN=https://api.hsmehta.com and NEXT_PUBLIC_API_BASE_PATH=/api/v1. No database or service credentials belong here.
 
-Before commercial release resolve the [Hobby terms](https://vercel.com/legal/terms). After separate approval, promote reviewed code to main, connect GitHub, verify the production branch, attach the custom domain and test live HTTPS, OAuth redirects, cookies and all three proxies. Git connection can trigger deployment. No custom domain or DNS changes during preparation.
+Before commercial release resolve the [Hobby terms](https://vercel.com/legal/terms). After separate approval, connect GitHub, verify the production branch, attach the custom domain and test live HTTPS, OAuth redirects, cookies and all three proxies. Git connection can trigger deployment. No custom domain or DNS changes during preparation.
 
 ## Resend preparation — 24 December 2026
 
@@ -41,12 +41,12 @@ Registered [mail.hsmehta.com](https://resend.com/domains/afe02fd3-23e6-4c46-8a55
 
 After separate DNS approval, compare current provider values before adding records under hsmehta.com. No DNS writes made.
 
-| Name | Type | Provider value |
-| --- | --- | --- |
-| resend._domainkey.mail | TXT | p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDkAoGhkvll49FB+nBuMWIWUR+iOD7O1QismzfVChuwhvrWZRPO4e9gjnGceksoDo+g5cRkDyTCUWo6zfAgod+TQYqc2E1q7BNaguiR47ogexjJKyDeKNlLFTnljl0SSN4ABcDw7ubG2hm3z2VcD1HfYMUMeMBgeHTUaXcuCVayZQIDAQAB |
-| send.mail | MX | Priority 10, feedback-smtp.ap-northeast-1.amazonses.com |
-| send.mail | TXT | v=spf1 include:amazonses.com ~all |
-| rsend.mail | CNAME | send.forge.rmta.net |
+| Name                   | Type  | Provider value                                                                                                                                                                                                             |
+| ---------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| resend._domainkey.mail | TXT   | p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDkAoGhkvll49FB+nBuMWIWUR+iOD7O1QismzfVChuwhvrWZRPO4e9gjnGceksoDo+g5cRkDyTCUWo6zfAgod+TQYqc2E1q7BNaguiR47ogexjJKyDeKNlLFTnljl0SSN4ABcDw7ubG2hm3z2VcD1HfYMUMeMBgeHTUaXcuCVayZQIDAQAB |
+| send.mail              | MX    | Priority 10, feedback-smtp.ap-northeast-1.amazonses.com                                                                                                                                                                    |
+| send.mail              | TXT   | v=spf1 include:amazonses.com ~all                                                                                                                                                                                          |
+| rsend.mail             | CNAME | send.forge.rmta.net                                                                                                                                                                                                        |
 
 Wait for verified status. After deployment approval, transfer the staged application key through Render secret settings on both services. Use monitoring/.dev.vars.resend only for the scheduled Worker secrets (RESEND_API_KEY and ALERT_EMAIL_TO). Never commit these files. With delivery approval verify OTP and monitoring delivery separately before activating the schedule.
 
@@ -58,3 +58,13 @@ Use https://taskflow.hsmehta.com/about as the public Google homepage. The root e
 2. Use a clean isolated runner with Node 24.15.0 and locked dependencies. Run the existing workspace CI sequence including the API CSRF suite, web build, Playwright public pages, axe and mobile checks. Inspect the release diff for secrets. Include the restricted chat SQL for reproducibility, without replaying the existing Neon grant. Confirm the reviewed revision on main before first Render approval.
 3. Before enabling users, obtain authorized Admin and Head identities and confirm mailbox ownership independently. The system account helper in packages/database/prisma/seed/system-accounts.seed.ts marks email verified. Use only a reviewed one-time operator procedure with validated credentials and Argon2id hashes. Never run development or demo seeds. Verify singleton roles and initial sync records before opening registration. No bootstrap was run.
 4. After separate release authorization verify public pages without cookies, redirects, CSRF and role isolation, then test real sign-in, OTP, alert delivery and worker recovery with authorized test identities. Follow the rollback steps above on failure.
+
+## Pre-deployment review of d9ac8a1 and local dependency correction
+
+The original-only main revision passed GitHub checks. The linked pre-patch Render plan predates the Prisma dependency correction. Do not release until the patched revision passes CI. Keep demo tooling on Master.
+
+- All twelve migration checksums matched Neon. Four restricted pooled logins passed read-only role checks with verify-full. Main had zero accounts and tasks. Chat had zero messages, one protective trigger and unlogged storage. Confirm the initial data source and protected identities before bootstrap.
+- Public DNS returned ns3.niftysolutions.co.in and ns4.niftysolutions.co.in. Preserve mail.hsmehta.com CNAME hsmehta.com (observed TTL 14400), apex MX, website and existing SPF. The proposed API, frontend and three Resend record names returned NXDOMAIN. At cutover export the authoritative zone first. Verify control of this zone before assuming cPanel writes are authoritative. Recheck provider targets and TTLs. On rollback remove only new entries and restore any changed records from that export.
+- Vercel had no deployment or domain. Both production proxy settings matched. The project must remain disconnected during preparation. Verify root, install and build settings again when connecting.
+- D1 taskflow-monitor contains migration 0001_monitor.sql and the three application tables. Local cron and public routes remain disabled. Add the real worker URLs only after provisioning. Resend sender verification has not started.
+- Rotate the exposed OAuth secret before transferring settings. Confirm branding, support, policy content and publishing separately. Never use production mail for rehearsals. Preserve the approved Neon-only recovery limits. Keep restored jobs paused until the reconciliation procedure above is complete.

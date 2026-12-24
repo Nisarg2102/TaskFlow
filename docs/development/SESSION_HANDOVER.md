@@ -565,3 +565,7 @@ Master working tree includes public policy pages, tests and CSRF guard change. N
 ### Master verification — 24 December 2026
 
 Master verification supersedes the earlier runtime-test limitation. PostgreSQL tests run one file at a time with concurrency within each test preserved. The disposable chat container receives readable non-secret schema SQL even under restrictive host permissions. CI uses dummy provider settings for redirect, cancellation and provider selection checks when local settings are absent. No hosted login or mail delivery is implied. Check the final Master workflow before any promotion. No deployment or DNS authorization.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+The dependency patch is shared across both branches. Keep the demo on Master. Verify both GitHub checks and match the unapplied Render preview to the patched main commit before release. No deployment, DNS writes, account initialization or messages authorized. See [review evidence](TEST_REGISTER.md) and [release gates](../operations/STAGE_16_RUNBOOK.md).

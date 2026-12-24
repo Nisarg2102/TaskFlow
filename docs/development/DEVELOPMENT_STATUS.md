@@ -392,3 +392,7 @@ Public /about, /privacy-policy and /terms-of-service and shared policy links imp
 ### Master verification — 24 December 2026
 
 Stage 16 local release checks resumed with isolated Docker and production-build browser tests. See TEST_REGISTER and the commit-specific GitHub Actions run. Deployment remains gated on the runbook, including private OAuth secret rotation.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+Reviewed original-only d9ac8a1. The pending Render plan now reads main. No services provisioned. Verify the dependency correction against each branch’s own GitHub run. Keep the release on hold for the remaining owner, provider and security gates in the [runbook](../operations/STAGE_16_RUNBOOK.md).

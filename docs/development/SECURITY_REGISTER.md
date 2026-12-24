@@ -114,3 +114,7 @@ Created two sending-only keys scoped to mail.hsmehta.com. Application key shared
 ### Stage 16 public pages and preflight — 24 December 2026
 
 Production configuration checked locally for HTTPS, secure cookies, API-only session and OAuth secrets, CORS origin, CSRF guard, no-store responses, DB role separation, verify-full TLS, private file modes and distinct monitor credentials. CSRF now checks UTF-8 byte lengths before timingSafeEqual. ROTATE the Google secret exposed in chat before release. Live credential validity and hosted controls unverified.
+
+## Stage 16 pre-deployment review · 24 December 2026
+
+GHSA-f763-mv98-7rv9 affected mysql2 3.24.4 through Prisma. The PostgreSQL runtime has no identified MySQL query path. Scoped the override to prisma>mysql2 3.25.0 and refreshed the frozen lock. Production audit returned no known vulnerabilities. No exact match for the sampled staged credentials in tracked main content. Rotate the disclosed OAuth secret before provisioning.
