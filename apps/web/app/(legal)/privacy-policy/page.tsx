@@ -1,9 +1,12 @@
+import { PolicyDetails } from '../policy-details';
+
 export const metadata = { title: 'Privacy Policy | TaskFlow' };
 
 export default function PrivacyPolicy() {
   return (
     <>
       <h1>Privacy Policy</h1>
+      <PolicyDetails />
       <p>
         TaskFlow helps your organization assign work, answer questions and
         review completed tasks. This policy explains how the workspace handles

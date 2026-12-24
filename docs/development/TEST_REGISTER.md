@@ -589,3 +589,7 @@ Original-only d9ac8a1 plus local Prisma mysql2 override. Frozen install and prod
 ## Stage 16 fresh production start
 
 Read-only Neon check found all 29 application tables and chat empty. Isolated PostgreSQL 18 test stage16-fresh-review.test.ts passed in 6.58 s against fecab18. Verified duplicate email rollback, protected roles, idempotent second call, 18 synchronization rows and no queued mail. This new local test is separate from hosted CI.
+
+## ST16-POLICY-01 · Local verification
+
+Owner-approved policy details added locally. The original frontend build, type check, targeted lint and all seven public-page Playwright tests passed, including mobile layout, contact links and accessibility checks. The same page and test changes are in Master. No publication, DNS changes or email delivery.

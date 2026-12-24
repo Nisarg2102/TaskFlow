@@ -52,7 +52,7 @@ Wait for verified status. After deployment approval, transfer the staged applica
 
 ## Stage 16 preflight and public policies
 
-Use https://taskflow.hsmehta.com/about as the public Google homepage. The root enters the dashboard. Link https://taskflow.hsmehta.com/privacy-policy and https://taskflow.hsmehta.com/terms-of-service in Branding after both work publicly on the verified domain. Confirm the intended production project, display name, operator identity, support channel and approval of both drafts before publication. No working inbound mailbox was assumed.
+Use https://taskflow.hsmehta.com/about as the public Google homepage. The root enters the dashboard. Link https://taskflow.hsmehta.com/privacy-policy and https://taskflow.hsmehta.com/terms-of-service in Branding after both work publicly on the verified domain. The owner approved both policies for H S Mehta & Associates, effective upon official production launch. The support and privacy contact is nisarg21022006@gmail.com. This does not change the outbound sender.
 
 1. The owner declined rotation of the disclosed OAuth secret. Exposure remains unresolved. Rotation and disabling the old value remain recommended. Review separation from localhost. Verify both callbacks against render.yaml. A matching URL alone cannot establish OAuth success.
 2. Use a clean isolated runner with Node 24.15.0 and locked dependencies. Run the existing workspace CI sequence including the API CSRF suite, web build, Playwright public pages, axe and mobile checks. Inspect the release diff for secrets. Include the restricted chat SQL for reproducibility, without replaying the existing Neon grant. Confirm the reviewed revision on main before first Render approval.
@@ -67,7 +67,7 @@ The original-only main revision passed GitHub checks. The patched main and Maste
 - Public DNS returned ns3.niftysolutions.co.in and ns4.niftysolutions.co.in. Preserve mail.hsmehta.com CNAME hsmehta.com (observed TTL 14400), apex MX, website and existing SPF. The proposed API, frontend and three Resend record names returned NXDOMAIN. At cutover export the authoritative zone first. Verify control of this zone before assuming cPanel writes are authoritative. Recheck provider targets and TTLs. On rollback remove only new entries and restore any changed records from that export.
 - Vercel had no deployment or domain. Both production proxy settings matched. The project must remain disconnected during preparation. Verify root, install and build settings again when connecting.
 - D1 taskflow-monitor contains migration 0001_monitor.sql and the three application tables. Local cron and public routes remain disabled. Add the real worker URLs only after provisioning. Resend sender verification has not started.
-- Treat the exposed OAuth secret as compromised. The owner chose to retain it. Confirm branding, support, policy content and publishing separately. Never use production mail for rehearsals. Preserve the approved Neon-only recovery limits. Keep restored jobs paused until the reconciliation procedure above is complete.
+- Treat the exposed OAuth secret as compromised. The owner chose to retain it. Verify public policy URLs and Google publishing after launch authorization. Never use production mail for rehearsals. Preserve the approved Neon-only recovery limits. Keep restored jobs paused until the reconciliation procedure above is complete.
 
 ## Fresh production start
 
@@ -78,4 +78,4 @@ Reuse the migrated taskflow-main and taskflow-chat projects. Do not reset, impor
 3. Verify exactly one protected ADMIN and one protected HEAD with the intended identities, two credentials and nine synchronization rows each. A retry preserves existing role holders. Stop on an identity mismatch. Confirm no tasks, requests or queued emails before opening registration.
 4. Before DNS changes obtain an authoritative zone export with TTLs. Public lookups are partial. Preserve the existing mail alias. Use the current targets supplied by Vercel and Render after provisioning. Recheck Resend records in its dashboard.
 
-Google setup steps 1–4 were owner-confirmed. Public publishing and live OAuth remain untested. The policy pages point employees to workplace support. The operator and support channel still need owner confirmation. No inbound mailbox is implied.
+Google setup steps 1–4 were owner-confirmed. Public publishing and live OAuth remain untested. The public contact link uses the owner-approved Gmail address. Delivery has not been tested.

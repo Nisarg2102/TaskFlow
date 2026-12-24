@@ -404,3 +404,7 @@ Reviewed original-only d9ac8a1. The pending Render plan now reads main. No servi
 ## Stage 16 fresh production start
 
 Both remote revisions passed CI. The pending Render preview targets original-only main fecab18. Vercel and the monitor remain undeployed. Resend verification has not started. The owner confirmed Google steps 1–4 and deferred protected identities.
+
+## ST16-POLICY-01 · Local verification
+
+Owner-approved policy details added locally. The original frontend build, type check, targeted lint and all seven public-page Playwright tests passed, including mobile layout, contact links and accessibility checks. The same page and test changes are in Master. No publication, DNS changes or email delivery.

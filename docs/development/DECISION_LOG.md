@@ -128,3 +128,7 @@ DR-NEON-02 uses business database receipts for restart continuity only. Independ
 ## Stage 16 fresh production start
 
 ST16-FRESH-01 — Owner selected a fresh production database. Reuse the empty migrated Neon projects. No local or demo data import. Admin and Head details will follow. No initialization authorization was given.
+
+## ST16-POLICY-01 · Public policies
+
+The project owner approved the Privacy Policy and Terms of Service for H S Mehta & Associates with the wording “Effective upon official production launch.” Both pages use nisarg21022006@gmail.com for support and privacy requests. Publication is separate from content approval.

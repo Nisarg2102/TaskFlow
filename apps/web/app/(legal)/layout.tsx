@@ -21,8 +21,14 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
         {children}
         <h2>Contact</h2>
         <p>
-          Contact your organization’s TaskFlow administrator through your
-          workplace support channel. Never send a password or verification code.
+          For support or privacy requests, email{' '}
+          <a
+            className="text-[var(--brand-primary)] underline underline-offset-4"
+            href="mailto:nisarg21022006@gmail.com"
+          >
+            nisarg21022006@gmail.com
+          </a>
+          . Never send a password or verification code.
         </p>
       </main>
       <footer className="border-t border-[var(--border-subtle)]">
