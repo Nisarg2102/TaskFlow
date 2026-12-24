@@ -8,6 +8,8 @@ preview_urls = false
 crons = ["*/5 * * * *"]
 
 [vars]
+WORKER_HEALTH_URL = "https://taskflow-worker-psct.onrender.com/health/live"
+WORKER_READY_URL = "https://taskflow-worker-psct.onrender.com/health/ready"
 MONITORING_SEASON = "normal"
 HEALTH_TIMEOUT_MS = "30000"
 API_HEALTH_URL = "https://api.hsmehta.com/api/v1/health/live"

@@ -404,3 +404,7 @@ Both remote revisions passed CI. The pending Render preview targets original-onl
 ## ST16-POLICY-01 · Local verification
 
 Owner-approved policy details added locally. The original frontend build, type check, targeted lint and all seven public-page Playwright tests passed, including mobile layout, contact links and accessibility checks. The same page and test changes are in Master. No publication, DNS changes or email delivery.
+
+## Stage 16 release hold · 25 December 2026 IST
+
+See STAGE_16_RUNBOOK.md current release checkpoint and TEST_REGISTER.md preflight. Local worker URLs prepared, schedule disabled. No deployment, DNS writes, production accounts or email. Reconfirm cPanel session and obtain fresh zone export before cutover. Private PDF snapshot SHA-256 5fd411ff1476e11133fe1edeb48ec6b01c5b10b8e9312b33a3999289efb715f7. Operator identities deferred. Commercial hosting, OAuth exposure and heavy-load latency remain open.
