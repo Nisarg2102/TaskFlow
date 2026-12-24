@@ -3,8 +3,9 @@ services:
     name: taskflow-api
     runtime: node
     plan: free
+    region: singapore
     branch: main
-    autoDeployTrigger: off
+    autoDeployTrigger: 'off'
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter "@tasky/api..." run build
     startCommand: pnpm --filter @tasky/api start
     healthCheckPath: /api/v1/health/live
@@ -51,8 +52,9 @@ services:
     name: taskflow-worker
     runtime: node
     plan: free
+    region: singapore
     branch: main
-    autoDeployTrigger: off
+    autoDeployTrigger: 'off'
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter "@tasky/worker..." run build
     startCommand: pnpm --filter @tasky/worker start
     healthCheckPath: /health/live
