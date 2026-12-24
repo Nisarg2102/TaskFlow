@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+  DashboardFilterQuery,
   EmployeeRole,
   IndividualWorkloadResponse,
   WorkloadItem,
@@ -8,42 +9,58 @@ import type {
 import { ResourceNotFoundError } from '../../common/errors';
 import type { AuthenticatedActor } from '../../common/policies/authorization-context';
 import { DatabaseService } from '../../infrastructure/database/database.service';
+import { DashboardPolicy } from '../dashboard/dashboard.policy';
 import { TasksPolicy } from '../tasks/tasks.policy';
 
 @Injectable()
 export class WorkloadService {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(DashboardPolicy) private readonly dashboard: DashboardPolicy,
     @Inject(TasksPolicy) private readonly tasksPolicy: TasksPolicy,
   ) {}
 
-  async listWorkload(actor: AuthenticatedActor): Promise<WorkloadListResponse> {
+  async listWorkload(
+    actor: AuthenticatedActor,
+    query: DashboardFilterQuery = {},
+  ): Promise<WorkloadListResponse> {
     const readClient = this.database.getReadClient();
+    this.dashboard.validateFilterQuery(actor, query);
     const targetEmployees = await this.findAuthorizedTargetAccounts(actor);
     if (targetEmployees.length === 0) {
       return { items: [] };
     }
 
     const targetIds = targetEmployees.map((emp) => emp.id);
-    const activeTasks = await readClient.task.findMany({
-      where: {
-        status: { not: 'COMPLETED' },
-        currentAssigneeId: { in: targetIds },
-      },
-      select: {
-        id: true,
-        status: true,
-        priority: true,
-        currentAssignerId: true,
-        currentAssigneeId: true,
-        version: true,
-        currentAssignee: {
+    // Only management peers need the current role for task-level visibility.
+    const needsAssigneeRole = actor.role === 'HEAD' || actor.role === 'HOD';
+    const where = {
+      status: { not: 'COMPLETED' as const },
+      AND: [this.dashboard.buildCommonFilterWhere(actor, query, false)],
+      currentAssigneeId: { in: targetIds },
+    };
+    const select = {
+      id: true,
+      status: true,
+      priority: true,
+      currentAssignerId: true,
+      currentAssigneeId: true,
+      version: true,
+    } as const;
+    const activeTasks = needsAssigneeRole
+      ? await readClient.task.findMany({
+          where,
           select: {
-            account: { select: { role: true } },
+            ...select,
+            currentAssignee: {
+              select: { account: { select: { role: true } } },
+            },
           },
-        },
-      },
-    });
+        })
+      : (await readClient.task.findMany({ where, select })).map((task) => ({
+          ...task,
+          currentAssignee: null,
+        }));
 
     const personalCompletedCount =
       actor.role === 'MEMBER'
@@ -145,6 +162,7 @@ export class WorkloadService {
   async getIndividualWorkload(
     actor: AuthenticatedActor,
     employeeId: string,
+    query: DashboardFilterQuery = {},
   ): Promise<IndividualWorkloadResponse> {
     const readClient = this.database.getReadClient();
     const target = await readClient.account.findUnique({
@@ -173,9 +191,11 @@ export class WorkloadService {
       );
     }
 
+    this.dashboard.validateFilterQuery(actor, query);
     const tasks = await readClient.task.findMany({
       where: {
         status: { not: 'COMPLETED' },
+        AND: [this.dashboard.buildCommonFilterWhere(actor, query, false)],
         currentAssigneeId: target.id,
       },
       orderBy: [{ priority: 'desc' }, { assignedAt: 'desc' }, { id: 'desc' }],
@@ -281,43 +301,26 @@ export class WorkloadService {
   ): boolean {
     if (actor.status !== 'ACTIVE' || !actor.role) return false;
 
-    if (actor.role === 'ADMIN') {
-      return target.role !== 'ADMIN';
-    }
-    if (actor.role === 'HEAD') {
-      return target.id === actor.accountId || target.role === 'MEMBER';
-    }
-    if (actor.role === 'HOD') {
-      return target.id === actor.accountId || target.role === 'MEMBER';
-    }
-    // MEMBER: own workload only
-    return target.id === actor.accountId;
+    if (actor.role !== 'ADMIN' && target.id === actor.accountId) return true;
+    return (
+      actor.role !== 'MEMBER' &&
+      this.tasksPolicy.getAllowedTargetRoles(actor.role).includes(target.role)
+    );
   }
 
   private async findAuthorizedTargetAccounts(actor: AuthenticatedActor) {
-    const readClient = this.database.getReadClient();
-    if (actor.role === 'ADMIN') {
-      return readClient.account.findMany({
-        where: {
-          status: 'ACTIVE',
-          role: { in: ['HEAD', 'HOD', 'MEMBER'] },
-        },
-        select: { id: true, fullName: true, email: true, role: true },
-      });
-    }
-    if (actor.role === 'HEAD' || actor.role === 'HOD') {
-      return readClient.account.findMany({
-        where: {
-          status: 'ACTIVE',
-          OR: [{ id: actor.accountId }, { role: 'MEMBER' }],
-        },
-        select: { id: true, fullName: true, email: true, role: true },
-      });
-    }
-    return readClient.account.findMany({
+    if (actor.status !== 'ACTIVE' || !actor.role) return [];
+    const roles =
+      actor.role === 'MEMBER'
+        ? []
+        : [...this.tasksPolicy.getAllowedTargetRoles(actor.role)];
+    return this.database.getReadClient().account.findMany({
       where: {
-        id: actor.accountId,
         status: 'ACTIVE',
+        OR: [
+          ...(actor.role === 'ADMIN' ? [] : [{ id: actor.accountId }]),
+          { role: { in: roles } },
+        ],
       },
       select: { id: true, fullName: true, email: true, role: true },
     });

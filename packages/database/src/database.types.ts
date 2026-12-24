@@ -1,16 +1,19 @@
 /**
- * Canonical 25 application tables in schema `app` (TECH-REC-001 §34 & PRJ-STR-001 §70).
+ * Canonical 28 application tables in schema `app` (TECH-REC-001 §34 & PRJ-STR-001 §70).
  */
 export const DATABASE_TABLES = [
   'account_identities',
   'accounts',
   'password_credentials',
+  'personal_task_reminders',
   'google_identities',
+  'google_link_attempts',
   'sessions',
   'otp_challenges',
   'email_change_requests',
   'registration_requests',
   'tasks',
+  'deadline_jobs',
   'assignment_relationships',
   'task_reassignment_history',
   'completion_submissions',

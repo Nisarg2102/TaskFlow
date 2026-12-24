@@ -1,3 +1,8 @@
+import { DeliveryDatabase, DeliveryLogger } from '@tasky/email-delivery';
+import { TaskDeadlines } from './jobs/task-deadlines';
+import { PersonalReminders } from './jobs/personal-reminders';
+import { ChatStore } from '@tasky/database';
+import { ChatCleanup } from './jobs/chat-cleanup';
 import { Module } from '@nestjs/common';
 import { parseWorkerEnvironment } from '@tasky/config';
 import { WorkerDatabaseService } from './infrastructure/database/worker-database.service';
@@ -12,6 +17,12 @@ import { EmailTemplateRenderer } from './jobs/email-delivery/email-template.rend
 
 @Module({
   providers: [
+    { provide: DeliveryDatabase, useExisting: WorkerDatabaseService },
+    { provide: DeliveryLogger, useExisting: WorkerLoggerService },
+    ChatStore,
+    ChatCleanup,
+    PersonalReminders,
+    TaskDeadlines,
     {
       provide: WorkerDatabaseService,
       useFactory: () => {

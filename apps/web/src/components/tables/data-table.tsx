@@ -22,7 +22,7 @@ export type AppColumnDef<TData extends RowData> = ColumnDef<
 export interface DataTablePaginationProps {
   readonly page: number;
   readonly totalPages: number;
-  readonly totalCount: number;
+  readonly totalCount: number | undefined;
   readonly onPageChange: (nextPage: number) => void;
 }
 
@@ -109,8 +109,9 @@ export function DataTable<TData extends RowData>({
       {pagination ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-[#e2e2e2] bg-white px-4 py-2.5 text-sm">
           <span className="text-[#64748b]">
-            Page {pagination.page} of {Math.max(1, pagination.totalPages)} (
-            {pagination.totalCount} total)
+            Page {pagination.page} of {Math.max(1, pagination.totalPages)}
+            {pagination.totalCount !== undefined &&
+              ` (${pagination.totalCount} total)`}
           </span>
           <div className="flex items-center gap-2">
             <Button

@@ -1,0 +1,764 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TaskFlow temporary employee chat",
+    "version": "1.0.0"
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-tasky_session",
+        "description": "Local HTTP uses tasky_session"
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/api/v1/chat/employees": {
+      "get": {
+        "operationId": "CHAT-01",
+        "summary": "Find eligible peers by name or role",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Chat-Account",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional tab account binding. Cannot grant authority."
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "fullName": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "enum": [
+                              "ADMIN",
+                              "HEAD",
+                              "HOD",
+                              "MEMBER"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "fullName",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Scope, tab mismatch or CSRF"
+          },
+          "404": {
+            "description": "Unavailable peer or receipt"
+          },
+          "409": {
+            "description": "Conflicting retry"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/chat/conversations": {
+      "get": {
+        "operationId": "CHAT-02",
+        "summary": "Latest live message per peer",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Chat-Account",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional tab account binding. Cannot grant authority."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "now": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "fullName": {
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "ADMIN",
+                                  "HEAD",
+                                  "HOD",
+                                  "MEMBER"
+                                ]
+                              },
+                              "unread": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "preview": {
+                                "type": "string"
+                              },
+                              "sent": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "expires": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "fullName",
+                              "role",
+                              "unread",
+                              "preview",
+                              "sent",
+                              "expires"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "now",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Scope, tab mismatch or CSRF"
+          },
+          "404": {
+            "description": "Unavailable peer or receipt"
+          },
+          "409": {
+            "description": "Conflicting retry"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/chat/unread": {
+      "get": {
+        "operationId": "CHAT-03",
+        "summary": "Incoming unread expiries by employee for badges and temporary notices",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Chat-Account",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional tab account binding. Cannot grant authority."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "now": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "fullName": {
+                                "type": "string"
+                              },
+                              "role": {
+                                "enum": [
+                                  "ADMIN",
+                                  "HEAD",
+                                  "HOD",
+                                  "MEMBER"
+                                ]
+                              },
+                              "unread": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "fullName",
+                              "role",
+                              "unread"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "now",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Scope, tab mismatch or CSRF"
+          },
+          "404": {
+            "description": "Unavailable peer or receipt"
+          },
+          "409": {
+            "description": "Conflicting retry"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/chat/messages": {
+      "get": {
+        "operationId": "CHAT-04",
+        "summary": "Latest 50 unexpired messages, newest first. Pass oldest ID as before.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Chat-Account",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional tab account binding. Cannot grant authority."
+          },
+          {
+            "in": "query",
+            "name": "peer",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "now": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "employee": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "fullName": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "enum": [
+                                "ADMIN",
+                                "HEAD",
+                                "HOD",
+                                "MEMBER"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "role"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "messages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "sender": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "text": {
+                                "type": "string"
+                              },
+                              "sent": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "expires": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "seen": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "sender",
+                              "text",
+                              "sent",
+                              "expires",
+                              "seen"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "now",
+                        "employee",
+                        "messages"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Scope, tab mismatch or CSRF"
+          },
+          "404": {
+            "description": "Unavailable peer or receipt"
+          },
+          "409": {
+            "description": "Conflicting retry"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "CHAT-05",
+        "summary": "Send once per sender and retry UUID",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Chat-Account",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional tab account binding. Cannot grant authority."
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Scope, tab mismatch or CSRF"
+          },
+          "404": {
+            "description": "Unavailable peer or receipt"
+          },
+          "409": {
+            "description": "Conflicting retry"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "peer": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "retry": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "peer",
+                  "text",
+                  "retry"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat/read": {
+      "post": {
+        "operationId": "CHAT-06",
+        "summary": "Acknowledge only visible incoming messages",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Chat-Account",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional tab account binding. Cannot grant authority."
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private, no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Scope, tab mismatch or CSRF"
+          },
+          "404": {
+            "description": "Unavailable peer or receipt"
+          },
+          "409": {
+            "description": "Conflicting retry"
+          },
+          "422": {
+            "description": "Invalid request"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Storage unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "peer": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "peer",
+                  "ids"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "applicant6-1",
+    "role": "REJECTED",
+    "route": "/login",
+    "action": "Submit valid credentials",
+    "expected": "Restricted account reaches registration status",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "Restricted account reaches registration status",
+    "evidence": "applicant6-results.json"
+  },
+  {
+    "id": "applicant6-2",
+    "role": "REJECTED",
+    "route": "/registration-status",
+    "action": "Inspect decision and try protected dashboard",
+    "expected": "Restricted session displays REJECTED and returns to registration status",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "Restricted session displays REJECTED and returns to registration status",
+    "evidence": "applicant6-results.json"
+  },
+  {
+    "id": "applicant6-3",
+    "role": "REJECTED",
+    "route": "/login",
+    "action": "Sign out and reopen dashboard",
+    "expected": "Signed-out user returns to login",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "Signed-out user returns to login",
+    "evidence": "applicant6-results.json"
+  },
+  {
+    "id": "applicant6-4",
+    "role": "REJECTED",
+    "route": "*",
+    "action": "Browser runtime errors",
+    "expected": "No uncaught browser errors",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "No uncaught browser errors",
+    "evidence": "applicant6-results.json"
+  }
+]

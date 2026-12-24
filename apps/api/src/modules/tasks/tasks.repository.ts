@@ -1,3 +1,4 @@
+import { deadlineFilter } from './deadline';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
   ActiveTaskListQuery,
@@ -13,13 +14,15 @@ import {
 } from '@tasky/utils';
 import type { AuthenticatedActor } from '../../common/policies/authorization-context';
 import { DatabaseService } from '../../infrastructure/database/database.service';
-import { TasksPolicy } from './tasks.policy';
+import { assignmentRoles, TasksPolicy } from './tasks.policy';
 
 export interface CompletedTaskRow {
   readonly id: string;
   readonly readableTaskId: string;
   readonly title: string;
   readonly entityName: string;
+  readonly deadlineAt: Date | null;
+  readonly deadlineTimeliness: string;
   readonly taskDate: Date;
   readonly priority: 'NORMAL' | 'URGENT';
   readonly version: number;
@@ -64,7 +67,13 @@ export class TasksRepository {
       return baseActive;
     }
     if (actor.role === 'MEMBER') {
-      return { ...baseActive, currentAssigneeId: actor.accountId };
+      return {
+        ...baseActive,
+        OR: [
+          { currentAssigneeId: actor.accountId },
+          { currentAssignerId: actor.accountId },
+        ],
+      };
     }
     // HEAD or HOD
     return {
@@ -74,7 +83,10 @@ export class TasksRepository {
         { currentAssignerId: actor.accountId },
         {
           currentAssignee: {
-            account: { role: 'MEMBER', status: 'ACTIVE' },
+            account: {
+              role: { in: actor.role ? assignmentRoles(actor.role) : [] },
+              status: 'ACTIVE',
+            },
           },
         },
       ],
@@ -121,7 +133,14 @@ export class TasksRepository {
     if (query.assigneeId) {
       andClauses.push({ currentAssigneeId: query.assigneeId });
     }
-    if (query.ownership === 'MANAGED_BY_ME') {
+    if (query.ownership === 'INVOLVED') {
+      andClauses.push({
+        OR: [
+          { currentAssignerId: actor.accountId },
+          { currentAssigneeId: actor.accountId },
+        ],
+      });
+    } else if (query.ownership === 'MANAGED_BY_ME') {
       andClauses.push({ currentAssignerId: actor.accountId });
     } else if (query.ownership === 'ASSIGNED_TO_ME') {
       andClauses.push({ currentAssigneeId: actor.accountId });
@@ -134,6 +153,20 @@ export class TasksRepository {
     if (query.search) {
       andClauses.push({
         OR: [
+          {
+            currentAssigner: {
+              account: {
+                fullName: { contains: query.search, mode: 'insensitive' },
+              },
+            },
+          },
+          {
+            currentAssignee: {
+              account: {
+                fullName: { contains: query.search, mode: 'insensitive' },
+              },
+            },
+          },
           { title: { contains: query.search, mode: 'insensitive' } },
           { entityName: { contains: query.search, mode: 'insensitive' } },
           { readableTaskId: { contains: query.search, mode: 'insensitive' } },
@@ -153,27 +186,34 @@ export class TasksRepository {
           },
         });
       } else {
-        const from = query.dateFrom ?? query.dateTo!;
-        const to = query.dateTo ?? query.dateFrom!;
+        const from = query.dateFrom ?? '1970-01-01';
+        const to = query.dateTo ?? '2999-12-31';
         const bounds = asiaKolkataDateRangeToUtcBounds(from, to);
         const range = {
           gte: bounds.startInclusive,
           lt: bounds.endExclusive,
         };
         andClauses.push(
-          query.dateType === 'LAST_MODIFIED_AT'
-            ? { lastModifiedAt: range }
-            : { createdAt: range },
+          query.dateType === 'SUBMISSION_DATE'
+            ? { completionSubmissions: { some: { submittedAt: range } } }
+            : query.dateType === 'LAST_MODIFIED_AT'
+              ? { lastModifiedAt: range }
+              : { createdAt: range },
         );
       }
     }
 
+    andClauses.push(deadlineFilter(query.deadline));
     const where: Prisma.TaskWhereInput = { AND: andClauses };
     const readClient = this.database.getReadClient();
     const skip = (query.page - 1) * query.pageSize;
 
-    const [totalItems, rows] = await Promise.all([
-      readClient.task.count({ where }),
+    const [groups, rows] = await Promise.all([
+      readClient.task.groupBy({
+        by: ['status', 'priority'],
+        where,
+        _count: { _all: true },
+      }),
       readClient.task.findMany({
         where,
         orderBy: this.buildSortOrder(query.sort),
@@ -202,7 +242,21 @@ export class TasksRepository {
       }),
     ]);
 
-    return { totalItems, rows };
+    const summary = {
+      ASSIGNED: 0,
+      IN_PROGRESS: 0,
+      UNDER_REVIEW: 0,
+      REOPENED: 0,
+      urgent: 0,
+    };
+    let totalItems = 0;
+    for (const group of groups) {
+      if (group.status === 'COMPLETED') continue;
+      totalItems += group._count._all;
+      summary[group.status] += group._count._all;
+      if (group.priority === 'URGENT') summary.urgent += group._count._all;
+    }
+    return { totalItems, rows, summary };
   }
 
   async findMyTasks(actor: AuthenticatedActor, query: MyTasksQuery) {
@@ -229,6 +283,7 @@ export class TasksRepository {
       });
     }
 
+    andClauses.push(deadlineFilter(query.deadline));
     const where: Prisma.TaskWhereInput = { AND: andClauses };
     const readClient = this.database.getReadClient();
     const skip = (query.page - 1) * query.pageSize;
@@ -276,6 +331,10 @@ export class TasksRepository {
       Prisma.sql`s.status = 'ACCEPTED'::app.completion_submission_status`,
     ];
 
+    if (query.deadline)
+      conditions.push(
+        Prisma.sql`s.deadline_timeliness=${query.deadline === 'NONE' ? 'NOT_APPLICABLE' : query.deadline}`,
+      );
     if (actor.role !== 'ADMIN') {
       if (actor.role === 'HEAD' || actor.role === 'HOD') {
         conditions.push(Prisma.sql`(
@@ -285,7 +344,7 @@ export class TasksRepository {
         )`);
       } else {
         conditions.push(
-          Prisma.sql`s.submitted_by_id = ${actor.accountId}::uuid`,
+          Prisma.sql`(s.submitted_by_id = ${actor.accountId}::uuid OR s.reviewed_by_id = ${actor.accountId}::uuid)`,
         );
       }
     }
@@ -347,6 +406,7 @@ export class TasksRepository {
         t.task_id AS "readableTaskId",
         t.title,
         t.entity_name AS "entityName",
+        s.deadline_at_submission AS "deadlineAt",s.deadline_timeliness AS "deadlineTimeliness",
         t.task_date AS "taskDate",
         t.priority,
         t.version,
@@ -386,6 +446,12 @@ export class TasksRepository {
     return (tx ?? this.database.getReadClient()).task.findUnique({
       where: { id: taskId },
       include: {
+        deadlineEditor: {
+          select: {
+            historicalName: true,
+            account: { select: { fullName: true } },
+          },
+        },
         originalCreator: {
           select: { id: true, deletedAt: true },
         },

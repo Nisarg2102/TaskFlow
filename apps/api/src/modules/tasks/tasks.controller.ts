@@ -53,7 +53,7 @@ export class TasksController {
     private readonly taskDeletionCoordinator: TaskDeletionCoordinator,
   ) {}
 
-  @RequiredRoles('ADMIN', 'HEAD', 'HOD')
+  @RequiredRoles('ADMIN', 'HEAD', 'HOD', 'MEMBER')
   @Post()
   @HttpCode(201)
   createTask(
@@ -139,7 +139,7 @@ export class TasksController {
     return this.tasksService.listMyTasks(actor, query);
   }
 
-  @RequiredRoles('ADMIN', 'HEAD', 'HOD')
+  @RequiredRoles('ADMIN', 'HEAD', 'HOD', 'MEMBER')
   @Get('assignment-candidates')
   getAssignmentCandidates(
     @CurrentAccount() actor: AuthenticatedActor,
@@ -248,6 +248,7 @@ export class TasksController {
     });
   }
 
+  @RequiredRoles('ADMIN', 'HEAD', 'HOD')
   @Delete(':taskId')
   async deleteTask(
     @CurrentAccount() actor: AuthenticatedActor,

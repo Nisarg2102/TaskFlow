@@ -1,3 +1,10 @@
+import { RequiredSessionScope } from '../../common/decorators/session-scope.decorator';
+import { GoogleLinkService } from './google-link.service';
+import {
+  googleLinkStartSchema,
+  googleLinkDecisionSchema,
+  type GoogleLinkDecision,
+} from '@tasky/contracts';
 import {
   Body,
   Controller,
@@ -17,6 +24,10 @@ import {
   type ReauthenticateRequest,
 } from '@tasky/contracts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import {
+  InvalidOAuthStateError,
+  OAuthAuthenticationFailedError,
+} from '../../common/errors';
 import { PublicRoute } from '../../common/decorators/public-route.decorator';
 import { RequirePreAuthCsrf } from '../../common/decorators/pre-auth-csrf.decorator';
 import { SchemaValidationPipe } from '../../common/pipes/schema-validation.pipe';
@@ -33,6 +44,7 @@ import type { IssuedSession } from './session.service';
 @Controller('auth')
 export class AuthController {
   constructor(
+    @Inject(GoogleLinkService) private readonly linking: GoogleLinkService,
     @Inject(AuthService) private readonly authService: AuthService,
     @Inject(SecurityConfigService)
     private readonly security: SecurityConfigService,
@@ -106,15 +118,67 @@ export class AuthController {
     res.end();
   }
 
+  @RequiredSessionScope('EMPLOYEE')
+  @Post('google/link')
+  @HttpCode(200)
+  startLink(
+    @Req() req: AuthenticatedRequestContext,
+    @Body(new SchemaValidationPipe(googleLinkStartSchema)) _body: unknown,
+  ) {
+    void _body; // The strict schema requires explicit LINK intent.
+    return this.linking.start(req.actor!);
+  }
+
+  @RequiredSessionScope('EMPLOYEE')
+  @Post('google/link/confirm')
+  @HttpCode(200)
+  async decideLink(
+    @Req() req: AuthenticatedRequestContext,
+    @Body(new SchemaValidationPipe(googleLinkDecisionSchema))
+    body: GoogleLinkDecision,
+    @Res({ passthrough: true }) res: ServerResponse,
+  ) {
+    const result = await this.linking.decide(req.actor!, body);
+    if (result.issuedSession)
+      this.applySessionCookies(res, result.issuedSession);
+    res.statusCode = result.status;
+    res.setHeader('Cache-Control', 'no-store');
+    return result.body;
+  }
+
   @PublicRoute()
   @Get('google/callback')
   async googleCallback(
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Query('error') oauthError: string | undefined,
-    @Req() req: IncomingMessage,
+    @Req() req: IncomingMessage & AuthenticatedRequestContext,
     @Res() res: ServerResponse,
   ): Promise<void> {
+    if (typeof state === 'string' && state.startsWith('link.')) {
+      let target = 'failed';
+      if (req.actor) {
+        try {
+          target = await this.linking.callback(
+            req.actor,
+            state,
+            oauthError || typeof code !== 'string' ? undefined : code,
+          );
+        } catch {
+          target = 'failed';
+        }
+      }
+      res.statusCode = 302;
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader(
+        'Location',
+        this.security.env.APP_ORIGIN +
+          '/profile?googleLink=' +
+          encodeURIComponent(target),
+      );
+      res.end();
+      return;
+    }
     if (oauthError) {
       appendSetCookie(
         res,
@@ -179,7 +243,13 @@ export class AuthController {
   }
 
   @Get('session')
-  getSession(@Req() req: AuthenticatedRequestContext) {
+  getSession(
+    @Req() req: AuthenticatedRequestContext,
+    @Res({ passthrough: true }) res: ServerResponse,
+  ) {
+    if (req.actor?.csrfSecretToken) {
+      res.setHeader('x-csrf-token', req.actor.csrfSecretToken);
+    }
     return this.authService.getCurrentSession(req);
   }
 
@@ -250,45 +320,86 @@ export class AuthController {
 
     if (code && state) {
       const cookies = parseCookieHeader(req.headers.cookie);
-      const result = await this.authService.completeGoogleReauthentication({
-        req,
-        code,
-        state,
-        sealedCookie: cookies[this.security.operationCookieName],
-      });
-      this.applySessionCookies(res, result.issuedSession);
+      try {
+        const result = await this.authService.completeGoogleReauthentication({
+          req,
+          code,
+          state,
+          sealedCookie: cookies[this.security.operationCookieName],
+        });
+        this.applySessionCookies(res, result.issuedSession);
+        appendSetCookie(
+          res,
+          serializeCookie(this.security.operationCookieName, '', {
+            httpOnly: true,
+            secure: this.security.cookieSecure,
+            sameSite: 'Lax',
+            maxAgeSeconds: 0,
+          }),
+        );
+        res.statusCode = 302;
+        res.setHeader(
+          'Location',
+          `${this.security.env.APP_ORIGIN}${result.redirectPath}`,
+        );
+        res.end();
+        return;
+      } catch (error) {
+        if (
+          error instanceof OAuthAuthenticationFailedError ||
+          error instanceof InvalidOAuthStateError
+        ) {
+          appendSetCookie(
+            res,
+            serializeCookie(this.security.operationCookieName, '', {
+              httpOnly: true,
+              secure: this.security.cookieSecure,
+              sameSite: 'Lax',
+              maxAgeSeconds: 0,
+            }),
+          );
+          res.statusCode = 302;
+          res.setHeader(
+            'Location',
+            `${this.security.env.APP_ORIGIN}/profile?reauth=failed`,
+          );
+          res.end();
+          return;
+        }
+        throw error;
+      }
+    }
+
+    try {
+      const { redirectUrl, sealedStateCookie } =
+        await this.authService.startGoogleReauthentication(req);
       appendSetCookie(
         res,
-        serializeCookie(this.security.operationCookieName, '', {
+        serializeCookie(this.security.operationCookieName, sealedStateCookie, {
           httpOnly: true,
           secure: this.security.cookieSecure,
           sameSite: 'Lax',
-          maxAgeSeconds: 0,
+          maxAgeSeconds: 300,
         }),
       );
       res.statusCode = 302;
-      res.setHeader(
-        'Location',
-        `${this.security.env.APP_ORIGIN}${result.redirectPath}`,
-      );
+      res.setHeader('Location', redirectUrl);
       res.end();
-      return;
+    } catch (error) {
+      if (error instanceof OAuthAuthenticationFailedError) {
+        const reason = error.message.toLowerCase().includes('not linked')
+          ? 'google_not_linked'
+          : 'failed';
+        res.statusCode = 302;
+        res.setHeader(
+          'Location',
+          `${this.security.env.APP_ORIGIN}/profile?reauth=${reason}`,
+        );
+        res.end();
+        return;
+      }
+      throw error;
     }
-
-    const { redirectUrl, sealedStateCookie } =
-      await this.authService.startGoogleReauthentication(req);
-    appendSetCookie(
-      res,
-      serializeCookie(this.security.operationCookieName, sealedStateCookie, {
-        httpOnly: true,
-        secure: this.security.cookieSecure,
-        sameSite: 'Lax',
-        maxAgeSeconds: 300,
-      }),
-    );
-    res.statusCode = 302;
-    res.setHeader('Location', redirectUrl);
-    res.end();
   }
 
   private applySessionCookies(

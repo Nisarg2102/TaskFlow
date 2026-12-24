@@ -3,10 +3,16 @@
   "source_version": "1.0",
   "base_path": "/api/v1",
   "source_operations": 88,
-  "reconciled_operations": 89,
+  "reconciled_operations": 105,
   "changes": [
     "DASH-13 renamed companies to entities; count unchanged",
-    "OPS-03 recovery-status read added from TECH-REC-001 v1.1"
+    "OPS-03 recovery-status read added from TECH-REC-001 v1.1",
+    "CR-002 adds two task transfer operations (91)",
+    "AUTH-004 adds two authenticated linking operations (93) and extends AUTH-04",
+    "Profile password OTP dispatch and verification added (95)",
+    "CR-003 expands TRANSFER-01 and TRANSFER-02 without adding endpoints",
+    "CR-004 adds CHAT-01 through CHAT-06 (101)",
+    "CR-005 adds REMINDER-01 through REMINDER-04 (105)"
   ],
   "operations": [
     {
@@ -31,7 +37,7 @@
       "id": "AUTH-04",
       "method": "GET",
       "path": "/api/v1/auth/google/callback",
-      "access": "OAuth flow"
+      "access": "OAuth flow. Linking requires the initiating authenticated session."
     },
     {
       "id": "AUTH-05",
@@ -61,6 +67,7 @@
       "id": "REG-01",
       "method": "POST",
       "path": "/api/v1/registration/email/otp",
+      "registrationResponse": "REG-PRIV-001: accepted true with expiry and cooldown, or accepted false with status ACTIVE, PENDING or REJECTED",
       "access": "Public"
     },
     {
@@ -542,6 +549,102 @@
       "method": "GET",
       "path": "/api/v1/operations/{operationId}",
       "access": "Original actor with current authorization; recovery status only"
+    },
+    {
+      "id": "TRANSFER-01",
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}/transfer-candidates",
+      "access": "Eligible current assignee under CR-003 (Head, HOD or Member)"
+    },
+    {
+      "id": "TRANSFER-02",
+      "method": "POST",
+      "path": "/api/v1/tasks/{taskId}/transfer",
+      "access": "Eligible current assignee under CR-003 (Head, HOD or Member)"
+    },
+    {
+      "id": "AUTH-09",
+      "method": "POST",
+      "path": "/api/v1/auth/google/link",
+      "access": "Own employee session with fresh local proof"
+    },
+    {
+      "id": "AUTH-10",
+      "method": "POST",
+      "path": "/api/v1/auth/google/link/confirm",
+      "access": "Initiating employee session only"
+    },
+    {
+      "id": "PRO-08",
+      "method": "POST",
+      "path": "/api/v1/profile/password/otp",
+      "access": "Employee with local credentials, original app"
+    },
+    {
+      "id": "PRO-09",
+      "method": "POST",
+      "path": "/api/v1/profile/password/verify",
+      "access": "Employee with local credentials, original app"
+    },
+    {
+      "id": "CHAT-01",
+      "method": "GET",
+      "path": "/api/v1/chat/employees",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-02",
+      "method": "GET",
+      "path": "/api/v1/chat/conversations",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-03",
+      "method": "GET",
+      "path": "/api/v1/chat/unread",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-04",
+      "method": "GET",
+      "path": "/api/v1/chat/messages",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-05",
+      "method": "POST",
+      "path": "/api/v1/chat/messages",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "CHAT-06",
+      "method": "POST",
+      "path": "/api/v1/chat/read",
+      "access": "Active employee, participant scope"
+    },
+    {
+      "id": "REMINDER-01",
+      "method": "GET",
+      "path": "/api/v1/reminders",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    },
+    {
+      "id": "REMINDER-02",
+      "method": "POST",
+      "path": "/api/v1/reminders",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    },
+    {
+      "id": "REMINDER-03",
+      "method": "PATCH",
+      "path": "/api/v1/reminders",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
+    },
+    {
+      "id": "REMINDER-04",
+      "method": "POST",
+      "path": "/api/v1/reminders/cancel",
+      "access": "Active HEAD, HOD or MEMBER, current assignee only"
     }
   ]
 }

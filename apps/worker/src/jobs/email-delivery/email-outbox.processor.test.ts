@@ -37,6 +37,7 @@ describe('EmailOutboxProcessor lifecycle & concurrency', () => {
     const finalizeAccepted = vi.fn().mockResolvedValue(true);
 
     const repository = {
+      eligible: vi.fn().mockResolvedValue(true),
       claimDueEvents,
       recoverExpiredLeases,
       reserveAttempt,

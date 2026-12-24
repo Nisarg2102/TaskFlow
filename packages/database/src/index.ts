@@ -3,3 +3,4 @@ export * from './client';
 export * from './database.types';
 export * from './transaction.types';
 export * from './database-errors';
+export * from './chat';

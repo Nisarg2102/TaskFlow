@@ -1,6 +1,6 @@
 # Security readiness register
 
-SEC-DES-001 is present. Full source §§1–247 has been read; exhaustive schema/API/visual cross-comparison remains pending. Current safeguards include 15–128-character passwords, protected session cookies, 30/15-minute employee/applicant idle timeouts, 12/2-hour absolute lifetimes, five-minute recent reauthentication, no polling activity extension, PostgreSQL rate counters and separate worker/recovery identities.
+SEC-DES-001 is present. Full source §§1–247 has been read; exhaustive schema/API/visual cross-comparison remains pending. Current safeguards include 8–128-character passwords, protected session cookies, 30/15-minute employee/applicant idle timeouts, 12/2-hour absolute lifetimes, five-minute recent reauthentication, no polling activity extension, PostgreSQL rate counters and separate worker/recovery identities.
 
 Verify parameter approval and current corrections before implementation. Argon2id parameters are a selected initial baseline requiring deployment-equivalent benchmarks. Remote compromised-password screening permits a suitable local dataset fallback; new password establishment fails closed if neither is available. No security tests, vulnerability audit or compliance certification has been performed.
 
@@ -39,3 +39,54 @@ Secure linking is required by Registration Exceptional §§15–16 and Technolog
 ## SEC-REC-02 — password-change & recovery-reset journal integration (Resolved locally — 09 December 2026)
 
 Integrated `RecoveryJournalCoordinator.executeProtectedOperation` (`recordType: 'SECURITY_STATE_CHANGE'`) into both `ProfileService.changeOwnPassword` (`PRO-03`) and `RecoveryService.resetPassword` (`REC-03`). Both paths prepare non-secret intent digests before mutating `password_credentials`, revoke active sessions transactionally, fail closed (`503`) before mutating local state on prepare failure, and preserve committed local password/revocation safely if external finalization is pending. Verified via new unit tests in `apps/api/test/batch06-security.spec.ts` (`28/28` API Jest tests passing). Production deployment still requires binding a durable external `RecoveryJournalPort` (`Stage 16`; `RecoveryJournalCoordinator` fails closed in `NODE_ENV=production` otherwise).
+
+## CR-002 resource authorization
+
+The BATCH-03 participant-only read rule above is superseded by approved CR-002 §6. Task access permits reading current and historical queries. Interaction still requires authorized participation and an eligible task/relationship state. After transfer, a former assignee needs independent task access. Notifications continue to omit message content. The assignment matrix, transfer failures, query permissions and post-transfer access are exercised in the API and PostgreSQL regression suites.
+
+## AUTH-004 — Owner decision of 12 December 2026
+
+Require explicit intent, successful local credential verification, a verified Google identity and explicit confirmation. Email equality alone grants no access. Bind to the authenticated account and session, enforce identity uniqueness, reject replay and apply the same security journal guarantees for every role. Preserve existing session scope. The exact proof, continuation, session and notification contracts remain pending. Protected roles are included. No delegated linking or unlinking.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+Require local password reauthentication within five minutes through confirmation. Bind the single-use attempt to session, account, version, proof, state, nonce and PKCE. Protect sensitive context with encryption. Validate signature, issuer, audience, expiry, nonce and matching verified email. Enforce provider subject and account uniqueness under transaction locks. Reject stale, revoked, replayed and restricted sessions. Prepare the independent journal before mutation. Atomically associate the identity, advance account version, revoke prior sessions, issue a replacement within the original lifetime and scope, and queue one owner-only Account Security notification and one email via the outbox. Finalize after commit. For HTTP 202 use GET /api/v1/operations/{operationId} to reconcile the journal using the committed receipt without repeating association.
+
+
+## Profile password change — 12 December 2026
+
+Owner amendment applies to the original app only. All four employee roles with a local credential verify a six-digit account email OTP before choosing and confirming a new password. No current password prompt. Reuse the existing password recovery challenge infrastructure with a distinct profile scope bound to account, session, email, account version and credential timestamp. Consume the five-minute proof once. Preserve session revocation, journal, password screening, security notifications and email. This makes access to the signed-in session and mailbox sufficient for password change. Google linking, other reauthentication and isolated demo rules remain unchanged.
+
+### REG-PRIV-001 · Resolved by owner approval · 15 December 2026
+
+The owner explicitly accepted public account status disclosure for REG-01 only. This supersedes the earlier generic registration feedback requirement. POST /api/v1/registration/email/otp returns HTTP 200 for valid requests within limits. A new address receives accepted=true with expiresInSeconds and resendCooldownSeconds after the OTP is queued. The demo uses local mail only. Existing addresses receive accepted=false with status ACTIVE (sign in), PENDING (await review) or REJECTED (sign in to reapply). No new code is issued for these addresses. Never include identity, role or rejection remarks in the public result.
+
+Anyone entering an address can now discover its account state. Preserve rate limits, CSRF checks, normalized email matching, OTP proof and registration approval. Password recovery and profile verification retain their existing response contracts.
+
+## CR-003 · Assignee transfer authority · 15 December 2026
+
+Task visibility does not confer transfer permission. Only active personal assignees can transfer. Match the locked sender role to the session and apply destination exclusions under lock. Recalculate access after transfer.
+
+## CR-004 · 17 December 2026
+
+CR-004 §§5–6, 14–25. Global employee guard and CSRF plus explicit active-account checks, tab binding, ordered row locks and parameterized pair queries. Only incoming visible IDs may be marked read. No emails or task-derived privileges. Polling cannot refresh idle time. No-store and account-scoped in-memory cache with expiry. Rate limits 40 sends and 300 other requests per account per minute. No content or participant pair logged. Access by host and database operators remains a deployment concern.
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+CR-005 §§5–7, 26–28. Owner-only bulk reads and writes, no administrator override. Non-owner rows omitted. Writes validate role, status, relationship and version under lock. No shared task response contains reminders. No email or chat. New worker function uses fixed search path and denies PUBLIC execution. See security current requirements.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+CR006-A resolved. Enforce current-owner identity on locked tasks, expected versions, strict transfer body in both controller and transaction, existing CSRF, task visibility and destination authorization. Only worker runtime role gets dispatch function execution. Recheck eligibility and omit inaccessible task details. No delivery by email or external channels.
+
+## Stages 5–8 · 21 December 2026 · Local verification
+
+CR-006 migration deployed locally on original and demo. All 27 pre-existing application tables matched immediately after deployment in each database. This supersedes earlier local rollout and 100-session blockers. [Test register](TEST_REGISTER.md#expanded-full-stack-and-capacity-evidence) records 500-account results on both builds. The standard build now uses the demo's Webpack option because the default Turbopack build could not bind its helper port. No runtime security controls relaxed. Patched transitive Effect, glob and minimatch via pnpm overrides. Full audit clean. Build, lint, types, boundary check and final 20 public browser checks passed.
+
+Real accounts untouched by login tests per owner. Original web and API tested locally without starting the original email worker. Demo uses its development mail sink. Live Google consent and external delivery remain deferred. Production hardening, hosting, recovery drill and client sign-off remain separate. No new business conflict.
+
+## Stages 5–8 · Isolated browser and security retest · 22 December 2026
+
+Original and rebuilt demo passed the local scenarios described in the [test register](TEST_REGISTER.md#isolated-rendering-and-security-retest). [Aggregated results](stage8-render-results.json). The 100 sessions per build included four rendered Chromium sessions and 96 background clients. Real accounts, live Google consent and external mail remained excluded. Independent assessment and hosted security checks remain open. No new business conflict, production rollout, schema or API change.

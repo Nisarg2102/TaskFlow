@@ -8,6 +8,8 @@ import {
   createTaskRequestSchema,
   cursorPaginationSchema,
   openTaskRequestSchema,
+  transferTaskRequestSchema,
+  type TransferTaskRequest,
   reassignTaskRequestSchema,
   recoverTaskRequestSchema,
   rejectCompletionRequestSchema,
@@ -85,6 +87,7 @@ export async function fetchActiveTasks(
       view: 'active',
       search: query.search || undefined,
       status: query.status,
+      deadline: query.deadline,
       priority: query.priority,
       ownership: query.ownership ?? 'ALL',
       assignerId: query.assignerId,
@@ -118,6 +121,7 @@ export async function fetchCompletedTasks(
       taskDateTo: query.taskDateTo || undefined,
       completedFrom: query.completedFrom || undefined,
       completedTo: query.completedTo || undefined,
+      deadline: query.deadline,
       priority: query.priority,
       limit: query.limit ?? 25,
       cursor: query.cursor || undefined,
@@ -154,6 +158,7 @@ export async function fetchMyTasks(
     query: {
       search: query.search || undefined,
       status: query.status,
+      deadline: query.deadline,
       priority: query.priority,
       entityName: query.entityName || undefined,
       sort: query.sort ?? 'createdAtDesc',
@@ -349,4 +354,42 @@ export async function deleteTask(
     idempotent: true,
     idempotencyKey,
   });
+}
+
+export async function fetchTransferCandidates(
+  client: ApiClient,
+  taskId: string,
+) {
+  const response = await client.get(`/tasks/${taskId}/transfer-candidates`, {
+    responseSchema: z.object({
+      items: z.array(
+        z.object({
+          id: z.string(),
+          fullName: z.string(),
+          email: z.string(),
+          role: z.string(),
+        }),
+      ),
+    }),
+  });
+  return response.data;
+}
+
+export async function transferTask(
+  client: ApiClient,
+  taskId: string,
+  input: TransferTaskRequest,
+  idempotencyKey: string,
+) {
+  await ensureCsrfToken(client);
+  const response = await client.post(
+    `/tasks/${taskId}/transfer`,
+    transferTaskRequestSchema.parse(input),
+    {
+      idempotent: true,
+      idempotencyKey,
+      responseSchema: z.object({ transferred: z.literal(true) }),
+    },
+  );
+  return response.data;
 }

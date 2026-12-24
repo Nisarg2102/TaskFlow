@@ -2,6 +2,8 @@ import {
   emailChangeVerifiedResponseSchema,
   otpDispatchResponseSchema,
   passwordChangeResponseSchema,
+  passwordOtpDispatchSchema,
+  passwordOtpVerifiedSchema,
   pendingEmailChangeSchema,
   profileResponseSchema,
   type ChangePasswordRequest,
@@ -85,4 +87,29 @@ export async function verifyMyEmailChange(
     { responseSchema: emailChangeVerifiedResponseSchema },
   );
   return response.data;
+}
+
+export async function sendPasswordOtp(client: ApiClient) {
+  await ensureCsrfToken(client);
+  return (
+    await client.post(
+      '/profile/password/otp',
+      {},
+      { responseSchema: passwordOtpDispatchSchema },
+    )
+  ).data;
+}
+export async function verifyPasswordOtp(
+  client: ApiClient,
+  challengeId: string,
+  otp: string,
+) {
+  await ensureCsrfToken(client);
+  return (
+    await client.post(
+      '/profile/password/verify',
+      { challengeId, otp },
+      { responseSchema: passwordOtpVerifiedSchema },
+    )
+  ).data;
 }

@@ -3,7 +3,6 @@ import { Button } from '../ui/button';
 export function ErrorState({
   title = 'Unable to load this section',
   message,
-  requestId,
   onRetry,
 }: {
   readonly title?: string;
@@ -19,11 +18,6 @@ export function ErrorState({
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold text-red-900">{title}</h2>
         <p className="text-sm text-red-800">{message}</p>
-        {requestId ? (
-          <p className="font-mono text-xs text-red-700">
-            Reference ID: {requestId}
-          </p>
-        ) : null}
       </div>
       {onRetry ? (
         <div>

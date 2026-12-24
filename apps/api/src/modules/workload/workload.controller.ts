@@ -1,5 +1,10 @@
-import { Controller, Get, Inject, Param } from '@nestjs/common';
-import { resourceIdSchema } from '@tasky/contracts';
+import { Controller, Get, Inject, Query, Param } from '@nestjs/common';
+import { SchemaValidationPipe } from '../../common/pipes/schema-validation.pipe';
+import {
+  dashboardFilterQuerySchema,
+  type DashboardFilterQuery,
+  resourceIdSchema,
+} from '@tasky/contracts';
 import { CurrentAccount } from '../../common/decorators/current-account.decorator';
 import { RequiredSessionScope } from '../../common/decorators/session-scope.decorator';
 import { InvalidIdentifierError } from '../../common/errors';
@@ -15,19 +20,29 @@ export class WorkloadController {
   ) {}
 
   @Get()
-  listWorkload(@CurrentAccount() actor: AuthenticatedActor) {
-    return this.workloadService.listWorkload(actor);
+  listWorkload(
+    @CurrentAccount() actor: AuthenticatedActor,
+    @Query(new SchemaValidationPipe(dashboardFilterQuerySchema))
+    query: DashboardFilterQuery,
+  ) {
+    return this.workloadService.listWorkload(actor, query);
   }
 
   @Get(':employeeId')
   getIndividualWorkload(
     @CurrentAccount() actor: AuthenticatedActor,
     @Param('employeeId') employeeId: string,
+    @Query(new SchemaValidationPipe(dashboardFilterQuerySchema))
+    query: DashboardFilterQuery,
   ) {
     const parsed = resourceIdSchema.safeParse(employeeId);
     if (!parsed.success) {
       throw new InvalidIdentifierError();
     }
-    return this.workloadService.getIndividualWorkload(actor, parsed.data);
+    return this.workloadService.getIndividualWorkload(
+      actor,
+      parsed.data,
+      query,
+    );
   }
 }

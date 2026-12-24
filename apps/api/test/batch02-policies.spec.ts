@@ -20,7 +20,7 @@ describe('BATCH-02 backend policies and security services', () => {
     const service = new PasswordPolicyService(crypto, security);
 
     await expect(
-      service.validateAndScreenNewPassword('short-pass'),
+      service.validateAndScreenNewPassword('short7!'),
     ).rejects.toThrow();
 
     await expect(

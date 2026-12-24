@@ -298,6 +298,7 @@ describe('BATCH-06 Security Boundaries, Least-Privilege DB Roles, SQLi Resilienc
 
       const apiP95 = percentile95(apiLatencies);
       const dashP95 = percentile95(dashLatencies);
+      console.info('50 concurrent requests · p95 (ms)', { apiP95, dashP95 });
       expect(apiP95).toBeLessThan(500);
       expect(dashP95).toBeLessThan(1000);
 

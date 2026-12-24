@@ -194,3 +194,169 @@ BATCH-06 (`CD-24` through `CD-25`) is COMPLETE locally:
 See BATCH_07_ACCEPTANCE.md for the client demonstration plan, release blockers and current scope of API/DB reconciliation. See TEST_REGISTER.md for actual local results. The owner authorized verification. Production and client acceptance remain pending.
 
 CD-27 observed all 89 registered method/path pairs across local regression evidence. The public entry point now routes through the session-aware dashboard. The 22 database tests, 26 frontend tests and 14 browser tests passed. Release remains on hold for SEC-REC-02, the AUTH-004 contract and the remaining acceptance gates.
+
+## Profile verification — 10 December 2026
+
+The profile tab redesign passed the frontend suite and a Webpack production build after correcting Google return feedback. Live browser acceptance for this change remains pending.
+
+### Application startup and Google branding — 11 December 2026
+
+The root layout now displays a 1.8-second maroon startup screen once per full document load. Sign-in, registration and reauthentication use the shared Google logo.
+
+### Identifier display and completion feedback — 11 December 2026
+
+Applicant and staff identifier display and completion feedback have been updated per owner feedback.
+
+## CR-002 implementation — in progress
+
+Member generation and management, broader query reads, transfer and role-change ownership preservation have implementation in the working tree. Transfer migrations have been tested only on isolated PostgreSQL. Deletion successor implementation and end-to-end verification are underway. Do not classify CR-002 as complete until the outstanding acceptance coverage and data preservation checks pass.
+
+## CR-002 verification update — 11 December 2026
+
+The role/viewport browser suite tests live revision polling and dashboard cache refresh. The transfer scenario independently observes the new assignment in an already open Member task list. The UI now labels query and reply text as visible to task viewers. The transfer confirmation identifies both employees, the task and the status reset. The reference index links each workflow to its responsive captures. See TEST_REGISTER.md for execution results and scope.
+
+### CR-002 local acceptance — 11 December 2026
+
+Local automated verification passed 219 unique tests across 168 unit/component/API/worker checks, 30 isolated PostgreSQL tests and 21 Chromium cases. The expanded full-stack spec rerun passed both cases. The 39 responsive references and 12 dashboard synchronization checks are indexed in [visual references](../../stitch_tasky/CURRENT_REQUIREMENTS.md) and [test evidence](TEST_REGISTER.md). All five CR-002 owner decisions are resolved in the conflict register. Historical source files are retained with an approved amendment crosswalk. The production frontend compiled with webpack after a Turbopack permission error. A concurrent latency miss passed on serial rerun with identical thresholds. The migration evidence covers disposable databases. Deployment, client sign-off and Stage 16 infrastructure remain separate release decisions.
+
+
+## Employee Management View correction
+
+The directory now indicates loading and scrolls to the focused employee details. A failed request clears the stale selection and retries the same employee. The populated demo browser check passed at 1440, 768 and 390 pixels. Both isolated full-stack cases passed, including Admin view, Head mobile retry and repeat selection. Frontend tests passed 58/58, along with targeted ESLint, web typecheck and production webpack build. The demo entry point is http://127.0.0.1:3010/employee-management.
+
+
+### 12 December 2026 · Live validation — Testing
+
+[Report and remaining coverage](live-validation/REPORT.md) · [Register](live-validation/register.json). Latest checks passed 286/286 including the Admin retry. Final E2E 21/21, dashboard 6/6, account controls 4/4, unit 168/168 and database 30/30. Demo CR-002 migrations deployed. Resume with remaining control and workflow coverage. Recount active and urgent demo tasks before repeating dashboard tests.
+
+## 12 December 2026 · Personal dashboard and Organization Tasks
+
+Implemented DASH-20261212-01. Dashboard counts active tasks involving the current account once. The active Task Log shows status and priority totals across all filtered pages. Existing role permissions govern both views. No database migration. See [dashboard screenshots](demo-screenshots/) and [API changes](API_CONTRACT_REGISTER.md).
+
+### Member Task Log · 12 December 2026
+
+Removed the organization summary and pagination total for Members. Chromium verified all four role views, Member history and ownership selection. Web tests passed 58/58, TypeScript and targeted lint passed.
+
+### Task Log filters · 12 December 2026
+
+Dashboard-style search stays inside Active Tasks and Completed History. Filters opens the existing controls for that tab. Chromium verified search, priority selection, reopening, reset and Escape on both tabs for all four roles, including Member at 390px. Web tests passed 58/58. Type checking and targeted lint passed.
+
+### Member personal workload · 12 December 2026
+
+Overview uses the shared task metrics below assignment lists for personal incoming work. Chromium verified six counts, status sum, 390px layout and Inspect. Web tests, type checking and targeted lint passed.
+
+## 12 December 2026 — Member dashboard
+
+Moved personal workload from Overview to My Workload. Status and priority charts cover active tasks assigned to the signed-in Member. Management views and API contracts are unchanged. Web tests passed (58/58), typecheck and targeted ESLint passed. Chromium verified tab navigation, 13 active tasks, Inspect and layout at 390px.
+
+## 12 December 2026 — Management workload and active Task Log
+
+Updated Workload filters, list and detail, active task list, counts and read permissions. Passed 41 API tests, 58 web tests and 11 isolated PostgreSQL integration tests (batch03-flows and batch05-flows). Supertest required localhost permission. API build, web typecheck and targeted ESLint passed.
+
+## 12 December 2026 — Log filters and Head dashboard
+
+Admin retains the employee summary. Head keeps the registration shortcut only. My Tasks uses shared LogSearch with status, entity, priority and sort. Request Log opens on Pending and offers status and role filters. Reset clears filters while preserving search. Web Vitest 59 passed, typecheck and targeted ESLint passed. Playwright tests/demo/log-filters.spec.ts passed both local Admin and Head cases after targeting the Review requests link. No permission or data changes.
+
+12 December 2026 update — Admin also drops the Registrations & Active Employees summary and its two fetches. Registration Requests remains. Web tests 59 passed, Admin demo Playwright passed, typecheck and targeted lint passed.
+
+12 December 2026 — Shared dashboard entity names use black in assignment queues, query reply links and workload details. Web tests 59 passed, targeted ESLint and typecheck passed.
+
+## 12 December 2026 — Original development database alignment
+
+Owner authorized tasky_dev migration. Restored private backup in isolated PostgreSQL 18, rehearsed CR-002 member transfer and transfer integrity, then ran Prisma migrate deploy and status on port 5433. All 25 application tables matched the migrated backup. Both local databases matched all six migration checksums and app definitions after accounting for pg_trgm 1.6 in public (dev) versus app (demo) and separate migration ledgers. Read-only shared service checks passed for all four roles in both databases for overview, distributions, task listing/search and workload list/detail. No live write workflows exercised. Temporary rehearsal instance removed. Demo data remained separate.
+
+## AUTH-004 — Owner decision of 12 December 2026
+
+Eligibility approved for all four roles. Linking UI and API await technical approval. Passed 6/6 PostgreSQL 18 integration cases via `pnpm test:database tests/database/batch05-flows.test.ts tests/database/batch02-flows.test.ts` and targeted ESLint. Four role cases reject email-only sign-in, then seed a test binding and verify Google and password sessions, unchanged password hash, role, protected flag, account ID and account count. Provider simulated. No live association created.
+
+## AUTH-004 — 12 December 2026
+
+AUTH-004 implemented locally for all four roles. The approved contract in GOOGLE_LINKING_PROPOSAL.md supersedes previous pending entries. Both local databases migrated with 25 original table digests unchanged. Demo login on 3010 and API readiness on 3011 returned HTTP 200. Live Google verification is deferred by owner. Independent journal recovery requires Stage 16 infrastructure. See TEST_REGISTER.md.
+
+## Demo Google entry points — 12 December 2026
+
+Reproduced HTTP 503 on demo port 3010. Demo login, registration and profile now explain Google is unavailable. Normal localhost:3000 login returned 200 and Google start redirected to accounts.google.com with the correct callback. No live consent tested. Web tests passed 60/60 after waiting for the filtered workload request before inspecting a row. Changed-file lint and web typecheck passed.
+
+## Original profile password change — 12 December 2026
+
+OTP first for local credential owners. Demo retains current-password verification. See API §62. No migration. API 51, contracts 42, web 60, worker 6 tests passed. Isolated batch02-flows PostgreSQL scenario passed, including rejected unverified change, incorrect OTP, replay, confirmation mismatch and final session revocation. Builds, web typecheck and scoped lint passed. Both local profile routes and API readiness returned 200, anonymous OTP returned 401. Original Resend worker started with owner permission. Provider accepted both queued security notices. No live password change or inbox receipt tested.
+
+## Email sender display name — 12 December 2026
+
+Resend uses TaskFlow with the existing configured address. Original worker restarted. Six worker tests, build and targeted lint passed. Mock request checked the From field and unchanged subject. No external test message sent.
+
+## Client demonstration review · 14 December 2026
+
+[Offline checklist and 57 screenshots](live-validation/Client-demo-2026-12-14.html). 46 distinct Chromium scenarios passed after two Admin reruns. 243 nested navigation assertions and 16 assignment pairs are included. 34/35 PostgreSQL tests passed initially. API p95 517 ms exceeded the 500 ms threshold in parallel. All three security/performance tests passed on separate rerun. Full-stack tests regenerated CR-002 captures. Temporary Playwright copies in /private/tmp/tfshow used isolated output paths, longer assertions on recheck and one extra task edit test. The two legacy fixed-count workflows were covered in parts by the other suites. The selected plan title lacked the original body. Real Google consent, real delivery and production recovery remain outside this run. Demo has 12 additional tasks, including 11 QA matrix assignments. No reset.
+
+## 14 December 2026 · Admin navigation and API latency
+
+Both Admin workflows passed four consecutive runs at the original limits. The final 50-request burst measured API p95 316.2 ms (limit 500 ms) and dashboard p95 316.9 ms (limit 1,000 ms), with no failed requests. Demo prebuild replaces on-demand webpack compilation. Notification counts use one snapshot and Admin/Member workloads skip unused assignee role joins. No permissions, schemas or limits changed. Admin browser pairs took 13.3, 13.6, 13.4 and 11.0 seconds. Used copies of tests/demo/dashboard.spec.ts and live-validation.spec.ts with isolated output paths and playwright.demo.config.ts timeouts. The initial combined run included pnpm test:database --maxWorkers=2 (35/35) and API Jest (51/51). Three more focused PostgreSQL benchmark runs passed alongside Chromium. Demo guards 5/5. No production capacity claim.
+
+### 14 December 2026 — Owner walkthrough reconciliation
+
+See [the itemized walkthrough](live-validation/Client-demo-2026-12-14.html). 163 bullets across 15 sections, classified by strongest available evidence (123 browser, 24 integration or stored events, 16 incomplete). Counts include prior runs. New Playwright checks in temporary fast/client.spec.ts (2/2), coverage.spec.ts (4/4 after correcting nested text lookup, plus priority drill-down 1/1). One additional completed ABC Industries task retained in demo. Production-mode isolated batch07-fullstack-integration.spec.ts -g 'executes end-to-end' passed 1/1 with independent metrics observer. Physical restore and WAL check passed 1 selected, API batch06-security.spec.ts 4/4. No live delivery or Google consent by owner decision. Review partial items in report before sign-off. Stage 16 production recovery remains pending.
+
+### 14 December 2026 — Local walkthrough follow-up
+
+All 16 outstanding items have local evidence, 5 browser and 11 contract/API/database. [Updated report](live-validation/Client-demo-2026-12-14.html) totals 128 browser and 35 other automated items across 15 sections, including earlier evidence. The 35 are not full browser rehearsals. Live email, real Google consent, production recovery and human acceptance remain outside this result.
+
+The production-build Playwright batch07-fullstack-integration cross-role test passed in 2.8 minutes with blank assignee feedback, priority persistence, ID/title/entity lookup and synchronized dual workload changes. The temporary finish.spec.ts checked all 49 demo rankings both ways and the corrected assignee prompt after demo restart. Initial selector ambiguity resolved by scoping to the ranking region. PostgreSQL batch02/03/04 tests passed 14/14 after correcting test field names, current version and workload baseline. Tests cover notification inboxes, demotion, reassignment counts, query continuity, unassigned review and queue totals. Web 60/60 and contracts 42/42 passed. Web typecheck, targeted ESLint, diff checks and both web builds passed. No permission, API or migration changes.
+
+### Password visibility controls
+Shared Input toggles password masking on login, registration, reset and reauthentication. Profile retains existing controls. Web tests 64/64, ESLint, Next webpack build and isolated Chromium login toggle (click and Enter with simulated signed-out API) passed. Restart prebuilt demos to apply. No API or database change.
+
+### 15 December 2026 — Registration feedback
+REG-PRIV-001 pending owner decision. Public conditional OTP guidance, demo mail warning and signed-in pending, rejected and approved messages in registration-flow.tsx and applicant-status-view.tsx. No API or database changes. Frontend Vitest 69/69 including five registration-feedback.test.tsx cases. Scoped ESLint and web typecheck passed. Existing prebuilt servers have not been refreshed.
+
+### REG-PRIV-001 · Owner-approved public feedback · 15 December 2026
+Supersedes earlier pending entry. Changed registration-only contract, service and form. Browser checked all four outcomes on isolated demo and loaded original registration. Web 72/72, API 51/51, contracts 42/42, disposable PostgreSQL registration workflow 1/1 passed. Existing addresses created no additional OTP records. Both local apps rebuilt and restarted. No live inbox test or migrations.
+
+## 15 December 2026 · CR-003 complete locally
+
+TRANSFER-003 resolved by owner decision. Shared policy, API, dialog, role history and migration 20261215150000_cr003_transfer_roles verified. Local tasky_dev and tasky_demo retained 1 and 428 tasks respectively across migration without reseeding. Both had zero prior employee transfers. Local login and CSRF checks passed on ports 3000 and 3010. TEST_REGISTER records 205 unit/service, 36 database and 22 Playwright passes. No outstanding CR-003 blocker. No production deployment.
+
+## 17 December 2026 · CR-004
+
+Implemented and verified locally in original and demo. 214 unit/service, 36 database and 23 browser tests passed. Both routers match 101 operations. Both temporary cleanup jobs reported zero backlog. Start temporary storage with pnpm chat:up before launching the API, worker and demo. No business data reset or migration. See [implementation evidence](cr004/README.md) and [test register](TEST_REGISTER.md). Production remains gated by CHAT-INFRA-004 and sustained hosted verification.
+
+
+## CR-005 · 18 December 2026
+
+CR-005 implemented and locally exercised on both builds. See TEST_REGISTER.md for the isolated 24-test regression suite, targeted reruns, migration and performance evidence. Production acceptance pending Stage 16 recovery, worker availability and latency verification.
+
+
+## Compact task creation acknowledgement · 18 December 2026
+
+Shared compact success banner implemented and locally verified on all four roles. No workflow or data contract conflicts identified.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+CR006-01 through 03 implemented. CR006-04 local checks passed except the 500 ms end-to-end performance target. See [results and remaining release checks](cr006/README.md). Existing local and demo databases have not been migrated. Deploy the additive migration before using the new build. Do not resume dispatch on restored copies until independent reconciliation. Next verify sustained capacity and Stage 16 recovery.
+
+## CR-006 · Task list latency retest
+
+Streaming task routes and session-scoped pending read batching passed the [local latency check](cr006/README.md#task-list-latency-retest) in three bursts of 100 requests across five sessions. End-to-end p95 was 382.3, 452.3 and 400.0 ms against the unchanged 500 ms limit. This closes the local 530 ms miss. Production capacity remains unverified.
+
+## Stages 5–8 · 21 December 2026 · Local verification
+
+CR-006 migration deployed locally on original and demo. All 27 pre-existing application tables matched immediately after deployment in each database. This supersedes earlier local rollout and 100-session blockers. [Test register](TEST_REGISTER.md#expanded-full-stack-and-capacity-evidence) records 500-account results on both builds. The standard build now uses the demo's Webpack option because the default Turbopack build could not bind its helper port. No runtime security controls relaxed. Patched transitive Effect, glob and minimatch via pnpm overrides. Full audit clean. Build, lint, types, boundary check and final 20 public browser checks passed.
+
+Real accounts untouched by login tests per owner. Original web and API tested locally without starting the original email worker. Demo uses its development mail sink. Live Google consent and external delivery remain deferred. Production hardening, hosting, recovery drill and client sign-off remain separate. No new business conflict.
+
+## Stage 8 endurance · 22 December 2026
+
+Both web builds passed the isolated fixed-rate test with 500 accounts, 100 authenticated clients, 108,000 successful writes over 10,810 seconds each. [Measurements](endurance-results.json) and [scope](TEST_REGISTER.md#endurance-method-and-limitations). No production deployment, migration or use of real accounts. No new requirements conflict. Earlier variable-rate latency failure remains distinct. No certification of spike capacity or production hosting.
+
+## 22 December 2026 · Variable-rate endurance retest
+
+Both isolated builds passed with 100 concurrent authenticated users each. Each processed 108,000 writes and verified 13,500 completed tasks. Highest operation p95 was 108.44 ms on original and 105.07 ms on demo against 500 ms. [Measurements](variable-rate-results.json). See [scope](TEST_REGISTER.md#22-december-2026--variable-rate-endurance-retest). Local HTTP measurements exclude browser rendering and production hosting.
+
+## Stages 5–8 · Isolated browser and security retest · 22 December 2026
+
+Original and rebuilt demo passed the local scenarios described in the [test register](TEST_REGISTER.md#isolated-rendering-and-security-retest). [Aggregated results](stage8-render-results.json). The 100 sessions per build included four rendered Chromium sessions and 96 background clients. Real accounts, live Google consent and external mail remained excluded. Independent assessment and hosted security checks remain open. No new business conflict, production rollout, schema or API change.
+
+## Stage 16 · Planning complete
+
+[Stage 16 planning](../operations/STAGE_16_GAP_REPORT.md) closed. Implementation, configuration, hosted verification and release remain separate and incomplete.

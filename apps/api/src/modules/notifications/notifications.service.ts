@@ -30,6 +30,7 @@ interface NotificationCursorPayload {
 }
 
 type NotificationWithEffects = Notification & {
+  destinationTask?: { entityName: string; title: string } | null;
   effectTasks: Array<{ taskId: string }>;
 };
 
@@ -102,6 +103,7 @@ export class NotificationsService {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
       include: {
+        destinationTask: { select: { entityName: true, title: true } },
         effectTasks: { select: { taskId: true } },
       },
     });
@@ -133,15 +135,13 @@ export class NotificationsService {
 
   async getSummary(actor: AuthenticatedActor): Promise<NotificationSummary> {
     const readClient = this.database.getReadClient();
-    const [totalCount, unreadCount] = await Promise.all([
-      readClient.notification.count({
-        where: { recipientAccountId: actor.accountId },
-      }),
-      readClient.notification.count({
-        where: { recipientAccountId: actor.accountId, readAt: null },
-      }),
-    ]);
-
+    // COUNT(read_at) excludes nulls. Both totals come from the same snapshot.
+    const counts = await readClient.notification.count({
+      where: { recipientAccountId: actor.accountId },
+      select: { _all: true, readAt: true },
+    });
+    const totalCount = counts._all;
+    const unreadCount = totalCount - counts.readAt;
     return { totalCount, unreadCount };
   }
 
@@ -153,6 +153,7 @@ export class NotificationsService {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 5,
       include: {
+        destinationTask: { select: { entityName: true, title: true } },
         effectTasks: { select: { taskId: true } },
       },
     });
@@ -204,7 +205,10 @@ export class NotificationsService {
 
       return ctx.tx.notification.findUniqueOrThrow({
         where: { id: row.id },
-        include: { effectTasks: { select: { taskId: true } } },
+        include: {
+          destinationTask: { select: { entityName: true, title: true } },
+          effectTasks: { select: { taskId: true } },
+        },
       });
     });
 
@@ -315,7 +319,10 @@ export class NotificationsService {
   ): Promise<NotificationDestinationResponse> {
     const row = await this.database.getReadClient().notification.findUnique({
       where: { id: notificationId },
-      include: { effectTasks: { select: { taskId: true } } },
+      include: {
+        destinationTask: { select: { entityName: true, title: true } },
+        effectTasks: { select: { taskId: true } },
+      },
     });
 
     if (!row || row.recipientAccountId !== actor.accountId) {
@@ -390,22 +397,11 @@ export class NotificationsService {
         select: {
           id: true,
           taskId: true,
-          assignmentRelationship: {
-            select: { assignerId: true, employeeId: true },
-          },
         },
       });
       if (!query) return unavailable;
-      const [taskVisible, isParticipant] = await Promise.all([
-        this.isTaskVisible(actor, query.taskId),
-        Promise.resolve(
-          this.queriesPolicy.isRelationshipParticipant(
-            actor,
-            query.assignmentRelationship,
-          ),
-        ),
-      ]);
-      return taskVisible && isParticipant
+      const taskVisible = await this.isTaskVisible(actor, query.taskId);
+      return taskVisible
         ? {
             available: true,
             type: 'QUERY',
@@ -542,7 +538,18 @@ export class NotificationsService {
       eventType: row.eventType,
       category: row.category,
       title: row.title,
-      summary: row.summary,
+      summary:
+        row.eventType.startsWith('DEADLINE_') && !hasAvailableDestination
+          ? 'Task no longer available.'
+          : row.eventType === 'PERSONAL_TASK_REMINDER' &&
+              hasAvailableDestination &&
+              row.destinationTask
+            ? [
+                row.summary,
+                row.destinationTask.entityName,
+                row.destinationTask.title,
+              ].join(' · ')
+            : row.summary,
       destinationType: row.destinationType,
       affectedCount: row.affectedCount ?? null,
       createdAt: row.createdAt.toISOString(),

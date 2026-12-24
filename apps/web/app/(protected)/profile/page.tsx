@@ -3,7 +3,7 @@ import { ProfileView } from '../../../src/features/profile/profile-view';
 
 export default function ProfilePage() {
   return (
-    <ProtectedRouteShell>
+    <ProtectedRouteShell containerClassName="py-4 sm:py-5">
       <ProfileView />
     </ProtectedRouteShell>
   );

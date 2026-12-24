@@ -100,17 +100,19 @@ export class DashboardService {
       },
       priorityCounts: { normal, urgent },
       ...(role !== 'ADMIN' ? { assignedToMeCount } : {}),
-      ...(role !== 'MEMBER' ? { managedByMeCount } : {}),
+      managedByMeCount,
       unassignedCount,
     };
   }
 
   async getActionRequired(
     actor: AuthenticatedActor,
+    query: DashboardFilterQuery = {},
   ): Promise<DashboardActionRequired> {
+    this.policy.validateFilterQuery(actor, query);
     const readClient = this.database.getReadClient();
     const role = actor.role!;
-    const activeWhere = this.policy.buildActiveVisibilityWhere(actor);
+    const activeWhere = this.policy.buildCommonFilterWhere(actor, query, false);
 
     const [activeTasks, pendingRegistrationsCount, openQueries] =
       await Promise.all([
@@ -131,7 +133,9 @@ export class DashboardService {
         readClient.taskQuery.findMany({
           where: {
             status: 'OPEN',
+            task: activeWhere,
             assignmentRelationship: {
+              closedAt: null,
               OR: [
                 { assignerId: actor.accountId },
                 { employeeId: actor.accountId },
@@ -139,6 +143,7 @@ export class DashboardService {
             },
           },
           select: {
+            task: { select: { id: true, title: true, entityName: true } },
             lastMessageAuthorId: true,
             assignmentRelationship: {
               select: { assignerId: true, employeeId: true },
@@ -180,6 +185,7 @@ export class DashboardService {
       }
     }
 
+    const replyTasks = new Map<string, (typeof openQueries)[number]['task']>();
     let privateQueriesAwaitingReplyCount = 0;
     for (const query of openQueries) {
       if (
@@ -191,6 +197,7 @@ export class DashboardService {
         continue;
       }
       if (query.lastMessageAuthorId !== actor.accountId) {
+        replyTasks.set(query.task.id, query.task);
         privateQueriesAwaitingReplyCount += 1;
       }
     }
@@ -203,6 +210,7 @@ export class DashboardService {
       ...(pendingRegistrationsCount !== undefined
         ? { pendingRegistrationsCount }
         : {}),
+      replyTasks: [...replyTasks.values()],
       privateQueriesAwaitingReplyCount,
       unassignedTasksCount,
     };
@@ -229,6 +237,12 @@ export class DashboardService {
     let completed = 0;
     let normal = 0;
     let urgent = 0;
+    const statusPriority = {
+      ASSIGNED: { normal: 0, urgent: 0 },
+      IN_PROGRESS: { normal: 0, urgent: 0 },
+      UNDER_REVIEW: { normal: 0, urgent: 0 },
+      REOPENED: { normal: 0, urgent: 0 },
+    };
 
     for (const task of tasks) {
       if (task.status === 'COMPLETED') {
@@ -244,8 +258,13 @@ export class DashboardService {
       else if (task.status === 'UNDER_REVIEW') underReview += 1;
       else if (task.status === 'REOPENED') reopened += 1;
 
-      if (task.priority === 'URGENT') urgent += 1;
-      else normal += 1;
+      if (task.priority === 'URGENT') {
+        urgent += 1;
+        statusPriority[task.status].urgent += 1;
+      } else {
+        normal += 1;
+        statusPriority[task.status].normal += 1;
+      }
     }
 
     const statusDistribution = [
@@ -267,6 +286,20 @@ export class DashboardService {
       priorityDistribution: [
         { key: 'NORMAL', label: 'Normal', count: normal },
         { key: 'URGENT', label: 'Urgent', count: urgent },
+      ],
+      statusPriorityDistribution: [
+        { key: 'ASSIGNED', label: 'Assigned', ...statusPriority.ASSIGNED },
+        {
+          key: 'IN_PROGRESS',
+          label: 'In Progress',
+          ...statusPriority.IN_PROGRESS,
+        },
+        {
+          key: 'UNDER_REVIEW',
+          label: 'Under Review',
+          ...statusPriority.UNDER_REVIEW,
+        },
+        { key: 'REOPENED', label: 'Reopened', ...statusPriority.REOPENED },
       ],
     };
   }
@@ -396,7 +429,7 @@ export class DashboardService {
           myPendingSubmissionsCount += 1;
         }
       }
-      if (isManaged && actor.role !== 'MEMBER') {
+      if (isManaged) {
         managedByMeUnfinishedCount += 1;
         if (task.status === 'UNDER_REVIEW') {
           awaitingMyReviewCount += 1;
@@ -459,20 +492,13 @@ export class DashboardService {
     const readClient = this.database.getReadClient();
     const role = actor.role!;
 
-    const pendingWhere =
-      role === 'MEMBER'
-        ? {
-            status: 'PENDING' as const,
-            submittedById: actor.accountId,
-            task: { status: 'UNDER_REVIEW' as const },
-          }
-        : {
-            status: 'PENDING' as const,
-            task: {
-              status: 'UNDER_REVIEW' as const,
-              currentAssignerId: actor.accountId,
-            },
-          };
+    const pendingWhere = {
+      status: 'PENDING' as const,
+      task: {
+        status: 'UNDER_REVIEW' as const,
+        currentAssignerId: actor.accountId,
+      },
+    };
 
     const [pendingVerificationCount, pendingRows] = await Promise.all([
       readClient.completionSubmission.count({ where: pendingWhere }),
@@ -654,15 +680,8 @@ export class DashboardService {
         message: 'Recently Assigned to Me is not applicable to Admin accounts.',
       });
     }
-    if (query.scope === 'assigned-by-me' && role === 'MEMBER') {
-      throw new DomainError({
-        code: 'VALIDATION_FAILED',
-        message:
-          'Recently Assigned by Me is not applicable to Member accounts.',
-      });
-    }
-
-    const activeWhere = this.policy.buildActiveVisibilityWhere(actor);
+    this.policy.validateFilterQuery(actor, query);
+    const activeWhere = this.policy.buildCommonFilterWhere(actor, query, false);
 
     if (query.scope === 'assigned-to-me') {
       const rows = await readClient.task.findMany({
@@ -957,7 +976,7 @@ export class DashboardService {
         taskId: q.task.id,
         readableTaskId: q.task.readableTaskId,
         entityName: q.task.entityName,
-        summary: `Private query update on ${q.task.readableTaskId} (${q.task.entityName})`,
+        summary: `Query update on ${q.task.readableTaskId} (${q.task.entityName})`,
         occurredAt: q.lastMessageAt,
       });
     }
@@ -995,7 +1014,12 @@ export class DashboardService {
       {
         totalTasks: number;
         unfinishedTasks: number;
+        normalCount: number;
         urgentCount: number;
+        assignedCount: number;
+        inProgressCount: number;
+        underReviewCount: number;
+        reopenedCount: number;
         completedCount: number;
       }
     >();
@@ -1009,7 +1033,12 @@ export class DashboardService {
         bucket = {
           totalTasks: 0,
           unfinishedTasks: 0,
+          normalCount: 0,
           urgentCount: 0,
+          assignedCount: 0,
+          inProgressCount: 0,
+          underReviewCount: 0,
+          reopenedCount: 0,
           completedCount: 0,
         };
         map.set(task.entityName, bucket);
@@ -1019,9 +1048,13 @@ export class DashboardService {
         bucket.completedCount += 1;
       } else {
         bucket.unfinishedTasks += 1;
-      }
-      if (task.priority === 'URGENT' && task.status !== 'COMPLETED') {
-        bucket.urgentCount += 1;
+        if (task.priority === 'URGENT') bucket.urgentCount += 1;
+        else bucket.normalCount += 1;
+
+        if (task.status === 'ASSIGNED') bucket.assignedCount += 1;
+        else if (task.status === 'IN_PROGRESS') bucket.inProgressCount += 1;
+        else if (task.status === 'UNDER_REVIEW') bucket.underReviewCount += 1;
+        else if (task.status === 'REOPENED') bucket.reopenedCount += 1;
       }
     }
 
@@ -1030,10 +1063,18 @@ export class DashboardService {
         entityName,
         totalTasks: stats.totalTasks,
         unfinishedTasks: stats.unfinishedTasks,
+        normalCount: stats.normalCount,
         urgentCount: stats.urgentCount,
+        assignedCount: stats.assignedCount,
+        inProgressCount: stats.inProgressCount,
+        underReviewCount: stats.underReviewCount,
+        reopenedCount: stats.reopenedCount,
         ...(role === 'MEMBER' ? { completedCount: stats.completedCount } : {}),
       }))
       .sort((a, b) => {
+        if (b.unfinishedTasks !== a.unfinishedTasks) {
+          return b.unfinishedTasks - a.unfinishedTasks;
+        }
         if (b.totalTasks !== a.totalTasks) return b.totalTasks - a.totalTasks;
         return a.entityName.localeCompare(b.entityName);
       });

@@ -1,3 +1,4 @@
+import { ChatStore } from '@tasky/database';
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
@@ -54,6 +55,7 @@ export class EmployeeDeletionCoordinator {
     private readonly recoveryJournal: RecoveryJournalCoordinator,
     @Inject(EmployeePreviewTokenService)
     private readonly previewTokens: EmployeePreviewTokenService,
+    @Inject(ChatStore) private readonly chat: ChatStore,
   ) {}
 
   async previewDeletion(params: {
@@ -110,9 +112,37 @@ export class EmployeeDeletionCoordinator {
           status: { not: 'COMPLETED' },
         },
         orderBy: { id: 'asc' },
-        select: { id: true, version: true },
+        select: { id: true, version: true, currentAssigneeId: true },
       }),
     ]);
+
+    const pendingSubmissions = assignerTasks.length
+      ? await readClient.completionSubmission.findMany({
+          where: {
+            taskId: { in: assignerTasks.map((task) => task.id) },
+            status: 'PENDING',
+          },
+          select: { submittedById: true },
+        })
+      : [];
+    const excludedSuccessorIds = [
+      target.id,
+      ...assignerTasks.flatMap((task) =>
+        task.currentAssigneeId ? [task.currentAssigneeId] : [],
+      ),
+      ...pendingSubmissions.map((submission) => submission.submittedById),
+    ];
+    const eligibleManagementSuccessors = assignerTasks.length
+      ? await readClient.account.findMany({
+          where: {
+            status: 'ACTIVE',
+            role: { not: null },
+            id: { notIn: excludedSuccessorIds },
+          },
+          select: { id: true, fullName: true, role: true },
+          orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+        })
+      : [];
 
     const headDeletingHod =
       params.actor.role === 'HEAD' && target.role === 'HOD';
@@ -151,6 +181,9 @@ export class EmployeeDeletionCoordinator {
       employeeRole: target.role,
       unfinishedPersonallyAssignedCount: assignedTasks.length,
       assignerTransferCount: assignerTasks.length,
+      eligibleManagementSuccessors: eligibleManagementSuccessors.map(
+        (employee) => ({ ...employee, role: employee.role! }),
+      ),
       allowedDeletionModes,
       transferTasks,
       employeeVersion: String(target.version),
@@ -347,6 +380,7 @@ export class EmployeeDeletionCoordinator {
           employeeId: params.employeeId,
           mode: params.input.mode,
           transfers: params.input.transfers,
+          managementSuccessorId: params.input.managementSuccessorId,
         }),
         targetIds: [params.employeeId],
         expectedVersions: { [params.employeeId]: params.input.expectedVersion },
@@ -379,6 +413,9 @@ export class EmployeeDeletionCoordinator {
                     params.actor.accountId,
                     params.employeeId,
                     ...(headRow ? [headRow.id] : []),
+                    ...(params.input.managementSuccessorId
+                      ? [params.input.managementSuccessorId]
+                      : []),
                     ...replacementIds,
                   ]),
                 ),
@@ -533,6 +570,49 @@ export class EmployeeDeletionCoordinator {
                 expectedStateDigest: stateDigest,
               });
 
+              const successor = params.input.managementSuccessorId
+                ? lockedAccounts.get(params.input.managementSuccessorId)
+                : undefined;
+              if (unfinishedAssignerOwned.length > 0) {
+                if (
+                  !successor ||
+                  successor.status !== 'ACTIVE' ||
+                  !successor.role ||
+                  successor.id === target.id
+                ) {
+                  throw new InvalidTransferPlanError(
+                    'Select an active management successor other than the deleted employee.',
+                  );
+                }
+                if (
+                  unfinishedAssignerOwned.some(
+                    (task) =>
+                      task.currentAssigneeId === successor.id ||
+                      transferMap.get(task.id) === successor.id,
+                  )
+                ) {
+                  throw new InvalidTransferPlanError(
+                    'The management successor cannot be an assignee of a managed task.',
+                  );
+                }
+                const pendingSelfReview =
+                  await ctx.tx.completionSubmission.findFirst({
+                    where: {
+                      taskId: {
+                        in: unfinishedAssignerOwned.map((task) => task.id),
+                      },
+                      status: 'PENDING',
+                      submittedById: successor.id,
+                    },
+                    select: { id: true },
+                  });
+                if (pendingSelfReview) {
+                  throw new InvalidTransferPlanError(
+                    'The management successor cannot review their own pending completion.',
+                  );
+                }
+              }
+
               const assignedIdSet = new Set(
                 unfinishedAssigned.map((t) => t.id),
               );
@@ -551,14 +631,6 @@ export class EmployeeDeletionCoordinator {
                     'Transfer plan references a task that is completed or not currently assigned to this employee.',
                   );
                 }
-              }
-
-              const head = headRow ? lockedAccounts.get(headRow.id) : undefined;
-              if (unfinishedAssignerOwned.length > 0 && (!head || !head.role)) {
-                throw new ResourceNotFoundError(
-                  'EMPLOYEE_NOT_FOUND',
-                  'System Head account not found.',
-                );
               }
 
               // Fetch assigner roles for tasks assigned to target
@@ -712,11 +784,15 @@ export class EmployeeDeletionCoordinator {
                 }
               }
 
-              // 2. Handle unfinished tasks where deleted HOD was currentAssignerId -> Head
+              // 2. Transfer management responsibility to the selected successor.
               let assignerTransferCount = 0;
               const assignerTransferTaskIds: string[] = [];
-              if (unfinishedAssignerOwned.length > 0 && head && head.role) {
-                syncObserverIds.add(head.id);
+              if (
+                unfinishedAssignerOwned.length > 0 &&
+                successor &&
+                successor.role
+              ) {
+                syncObserverIds.add(successor.id);
                 const ownedAssigneeIds = Array.from(
                   new Set(
                     unfinishedAssignerOwned
@@ -751,12 +827,12 @@ export class EmployeeDeletionCoordinator {
                       await ctx.tx.assignmentRelationship.create({
                         data: {
                           taskId: task.id,
-                          assignerId: head.id,
+                          assignerId: successor.id,
                           employeeId: assignee.id,
                           createdAt: ctx.startedAt,
                           creationSource: 'ASSIGNER_TRANSFER',
-                          assignerNameSnapshot: head.fullName,
-                          assignerRoleSnapshot: head.role,
+                          assignerNameSnapshot: successor.fullName,
+                          assignerRoleSnapshot: successor.role,
                           employeeNameSnapshot: assignee.fullName,
                           employeeRoleSnapshot: assignee.role,
                         },
@@ -767,7 +843,7 @@ export class EmployeeDeletionCoordinator {
                   await ctx.tx.task.update({
                     where: { id: task.id },
                     data: {
-                      currentAssignerId: head.id,
+                      currentAssignerId: successor.id,
                       assignerResponsibilitySince: ctx.startedAt,
                       lastModifiedAt: ctx.startedAt,
                       updatedAt: ctx.startedAt,
@@ -921,15 +997,15 @@ export class EmployeeDeletionCoordinator {
                 });
               }
 
-              if (assignerTransferCount > 0 && head) {
+              if (assignerTransferCount > 0 && successor) {
                 await this.notifications.emitInTransaction(ctx, {
-                  recipientAccountId: head.id,
-                  recipientIdentityId: head.id,
+                  recipientAccountId: successor.id,
+                  recipientIdentityId: successor.id,
                   businessEventId: operationId,
                   eventType: 'ASSIGNER_RESPONSIBILITIES_TRANSFERRED',
                   category: 'TASK_MANAGEMENT',
                   title: 'Assigner Responsibilities Transferred',
-                  summary: `${assignerTransferCount} unfinished task(s) from deleted HOD ${target.fullName} transferred to Head.`,
+                  summary: `${assignerTransferCount} unfinished task(s) from deleted employee ${target.fullName} transferred to you.`,
                   destinationType: 'TASK_COLLECTION',
                   affectedCount: assignerTransferCount,
                   affectedTaskIds: assignerTransferTaskIds,
@@ -982,6 +1058,11 @@ export class EmployeeDeletionCoordinator {
         }),
     });
 
+    // Cleanup failure cannot roll back an already committed account deletion.
+    if (this.chat.enabled)
+      await this.chat
+        .purge(params.employeeId)
+        .catch(() => console.warn('Chat purge pending worker reconciliation'));
     if (outcome.durableConfirmed) {
       await this.transactions
         .run((ctx) =>

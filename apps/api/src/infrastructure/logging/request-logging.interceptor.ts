@@ -34,7 +34,9 @@ export class RequestLoggingInterceptor implements NestInterceptor {
             path: request.url?.split('?')[0],
             statusCode: response.statusCode,
             durationMs: Date.now() - startedAt,
-            actorAccountId: request.actor?.accountId,
+            actorAccountId: request.url?.startsWith('/api/v1/chat/')
+              ? undefined
+              : request.actor?.accountId,
           });
         },
         error: () => {
@@ -42,7 +44,9 @@ export class RequestLoggingInterceptor implements NestInterceptor {
             method: request.method,
             path: request.url?.split('?')[0],
             durationMs: Date.now() - startedAt,
-            actorAccountId: request.actor?.accountId,
+            actorAccountId: request.url?.startsWith('/api/v1/chat/')
+              ? undefined
+              : request.actor?.accountId,
           });
         },
       }),

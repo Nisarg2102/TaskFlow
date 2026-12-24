@@ -101,8 +101,8 @@ export const newPasswordSchema = z
   .transform((value) => value.normalize('NFC'))
   .refine((value) => {
     const length = unicodeCodePointLength(value);
-    return length >= 15 && length <= 128;
-  }, 'Password must contain 15 to 128 characters');
+    return length >= 8 && length <= 128;
+  }, 'Password must contain 8 to 128 characters');
 
 // API-DES-001 v1.1 §§48,58,66,135: request syntax only. Server-side
 // challenge binding, rate limits, durable failed attempts and atomic consumption

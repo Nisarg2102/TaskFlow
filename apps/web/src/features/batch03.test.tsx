@@ -1,8 +1,16 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+  waitFor,
+} from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TaskDetail, TaskResource } from '@tasky/contracts';
 import { GenerateTaskForm } from './tasks/generate-task-form';
+import { RequestLogView } from './registration/request-log-view';
 import { MyTasksView } from './tasks/my-tasks-view';
 import { TaskLogView } from './tasks/task-log-view';
 import { TaskDetailView } from './tasks/task-detail-view';
@@ -146,6 +154,52 @@ describe('BATCH-03 Frontend Task Components', () => {
 
     const openBtn = screen.getByRole('button', { name: 'Open Task' });
     expect(openBtn).toBeTruthy();
+    const panel = screen.getByLabelText('My Tasks filters');
+    expect(
+      screen
+        .getByRole('button', { name: 'Filters' })
+        .getAttribute('popovertarget'),
+    ).toBe(panel.id);
+    expect(screen.queryByRole('tab')).toBeNull();
+    const status = within(panel).getByLabelText(
+      'Filter by Status',
+    ) as HTMLSelectElement;
+    fireEvent.change(status, { target: { value: 'UNDER_REVIEW' } });
+    expect(status.selectedOptions[0]?.textContent).toBe('Pending Verification');
+    fireEvent.click(within(panel).getByText('Reset Filters'));
+    expect(status.value).toBe('');
+  });
+
+  it('keeps Request Log search while resetting status and requested role', async () => {
+    mockSessionValue.apiClient.get.mockResolvedValue({
+      data: { items: [], pagination: { totalPages: 1, totalItems: 0 } },
+    });
+    renderWithQuery(<RequestLogView />);
+    const panel = screen.getByLabelText('Request Log filters');
+    const search = screen.getByPlaceholderText(
+      'Request ID, name, or email',
+    ) as HTMLInputElement;
+    const status = within(panel).getByLabelText('Status') as HTMLSelectElement;
+    expect(status.value).toBe('PENDING');
+    fireEvent.change(search, { target: { value: 'Priya' } });
+    fireEvent.change(within(panel).getByLabelText('Requested Role'), {
+      target: { value: 'MEMBER' },
+    });
+    await waitFor(() =>
+      expect(mockSessionValue.apiClient.get).toHaveBeenCalledWith(
+        '/registration-requests',
+        expect.objectContaining({
+          query: expect.objectContaining({
+            status: 'PENDING',
+            requestedRole: 'MEMBER',
+            search: 'Priya',
+          }),
+        }),
+      ),
+    );
+    fireEvent.click(within(panel).getByText('Reset Filters'));
+    expect(status.value).toBe('');
+    expect(search.value).toBe('Priya');
   });
 
   it('toggles Task Log between Active Tasks and Completed History cursor pagination', async () => {
@@ -209,12 +263,72 @@ describe('BATCH-03 Frontend Task Components', () => {
     renderWithQuery(<TaskLogView />);
 
     expect(await screen.findByText('ACME INDUSTRIES')).toBeTruthy();
+    expect(screen.getByLabelText('From')).toBeTruthy();
+    expect(screen.getByLabelText('To')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Completed History' }));
     expect(await screen.findByText('ZENITH CORP')).toBeTruthy();
+    expect(screen.getByLabelText('Completed Date From (IST)')).toBeTruthy();
+    expect(screen.getByLabelText('Completed Date To (IST)')).toBeTruthy();
+    expect(screen.queryByLabelText('Task Date From')).toBeNull();
+    expect(screen.queryByLabelText('Task Date To')).toBeNull();
     expect(
       screen.getByText(/Former Member \(MEMBER\) \[Deleted\]/),
     ).toBeTruthy();
+  });
+
+  it('lets Members filter the task log to managed tasks and navigate history', async () => {
+    Object.assign(mockSessionValue.session, { role: 'MEMBER' });
+    mockSessionValue.apiClient.get.mockImplementation(
+      async (_path, options) => {
+        if (options?.query?.view === 'completed') {
+          return {
+            data: [],
+            meta: {
+              pagination: { limit: 25, nextCursor: null, hasMore: false },
+            },
+          };
+        }
+        return {
+          data: {
+            items: [sampleTask],
+            summary: {
+              ASSIGNED: 1,
+              IN_PROGRESS: 0,
+              UNDER_REVIEW: 0,
+              REOPENED: 0,
+              urgent: 0,
+            },
+            pagination: { page: 1, pageSize: 25, totalItems: 1, totalPages: 1 },
+          },
+        };
+      },
+    );
+    try {
+      renderWithQuery(<TaskLogView />);
+      expect(await screen.findByText('ACME INDUSTRIES')).toBeTruthy();
+      expect(screen.queryByText('Organization Tasks')).toBeNull();
+      expect(screen.queryByText('Total Active Tasks')).toBeNull();
+      expect(screen.queryByText(/1 total/)).toBeNull();
+      expect(screen.getByRole('link', { name: 'Generate Task' })).toBeTruthy();
+      fireEvent.change(screen.getByLabelText('Ownership Scope'), {
+        target: { value: 'MANAGED_BY_ME' },
+      });
+      await waitFor(() =>
+        expect(mockSessionValue.apiClient.get).toHaveBeenCalledWith(
+          '/tasks',
+          expect.objectContaining({
+            query: expect.objectContaining({ ownership: 'MANAGED_BY_ME' }),
+          }),
+        ),
+      );
+      fireEvent.click(screen.getByRole('tab', { name: 'Completed History' }));
+      expect(
+        await screen.findByText('No completed tasks match your filters'),
+      ).toBeTruthy();
+    } finally {
+      Object.assign(mockSessionValue.session, { role: 'HEAD' });
+    }
   });
 
   it('displays immutable Completed notice and confidential read-only queries on Task Detail', async () => {
@@ -278,11 +392,24 @@ describe('BATCH-03 Frontend Task Components', () => {
       },
     };
 
+    let accepted = false;
+    const submission = {
+      id: '0195f000-0000-7000-8000-000000000201',
+      status: 'PENDING',
+      version: '1',
+      submittedAt: sampleTask.createdAt,
+      submittedBy: sampleTask.currentAssignee,
+      remarks: 'Review complete.',
+    };
+    mockSessionValue.apiClient.post.mockImplementation(async () => {
+      accepted = true;
+      return { data: { ...submission, status: 'ACCEPTED' } };
+    });
     mockSessionValue.apiClient.get.mockImplementation(async (path: string) => {
       if (path.endsWith('/completions')) {
         return {
           success: true,
-          data: { items: [] },
+          data: { items: accepted ? [] : [submission] },
           meta: { requestId: 'req-c' },
         };
       }
@@ -331,15 +458,40 @@ describe('BATCH-03 Frontend Task Components', () => {
       }
       return {
         success: true,
-        data: completedDetail,
+        data: accepted
+          ? completedDetail
+          : {
+              ...completedDetail,
+              status: 'UNDER_REVIEW',
+              historicalCompletion: null,
+              completedAt: null,
+              availableActions: {
+                ...completedDetail.availableActions,
+                verifyCompletion: true,
+              },
+            },
         meta: { requestId: 'req-d' },
       };
     });
 
     renderWithQuery(<TaskDetailView taskId={completedDetail.id} />);
 
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Accept Completion' }),
+    );
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Accept Completion',
+      }),
+    );
     expect(await screen.findByText(/Completed & Immutable:/i)).toBeTruthy();
-    expect(await screen.findByText('Confirmed annexure details.')).toBeTruthy();
+    expect(screen.queryByText(/Completion accepted/i)).toBeNull();
+    expect(screen.getByText('#1')).toBeTruthy();
+    expect(
+      await screen.findByText('Confirmed annexure details.', {
+        selector: 'p.whitespace-pre-wrap',
+      }),
+    ).toBeTruthy();
     expect(screen.getAllByText(/Read-Only/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByRole('button', { name: 'Edit Task' })).toBeNull();
   });

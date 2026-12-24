@@ -1,3 +1,4 @@
+import { deadlineChange } from '../tasks/deadline';
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
@@ -103,7 +104,7 @@ export class CompletionsService {
             submittedById: params.actor.accountId,
             remarks: params.input.remarks.trim(),
             status: 'PENDING',
-            submittedAt: ctx.startedAt,
+            submittedAt: new Date(),
             version: 1,
           },
         });
@@ -142,6 +143,9 @@ export class CompletionsService {
           submissionId: submission.id,
           status: submission.status,
           taskStatus: 'UNDER_REVIEW',
+          deadlineAtSubmission:
+            submission.deadlineAtSubmission?.toISOString() ?? null,
+          deadlineTimeliness: submission.deadlineTimeliness,
           submittedAt: submission.submittedAt.toISOString(),
           taskVersion: String(task.version + 1),
         };
@@ -276,14 +280,20 @@ export class CompletionsService {
         const identityIds = this.lockOrder.sortIdsAscending(
           Array.from(new Set([params.actor.accountId, preSub.submittedById])),
         );
-        for (const id of identityIds) {
-          await ctx.tx.$queryRaw`
-            SELECT id FROM app.account_identities WHERE id = ${id}::uuid FOR UPDATE
-          `;
-          await ctx.tx.$queryRaw`
-            SELECT id FROM app.accounts WHERE id = ${id}::uuid FOR UPDATE
-          `;
-        }
+        // Take every identity lock before any account lock. These snapshots
+        // need protection from updates/deletes but do not change account keys.
+        // Permit concurrent foreign-key checks by other task transactions.
+        const orderedIds = JSON.stringify(identityIds);
+        await ctx.tx.$queryRaw`
+          SELECT id FROM app.account_identities
+          WHERE id IN (SELECT value::uuid FROM jsonb_array_elements_text(${orderedIds}::jsonb))
+          ORDER BY id FOR NO KEY UPDATE
+        `;
+        await ctx.tx.$queryRaw`
+          SELECT id FROM app.accounts
+          WHERE id IN (SELECT value::uuid FROM jsonb_array_elements_text(${orderedIds}::jsonb))
+          ORDER BY id FOR NO KEY UPDATE
+        `;
 
         const task = await this.lockAndAuthorizeTaskRead(
           ctx,
@@ -581,6 +591,12 @@ export class CompletionsService {
         await ctx.tx.task.update({
           where: { id: task.id },
           data: {
+            ...deadlineChange(
+              task,
+              params.actor.accountId,
+              params.input.deadlineAt,
+              'reject',
+            ),
             status: 'REOPENED',
             lastModifiedAt: ctx.startedAt,
             updatedAt: ctx.startedAt,
@@ -816,6 +832,8 @@ export class CompletionsService {
     submittedById: string;
     remarks: string;
     status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'SUPERSEDED';
+    deadlineAtSubmission: Date | null;
+    deadlineTimeliness: string;
     submittedAt: Date;
     reviewedById: string | null;
     reviewedAt: Date | null;
@@ -873,6 +891,8 @@ export class CompletionsService {
       },
       remarks: row.remarks,
       status: row.status,
+      deadlineAtSubmission: row.deadlineAtSubmission?.toISOString() ?? null,
+      deadlineTimeliness: row.deadlineTimeliness,
       submittedAt: row.submittedAt.toISOString(),
       reviewedBy: row.reviewedById
         ? {

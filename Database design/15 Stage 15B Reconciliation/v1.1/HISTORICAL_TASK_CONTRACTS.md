@@ -3,6 +3,11 @@
 Version 1.1 · 08 December 2026 · CR-001 v2.0 · TECH-REC-002 v1.1.
 These are selected technical resolutions made under the user's instruction to fulfill the approved requirements. They define the current design, not evidence of implementation. Unrelated TECH-REC-001 v1.1 contracts remain in force.
 
+## CR-002 approved amendment — 11 December 2026
+
+CR-002 supersedes the earlier participant-only query-read rule below. Authorized task viewers may read existing and future task queries and replies. Query creation and interaction remain subject to the current participant and lifecycle rules. A Member who reviewed a completed task retains task-specific historical access under CR-002. Existing management relationships survive role changes. Direct eligible assignee transfer under CR-003 retains the current assigner and resets the task to Assigned. Deletion of a manager requires an explicitly selected eligible successor. Earlier statements below remain historical where they conflict with this amendment.
+
+
 ## Authorization
 
 Require an active authenticated account for every request. For a COMPLETED task, select its unique ACCEPTED submission s and original assignment relationship r. Let self mean viewer.id = s.submitted_by_id; managed mean viewer.id = s.reviewed_by_id (the authorized current assigner at acceptance); member_history mean s.completed_employee_role = MEMBER. Allow task read exactly when:

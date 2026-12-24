@@ -66,14 +66,20 @@ function extractDriverFields(error: unknown): {
         ? (record.cause as Record<string, unknown>)
         : undefined;
 
-  const sqlState =
-    typeof record.sqlState === 'string'
-      ? record.sqlState
-      : typeof cause?.code === 'string'
-        ? cause.code
-        : code && /^[0-9A-Z]{5}$/.test(code)
-          ? code
-          : undefined;
+  // Prisma raw-query errors may wrap the PostgreSQL SQLSTATE under
+  // meta.code or the adapter's originalCode instead of the top-level P-code.
+  const sqlState = [
+    record.sqlState,
+    cause?.originalCode,
+    cause?.code,
+    meta?.code,
+    code,
+  ].find(
+    (value): value is string =>
+      typeof value === 'string' &&
+      /^[0-9A-Z]{5}$/.test(value) &&
+      !/^P[0-9]{4}$/.test(value),
+  );
   const constraint =
     typeof record.constraint === 'string'
       ? record.constraint

@@ -1362,23 +1362,13 @@ Permit legitimate Unicode names.
 Duplicate names are permitted.
 No-change requests shall not create revisions or notifications.
 ## 62. Own Password Change
-Endpoint:
-POST /profile/password/change
-Request:
-{
-  "currentPassword": "current-password",
-  "newPassword": "new-long-secure-passphrase"
-}
-The API shall:
-Verify existing local credentials.
-Validate the new password.
-Apply compromised password checking.
-Generate the protected password hash.
-Update credentials.
-Revoke affected sessions.
-Persist required notifications and email events.
-Commit.
-Google-only accounts shall not receive an undocumented password establishment operation.
+Original app, all active employee roles with a local password. Authenticated and CSRF-protected POST operations under /api/v1/profile/password follow this order.
+
+1. /otp accepts an empty object. Send to the signed-in account email only. Return challengeId and expiresAt.
+2. /verify accepts challengeId and six-digit otp. Return proofExpiresAt after verification.
+3. /change accepts challengeId, newPassword and confirmNewPassword. Enforce matching passwords, existing password policy and single-use proof consumption in the change transaction. Return changed=true and revoke all sessions.
+
+The isolated demo retains the prior /change contract with currentPassword, newPassword and recent reauthentication. Google-only accounts remain excluded.
 ## 63. Own Email Change Initiation
 Endpoint:
 POST /profile/email-change
@@ -4179,3 +4169,15 @@ END OF DOCUMENT
 ## Reconciliation history
 
 08 December 2026: fully located and read API-DES-001 source; verified 88 original method/path pairs; renamed DASH-13 and added OPS-03, yielding 89. Restored original response envelope, UUID paths, decimal version serialization, Asia/Kolkata UI timezone and active-list filters. Reconciled CR-001 history/dashboard rules and manager OTP issuance. All related schema/authorization/proof/recovery contracts remain normative in TECH-REC-001 v1.1 and TECH-REC-002 v1.1.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+POST /api/v1/auth/google/link requires LINK intent. The existing Google callback validates the attempt without associating accounts. POST /api/v1/auth/google/link/confirm accepts attemptId and PREVIEW, CANCEL or CONFIRM. Only CSRF-protected CONFIRM writes the association. See API Documentation/v1.1/AUTH-004.openapi.json. The 89-operation baseline omitted CR-002 transfer and transfer-candidates. Controller comparison established 91 existing operations and 93 after the two approved additions. Callback and operation polling reuse existing routes.
+
+## CR-003 · Assignee transfer authority · 15 December 2026
+
+TRANSFER-01 GET /api/v1/tasks/{taskId}/transfer-candidates filters active recipients by the [CR-003 matrix](<../../Task Document/CURRENT_REQUIREMENTS.md>). TRANSFER-02 POST /api/v1/tasks/{taskId}/transfer rechecks the same policy under lock. Existing UUID, CSRF, Idempotency-Key and request body (replacementEmployeeId, expectedVersion) are unchanged. Non-assignees receive 404. Ineligible recipients receive 403, self-transfer 422, stale versions and invalid states 409. No reason field.
+
+## CR-004 · Temporary employee chat · 17 December 2026
+
+Under /api/v1/chat, GET employees, conversations, unread and messages, POST messages and read. See CR-004.openapi.json. Peer is an employee UUID. The session always supplies the other endpoint of the pair. A new eligible peer returns an empty history. The before cursor never grants access. The temporary unread projection is the only source of chat notices.

@@ -1,3 +1,6 @@
+import { OtpService } from '../otp/otp.service';
+import { RATE_LIMIT_POLICIES } from '../../infrastructure/rate-limiting/rate-limit-policy.registry';
+import { RateLimitService } from '../../infrastructure/rate-limiting/rate-limit.service';
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
@@ -7,6 +10,7 @@ import type {
   SynchronizationDomain,
 } from '@tasky/contracts';
 import {
+  InvalidVerificationProofError,
   InvalidCredentialsError,
   PasswordPolicyFailedError,
   ResourceNotFoundError,
@@ -24,9 +28,18 @@ import { PasswordPolicyService } from '../auth/password-policy.service';
 import { SessionService } from '../auth/session.service';
 import { EmailChangeCoordinator } from '../../workflows/email-change.coordinator';
 
+// Only the isolated launcher can select the existing demo credential flow.
+export const demoPasswordMode =
+  process.env.TASKFLOW_DEMO === '1' &&
+  process.env.NODE_ENV === 'development' &&
+  process.env.APP_ORIGIN === 'http://127.0.0.1:3010' &&
+  new URL(process.env.DATABASE_URL ?? 'http://localhost').pathname ===
+    '/tasky_demo';
 @Injectable()
 export class ProfileService {
   constructor(
+    @Inject(OtpService) private readonly otp: OtpService,
+    @Inject(RateLimitService) private readonly limits: RateLimitService,
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(TransactionCoordinator)
     private readonly transactions: TransactionCoordinator,
@@ -128,34 +141,110 @@ export class ProfileService {
     return this.getMyProfile(params.actor);
   }
 
-  async changeOwnPassword(params: {
-    readonly actor: AuthenticatedActor;
-    readonly currentPassword: string;
-    readonly newPassword: string;
-  }): Promise<{ readonly changed: true }> {
+  private async passwordContext(actor: AuthenticatedActor) {
     const account = await this.database.getReadClient().account.findUnique({
-      where: { id: params.actor.accountId },
+      where: { id: actor.accountId },
       include: {
-        passwordCredential: { select: { passwordHash: true } },
+        passwordCredential: {
+          select: { passwordChangedAt: true, passwordHash: true },
+        },
       },
     });
-    if (!account) {
-      throw new ResourceNotFoundError('EMPLOYEE_NOT_FOUND');
-    }
-    if (!account.passwordCredential) {
+    if (
+      !account?.passwordCredential ||
+      account.status !== 'ACTIVE' ||
+      account.role !== actor.role
+    )
       throw new PasswordPolicyFailedError(
-        'Google-only accounts cannot establish a local password through password change.',
+        'Password change is unavailable for this account.',
       );
-    }
-
-    const currentMatches = await this.passwordPolicy.verifyLoginTimingSafe(
-      params.currentPassword,
-      account.passwordCredential.passwordHash,
+    const operationScopeHash = this.crypto.sha256Hex(
+      JSON.stringify([
+        'PROFILE_PASSWORD',
+        actor.accountId,
+        actor.sessionId,
+        account.version,
+        account.normalizedEmail,
+        account.passwordCredential.passwordChangedAt,
+      ]),
     );
-    if (!currentMatches) {
-      throw new InvalidCredentialsError('Current password is incorrect.');
+    return { account, operationScopeHash };
+  }
+  async sendPasswordOtp(actor: AuthenticatedActor) {
+    const { account, operationScopeHash } = await this.passwordContext(actor);
+    if (demoPasswordMode) throw new InvalidVerificationProofError();
+    await this.limits.enforce(
+      RATE_LIMIT_POLICIES.OTP_SEND_SCOPE,
+      'profile-password:' + actor.accountId,
+    );
+    return this.transactions.run(async (ctx) => {
+      await ctx.tx
+        .$queryRaw`SELECT id FROM app.accounts WHERE id=${account.id}::uuid FOR UPDATE`;
+      const issued = await this.otp.issueChallengeInTransaction(ctx, {
+        accountIdentityId: account.id,
+        operationScopeHash,
+        purpose: 'PASSWORD_RECOVERY',
+        destinationEmail: account.normalizedEmail,
+        outboxEventType: 'PASSWORD_RECOVERY_OTP',
+        recipientName: account.fullName,
+        passwordChange: true,
+      });
+      return {
+        challengeId: issued.challengeId,
+        expiresAt: issued.expiresAt.toISOString(),
+      };
+    });
+  }
+  async verifyPasswordOtp(
+    actor: AuthenticatedActor,
+    challengeId: string,
+    otpCode: string,
+  ) {
+    const { operationScopeHash } = await this.passwordContext(actor);
+    if (demoPasswordMode) throw new InvalidVerificationProofError();
+    const verified = await this.otp.verifySplitOtpChallenge({
+      purpose: 'PASSWORD_RECOVERY',
+      operationScopeHash,
+      challengeId,
+      otpCode,
+    });
+    return { proofExpiresAt: verified.proofExpiresAt.toISOString() };
+  }
+  async changeOwnPassword(
+    params: {
+      readonly actor: AuthenticatedActor;
+    } & import('@tasky/contracts').ChangePasswordRequest,
+  ): Promise<{ readonly changed: true }> {
+    const { account, operationScopeHash } = await this.passwordContext(
+      params.actor,
+    );
+    if ('currentPassword' in params) {
+      if (
+        !demoPasswordMode ||
+        !account.passwordCredential ||
+        !(await this.passwordPolicy.verifyLoginTimingSafe(
+          params.currentPassword,
+          account.passwordCredential.passwordHash,
+        ))
+      )
+        throw new InvalidCredentialsError();
+    } else {
+      if (demoPasswordMode) throw new InvalidVerificationProofError();
+      const proof = await this.database
+        .getReadClient()
+        .otpChallenge.findFirst({
+          where: {
+            id: params.challengeId,
+            accountIdentityId: account.id,
+            operationScopeHash,
+            status: 'CONSUMED',
+            proofConsumedAt: null,
+            proofExpiresAt: { gt: new Date() },
+          },
+          select: { id: true },
+        });
+      if (!proof) throw new InvalidVerificationProofError();
     }
-
     const validatedNew = await this.passwordPolicy.validateAndScreenNewPassword(
       params.newPassword,
     );
@@ -182,6 +271,40 @@ export class ProfileService {
       },
       executeLocal: () =>
         this.transactions.run(async (ctx) => {
+          await ctx.tx
+            .$queryRaw`SELECT id FROM app.accounts WHERE id=${account.id}::uuid FOR UPDATE`;
+          await ctx.tx
+            .$queryRaw`SELECT account_id FROM app.password_credentials WHERE account_id=${account.id}::uuid FOR UPDATE`;
+          await ctx.tx
+            .$queryRaw`SELECT id FROM app.sessions WHERE account_id=${account.id}::uuid AND revoked_at IS NULL ORDER BY id FOR UPDATE`;
+          const live = await ctx.tx.session.findFirst({
+            where: {
+              id: params.actor.sessionId,
+              accountId: account.id,
+              revokedAt: null,
+              expiresAt: { gt: new Date() },
+              scope: 'EMPLOYEE',
+              account: {
+                status: 'ACTIVE',
+                version: account.version,
+                normalizedEmail: account.normalizedEmail,
+                role: params.actor.role,
+                passwordCredential: {
+                  passwordChangedAt:
+                    account.passwordCredential?.passwordChangedAt,
+                },
+              },
+            },
+            select: { id: true },
+          });
+          if (!live) throw new InvalidVerificationProofError();
+          if ('challengeId' in params)
+            await this.otp.consumeSplitProofInTransaction(ctx, {
+              challengeId: params.challengeId,
+              purpose: 'PASSWORD_RECOVERY',
+              operationScopeHash,
+              expectedNormalizedEmail: account.normalizedEmail,
+            });
           await ctx.tx.passwordCredential.update({
             where: { accountId: account.id },
             data: {

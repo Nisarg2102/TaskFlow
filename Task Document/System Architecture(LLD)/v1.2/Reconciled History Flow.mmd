@@ -11,5 +11,24 @@ flowchart TD
   I --> J[Commit effects revisions and idempotent result]
   J --> K[Remove from active management totals]
   J --> L[Authorized read-only completed history]
-  L --> M[Private queries require original participation too]
+  L --> M[Authorized task viewers read queries; participants may interact when eligible]
   L --> N[Employee deletion preserves history and revokes live access]
+
+  O[Current active assignee requests transfer] --> P{Assigned, In Progress or Reopened?}
+  P -->|No| X[Reject without changes]
+  P -->|Yes| Y{Sender role}
+  Y -->|Head| AA[HOD or Member]
+  Y -->|HOD| AB[Head, another HOD or Member]
+  Y -->|Member| AC[Another Member]
+  Y -->|Admin| X
+  AA --> Z{Active recipient other than self and current assigner?}
+  AB --> Z
+  AC --> Z
+  Z -->|No| X
+  Z -->|Yes| Q[Lock accounts and task, recheck roles, ownership, status and version]
+  Q -->|Valid| R[Close prior relationship, record new relationship and actual role snapshots]
+  Q -->|Invalid| X
+  R --> S[Set assignee and Assigned status; retain current assigner]
+  S --> T[Commit notifications and synchronization revisions]
+  U[Delete employee managing unfinished tasks] --> V[Select eligible successor]
+  V --> W[Transfer management atomically; preserve task status and history]

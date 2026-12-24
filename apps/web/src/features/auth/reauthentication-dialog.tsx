@@ -1,5 +1,7 @@
 'use client';
 
+import { GoogleLogo } from '../../components/ui/google-logo';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   reauthenticateRequestSchema,
@@ -16,14 +18,18 @@ import { reauthenticateWithPassword } from './auth.api';
 
 export function ReauthenticationDialog({
   open,
+  canUseGoogle,
   onSuccess,
   onCancel,
 }: {
   readonly open: boolean;
+  readonly canUseGoogle?: boolean;
   readonly onSuccess: () => void;
   readonly onCancel: () => void;
 }) {
-  const { apiClient, acknowledgeReauthentication } = useSession();
+  const { apiClient, session, acknowledgeReauthentication } = useSession();
+  const showGoogleOption =
+    canUseGoogle ?? session?.authenticationMethod === 'GOOGLE';
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
   const [errorState, setErrorState] = useState<string | null>(null);
@@ -43,6 +49,7 @@ export function ReauthenticationDialog({
     if (!dialog) return;
 
     if (open) {
+      setErrorState(null);
       dialog.returnValue = '';
       if (!dialog.open) {
         if (typeof dialog.showModal === 'function') {
@@ -118,12 +125,19 @@ export function ReauthenticationDialog({
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <a
-              href="/api/v1/auth/google/reauthenticate"
-              className="text-sm font-medium text-[#1d4ed8] hover:underline"
-            >
-              Verify with Google instead
-            </a>
+            {showGoogleOption ? (
+              <a
+                href="/api/v1/auth/google/reauthenticate"
+                className="text-sm font-medium text-[#1d4ed8] hover:underline inline-flex items-center gap-2"
+              >
+                <GoogleLogo />
+                Verify with Google instead
+              </a>
+            ) : (
+              <span className="text-xs text-[#64748b]">
+                Verify using your current password.
+              </span>
+            )}
             <div className="flex gap-2">
               <Button
                 variant="outline"

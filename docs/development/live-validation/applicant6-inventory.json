@@ -1,0 +1,96 @@
+[
+  {
+    "role": "REJECTED",
+    "route": "/login",
+    "state": "signed out",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Pause task lifecycle animation",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "Email address*Password*Sign in",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Email address*",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Password*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign in",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Continue with Google",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Forgot password?",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Create account",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "REJECTED",
+    "route": "/registration-status",
+    "state": "REJECTED",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Pause task lifecycle animation",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "Submit reapplicationFull name*Requested roleMemberHead of Department (HOD)Reapply now",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Full name*",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Requested role",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Reapply now",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      }
+    ]
+  }
+]

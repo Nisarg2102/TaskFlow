@@ -11,7 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { ApiClient } from '../lib/api/api-client';
+import { ApiClient, type ApiClientError } from '../lib/api/api-client';
 import {
   AuthorizationEpoch,
   invalidateAuthorization,
@@ -22,6 +22,7 @@ export interface SessionAccountSnapshot {
   readonly employeeId?: string | null;
   readonly role?: EmployeeRole;
   readonly sessionScope: SessionScope;
+  readonly authenticationMethod?: 'LOCAL' | 'GOOGLE';
   readonly fullName: string;
   readonly email: string;
   readonly mustChangePassword?: boolean;
@@ -115,9 +116,16 @@ export function SessionProvider({
     await transitionSession(null, null);
   }, [transitionSession]);
 
-  const handleUnauthorized = useCallback(() => {
-    void transitionSession(null, null);
-  }, [transitionSession]);
+  const handleUnauthorized = useCallback(
+    (error: ApiClientError) => {
+      // Wrong password on login, reauthentication, or password-change must not wipe an active session.
+      if (error.code === 'INVALID_CREDENTIALS') {
+        return;
+      }
+      void transitionSession(null, null);
+    },
+    [transitionSession],
+  );
 
   const handleReauthRequired = useCallback(() => {
     setReauthenticationRequired(true);

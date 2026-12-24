@@ -144,4 +144,26 @@ describe('ApiClient', () => {
     }
     expect(onReauth).toHaveBeenCalledTimes(1);
   });
+
+  it('handles 204 No Content responses cleanly without JSON parsing errors', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(null, {
+        status: 204,
+        headers: { 'x-request-id': 'srv-req-204' },
+      }),
+    );
+
+    const client = new ApiClient({
+      baseUrl: '/api/v1',
+      fetchImpl: fetchMock,
+    });
+    client.csrfManager.setToken('csrf-logout');
+
+    const result = await client.post('/auth/logout');
+    expect(result).toEqual({
+      success: true,
+      data: undefined,
+      meta: { requestId: 'srv-req-204' },
+    });
+  });
 });

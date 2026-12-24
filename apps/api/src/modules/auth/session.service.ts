@@ -102,15 +102,17 @@ export class SessionService {
       readonly preserveExpiresAt: Date;
     },
   ): Promise<IssuedSession> {
-    await ctx.tx.session.updateMany({
+    const revoked = await ctx.tx.session.updateMany({
       where: {
         id: params.currentSessionId,
+        expiresAt: { gt: new Date() },
         accountId: params.accountId,
         revokedAt: null,
       },
       data: { revokedAt: ctx.startedAt },
     });
 
+    if (revoked.count !== 1) throw new SessionRevokedError();
     // Preserve original absolute session expiration per SEC-DES-001 §34
     const expiresAt =
       params.preserveExpiresAt.getTime() > ctx.startedAt.getTime()

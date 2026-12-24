@@ -1,5 +1,11 @@
 'use client';
 
+import { Deadline, DeadlineFilter } from './deadline';
+import {
+  displayIdentifier,
+  identifierSearch,
+} from '../../lib/display-identifiers';
+
 import type {
   CompletedTaskItem,
   TaskAssignmentStateFilter,
@@ -10,7 +16,7 @@ import type {
 import { asiaKolkataDateRangeToUtcBounds } from '@tasky/utils';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ErrorState } from '../../components/feedback/error-state';
 import { PageHeader } from '../../components/layout/page-header';
 import {
@@ -22,6 +28,7 @@ import {
   TaskPriorityBadge,
   TaskStatusBadge,
 } from '../../components/ui/badge';
+import { LogSearch } from '../../components/ui/log-search';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { useDebounce } from '../../hooks/use-debounce';
@@ -33,6 +40,7 @@ import {
   formatTaskCalendarDate,
   formatTaskTimestamp,
 } from './task-helpers';
+import { TaskMetrics } from '../dashboard/task-metrics';
 import { fetchActiveTasks, fetchCompletedTasks } from './tasks.api';
 
 type TaskLogViewMode = 'active' | 'completed';
@@ -41,8 +49,9 @@ export function TaskLogView() {
   const { apiClient, session, epochVersion } = useSession();
   const accountId = session?.accountId ?? 'anonymous';
   const role = session?.role;
-  const canGenerateTask = role === 'ADMIN' || role === 'HEAD' || role === 'HOD';
-  const isMember = role === 'MEMBER';
+  const showOrganizationTotals =
+    role === 'ADMIN' || role === 'HEAD' || role === 'HOD';
+  const canGenerateTask = Boolean(role);
 
   const [viewMode, setViewMode] = useState<TaskLogViewMode>('active');
 
@@ -52,12 +61,15 @@ export function TaskLogView() {
   const [activeStatus, setActiveStatus] = useState<
     '' | 'ASSIGNED' | 'IN_PROGRESS' | 'UNDER_REVIEW' | 'REOPENED'
   >('');
+  const [activeDue, setActiveDue] = useState<
+    '' | 'NONE' | 'HAS' | 'UPCOMING' | 'TODAY' | 'OVERDUE'
+  >('');
   const [activePriority, setActivePriority] = useState<TaskPriority | ''>('');
   const [ownership, setOwnership] = useState<TaskOwnershipFilter>('ALL');
   const [assignmentState, setAssignmentState] =
     useState<TaskAssignmentStateFilter>('ALL');
   const [activeDateType, setActiveDateType] = useState<
-    'TASK_DATE' | 'CREATED_AT' | 'LAST_MODIFIED_AT'
+    'TASK_DATE' | 'CREATED_AT' | 'LAST_MODIFIED_AT' | 'SUBMISSION_DATE'
   >('TASK_DATE');
   const [activeDateFrom, setActiveDateFrom] = useState('');
   const [activeDateTo, setActiveDateTo] = useState('');
@@ -74,14 +86,56 @@ export function TaskLogView() {
   const debouncedActiveSearch = useDebounce(activeSearch);
   const debouncedActiveEntity = useDebounce(activeEntity);
 
+  // Hydrate initial Active Task Log filters when navigating from dashboard charts
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('view') === 'completed') setViewMode('completed');
+    if (sp.get('ownership') === 'INVOLVED') setOwnership('INVOLVED');
+    if (sp.get('ownership') === 'MANAGED_BY_ME') setOwnership('MANAGED_BY_ME');
+    if (sp.get('assignmentState') === 'UNASSIGNED')
+      setAssignmentState('UNASSIGNED');
+    if (sp.get('search')) setActiveSearch(sp.get('search')!);
+    const qEntity = sp.get('entityName');
+    const qStatus = sp.get('status');
+    const qPriority = sp.get('priority');
+    const qDateType = sp.get('dateType');
+    const qDateFrom = sp.get('dateFrom');
+    const qDateTo = sp.get('dateTo');
+
+    if (qEntity) setActiveEntity(qEntity);
+    if (
+      qStatus === 'ASSIGNED' ||
+      qStatus === 'IN_PROGRESS' ||
+      qStatus === 'UNDER_REVIEW' ||
+      qStatus === 'REOPENED'
+    ) {
+      setActiveStatus(qStatus);
+    }
+    if (qPriority === 'NORMAL' || qPriority === 'URGENT') {
+      setActivePriority(qPriority);
+    }
+    if (
+      qDateType === 'TASK_DATE' ||
+      qDateType === 'CREATED_AT' ||
+      qDateType === 'SUBMISSION_DATE' ||
+      qDateType === 'LAST_MODIFIED_AT'
+    ) {
+      setActiveDateType(qDateType);
+    }
+    if (qDateFrom) setActiveDateFrom(qDateFrom);
+    if (qDateTo) setActiveDateTo(qDateTo);
+  }, []);
+
   // Completed filters
   const [completedSearch, setCompletedSearch] = useState('');
   const [completedEntity, setCompletedEntity] = useState('');
+  const [historyDue, setHistoryDue] = useState<
+    '' | 'NONE' | 'ON_TIME' | 'LATE'
+  >('');
   const [completedPriority, setCompletedPriority] = useState<TaskPriority | ''>(
     '',
   );
-  const [taskDateFrom, setTaskDateFrom] = useState('');
-  const [taskDateTo, setTaskDateTo] = useState('');
   const [completedDateFrom, setCompletedDateFrom] = useState('');
   const [completedDateTo, setCompletedDateTo] = useState('');
   const [completedLimit, setCompletedLimit] = useState(25);
@@ -93,14 +147,6 @@ export function TaskLogView() {
   const debouncedCompletedEntity = useDebounce(completedEntity);
 
   const completedBoundsResult = useMemo(() => {
-    if (taskDateFrom && taskDateTo && taskDateFrom > taskDateTo) {
-      return {
-        error: 'Task Date "From" must not follow "To".',
-        completedFrom: undefined,
-        completedTo: undefined,
-      };
-    }
-
     if (
       completedDateFrom &&
       completedDateTo &&
@@ -127,7 +173,7 @@ export function TaskLogView() {
       : undefined;
 
     return { error: null, completedFrom, completedTo };
-  }, [taskDateFrom, taskDateTo, completedDateFrom, completedDateTo]);
+  }, [completedDateFrom, completedDateTo]);
 
   const currentCursor = cursorStack[cursorStack.length - 1];
 
@@ -136,6 +182,11 @@ export function TaskLogView() {
   };
 
   const activeQuery = useQuery({
+    // One foreground list refresh for time-sensitive filters, including newly overdue rows.
+    refetchInterval: (query) =>
+      activeDue || query.state.data?.items.some((row) => row.deadlineAt)
+        ? 60000
+        : false,
     queryKey: protectedQueryKey(
       accountId,
       epochVersion,
@@ -144,6 +195,7 @@ export function TaskLogView() {
       debouncedActiveSearch,
       debouncedActiveEntity,
       activeStatus,
+      activeDue,
       activePriority,
       ownership,
       assignmentState,
@@ -155,9 +207,10 @@ export function TaskLogView() {
     ),
     queryFn: () =>
       fetchActiveTasks(apiClient, {
-        search: debouncedActiveSearch || undefined,
+        search: identifierSearch(debouncedActiveSearch, 'TASK') || undefined,
         entityName: debouncedActiveEntity || undefined,
         status: activeStatus || undefined,
+        deadline: activeDue || undefined,
         priority: activePriority || undefined,
         ownership,
         assignmentState,
@@ -182,9 +235,8 @@ export function TaskLogView() {
       'log-completed',
       debouncedCompletedSearch,
       debouncedCompletedEntity,
+      historyDue,
       completedPriority,
-      taskDateFrom,
-      taskDateTo,
       completedBoundsResult.completedFrom,
       completedBoundsResult.completedTo,
       completedLimit,
@@ -192,11 +244,10 @@ export function TaskLogView() {
     ),
     queryFn: () =>
       fetchCompletedTasks(apiClient, {
-        search: debouncedCompletedSearch || undefined,
+        search: identifierSearch(debouncedCompletedSearch, 'TASK') || undefined,
         entityName: debouncedCompletedEntity || undefined,
+        deadline: historyDue || undefined,
         priority: completedPriority || undefined,
-        taskDateFrom: taskDateFrom || undefined,
-        taskDateTo: taskDateTo || undefined,
         completedFrom: completedBoundsResult.completedFrom,
         completedTo: completedBoundsResult.completedTo,
         limit: completedLimit,
@@ -214,8 +265,8 @@ export function TaskLogView() {
         id: 'taskId',
         header: 'Task ID',
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-[#64748b]">
-            {row.original.taskId}
+          <span className="whitespace-nowrap text-xs text-[#64748b]">
+            {displayIdentifier(row.original.taskId)}
           </span>
         ),
       },
@@ -230,6 +281,11 @@ export function TaskLogView() {
             <span className="text-xs text-[#64748b]">{row.original.title}</span>
           </div>
         ),
+      },
+      {
+        id: 'deadline',
+        header: 'Deadline',
+        cell: ({ row }) => <Deadline task={row.original} />,
       },
       {
         id: 'taskDate',
@@ -295,8 +351,8 @@ export function TaskLogView() {
         id: 'taskId',
         header: 'Task ID',
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-[#64748b]">
-            {row.original.taskId}
+          <span className="whitespace-nowrap text-xs text-[#64748b]">
+            {displayIdentifier(row.original.taskId)}
           </span>
         ),
       },
@@ -311,6 +367,11 @@ export function TaskLogView() {
             <span className="text-xs text-[#64748b]">{row.original.title}</span>
           </div>
         ),
+      },
+      {
+        id: 'deadline',
+        header: 'Deadline',
+        cell: ({ row }) => <Deadline task={row.original} />,
       },
       {
         id: 'taskDate',
@@ -442,29 +503,64 @@ export function TaskLogView() {
 
       {viewMode === 'active' ? (
         <>
-          <section
-            aria-label="Active task filters"
-            className="grid grid-cols-1 gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-4 md:grid-cols-12"
+          {showOrganizationTotals && (
+            <section
+              aria-label="Organization Tasks"
+              className="rounded-xl border border-slate-200 bg-white p-5"
+            >
+              <h2 className="text-lg font-semibold">Organization Tasks</h2>
+              <p className="text-sm text-slate-600">
+                Active tasks visible to you across all pages, matching the
+                filters below.
+              </p>
+              {activeQuery.data?.summary && (
+                <TaskMetrics
+                  total={activeQuery.data.pagination.totalItems}
+                  counts={activeQuery.data.summary}
+                />
+              )}
+            </section>
+          )}
+          <LogSearch
+            key="Active"
+            label="Search active tasks"
+            value={activeSearch}
+            onSearch={(value) => {
+              setActiveSearch(value);
+              setActivePage(1);
+            }}
+            filtered={Boolean(
+              activeEntity ||
+              activeStatus ||
+              activeDue ||
+              activePriority ||
+              ownership !== 'ALL' ||
+              assignmentState !== 'ALL' ||
+              activeDateType !== 'TASK_DATE' ||
+              activeDateFrom ||
+              activeDateTo ||
+              activeSort !== 'createdAtDesc',
+            )}
+            reset={() => {
+              setActiveEntity('');
+              setActiveStatus('');
+              setActiveDue('');
+              setActivePriority('');
+              setOwnership('ALL');
+              setAssignmentState('ALL');
+              setActiveDateType('TASK_DATE');
+              setActiveDateFrom('');
+              setActiveDateTo('');
+              setActiveSort('createdAtDesc');
+              setActivePage(1);
+            }}
           >
-            <div className="md:col-span-4">
-              <Input
-                label="Search active tasks"
-                hideLabel
-                type="search"
-                placeholder="Search by Task ID, title, or entity name…"
-                value={activeSearch}
-                onChange={(event) => {
-                  setActiveSearch(event.target.value);
-                  setActivePage(1);
-                }}
-              />
-            </div>
-
-            <div className="md:col-span-3">
+            {' '}
+            <div className="min-w-0">
               <Input
                 label="Entity Name"
                 hideLabel
-                placeholder="Exact Entity Name…"
+                placeholder="Entity Name…"
                 value={activeEntity}
                 onChange={(event) => {
                   setActiveEntity(event.target.value);
@@ -472,8 +568,7 @@ export function TaskLogView() {
                 }}
               />
             </div>
-
-            <div className="md:col-span-2">
+            <div className="min-w-0">
               <select
                 aria-label="Active Status"
                 value={activeStatus}
@@ -481,7 +576,7 @@ export function TaskLogView() {
                   setActiveStatus(event.target.value as typeof activeStatus);
                   setActivePage(1);
                 }}
-                className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
               >
                 <option value="">All Active Statuses</option>
                 <option value="ASSIGNED">Assigned</option>
@@ -490,8 +585,14 @@ export function TaskLogView() {
                 <option value="REOPENED">Reopened</option>
               </select>
             </div>
-
-            <div className="md:col-span-3">
+            <DeadlineFilter
+              value={activeDue}
+              set={(v) => {
+                setActiveDue(v as typeof activeDue);
+                setActivePage(1);
+              }}
+            />
+            <div className="min-w-0">
               <select
                 aria-label="Active Priority"
                 value={activePriority}
@@ -499,16 +600,15 @@ export function TaskLogView() {
                   setActivePriority(event.target.value as TaskPriority | '');
                   setActivePage(1);
                 }}
-                className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
               >
                 <option value="">All Priorities</option>
                 <option value="NORMAL">Normal</option>
                 <option value="URGENT">Urgent</option>
               </select>
             </div>
-
-            {!isMember ? (
-              <div className="md:col-span-3">
+            {role ? (
+              <div className="min-w-0">
                 <select
                   aria-label="Ownership Scope"
                   value={ownership}
@@ -516,9 +616,10 @@ export function TaskLogView() {
                     setOwnership(event.target.value as TaskOwnershipFilter);
                     setActivePage(1);
                   }}
-                  className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                  className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
                 >
                   <option value="ALL">Ownership: All Visible</option>
+                  <option value="INVOLVED">My involvement</option>
                   <option value="MANAGED_BY_ME">Managed by Me</option>
                   {role !== 'ADMIN' ? (
                     <option value="ASSIGNED_TO_ME">Assigned to Me</option>
@@ -526,9 +627,8 @@ export function TaskLogView() {
                 </select>
               </div>
             ) : null}
-
-            {role === 'ADMIN' || role === 'HEAD' || role === 'HOD' ? (
-              <div className="md:col-span-3">
+            {role ? (
+              <div className="min-w-0">
                 <select
                   aria-label="Assignment State"
                   value={assignmentState}
@@ -538,7 +638,7 @@ export function TaskLogView() {
                     );
                     setActivePage(1);
                   }}
-                  className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                  className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
                 >
                   <option value="ALL">Assignment: All</option>
                   <option value="ASSIGNED">Assigned Only</option>
@@ -546,8 +646,7 @@ export function TaskLogView() {
                 </select>
               </div>
             ) : null}
-
-            <div className="md:col-span-2">
+            <div className="min-w-0">
               <select
                 aria-label="Active Date Field"
                 value={activeDateType}
@@ -557,20 +656,18 @@ export function TaskLogView() {
                   );
                   setActivePage(1);
                 }}
-                className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
               >
                 <option value="TASK_DATE">Task Date</option>
                 <option value="CREATED_AT">Created Date</option>
+                <option value="SUBMISSION_DATE">Submission Date</option>
                 <option value="LAST_MODIFIED_AT">Updated Date</option>
               </select>
             </div>
-
-            <div className="md:col-span-2">
+            <div className="min-w-0">
               <Input
-                label="From Date"
-                hideLabel
+                label="From"
                 type="date"
-                aria-label="Active Date From"
                 value={activeDateFrom}
                 onChange={(event) => {
                   setActiveDateFrom(event.target.value);
@@ -578,13 +675,10 @@ export function TaskLogView() {
                 }}
               />
             </div>
-
-            <div className="md:col-span-2">
+            <div className="min-w-0">
               <Input
-                label="To Date"
-                hideLabel
+                label="To"
                 type="date"
-                aria-label="Active Date To"
                 value={activeDateTo}
                 onChange={(event) => {
                   setActiveDateTo(event.target.value);
@@ -592,8 +686,7 @@ export function TaskLogView() {
                 }}
               />
             </div>
-
-            <div className="md:col-span-3">
+            <div className="min-w-0">
               <select
                 aria-label="Sort Active Tasks"
                 value={activeSort}
@@ -610,12 +703,12 @@ export function TaskLogView() {
                 <option value="lastModifiedAtDesc">Recently Modified</option>
               </select>
             </div>
-          </section>
+          </LogSearch>
 
           {activeDateRangeInvalid ? (
             <ErrorState
               title="Invalid date range"
-              message='The "From Date" filter cannot follow "To Date".'
+              message='The "From" date filter cannot follow "To".'
             />
           ) : activeQuery.error ? (
             <ErrorState
@@ -645,7 +738,9 @@ export function TaskLogView() {
                   ? {
                       page: activeQuery.data.pagination.page,
                       totalPages: activeQuery.data.pagination.totalPages,
-                      totalCount: activeQuery.data.pagination.totalItems,
+                      totalCount: showOrganizationTotals
+                        ? activeQuery.data.pagination.totalItems
+                        : undefined,
                       onPageChange: setActivePage,
                     }
                   : undefined
@@ -655,29 +750,38 @@ export function TaskLogView() {
         </>
       ) : (
         <>
-          <section
-            aria-label="Completed task filters"
-            className="grid grid-cols-1 gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-4 md:grid-cols-12"
+          <LogSearch
+            key="Completed"
+            label="Search completed history"
+            value={completedSearch}
+            onSearch={(value) => {
+              setCompletedSearch(value);
+              resetCompletedPagination();
+            }}
+            filtered={Boolean(
+              completedEntity ||
+              historyDue ||
+              completedPriority ||
+              completedLimit !== 25 ||
+              completedDateFrom ||
+              completedDateTo,
+            )}
+            reset={() => {
+              setCompletedEntity('');
+              setHistoryDue('');
+              setCompletedPriority('');
+              setCompletedLimit(25);
+              setCompletedDateFrom('');
+              setCompletedDateTo('');
+              resetCompletedPagination();
+            }}
           >
-            <div className="md:col-span-4">
-              <Input
-                label="Search completed history"
-                hideLabel
-                type="search"
-                placeholder="Search Task ID, title, or entity name…"
-                value={completedSearch}
-                onChange={(event) => {
-                  setCompletedSearch(event.target.value);
-                  resetCompletedPagination();
-                }}
-              />
-            </div>
-
-            <div className="md:col-span-3">
+            {' '}
+            <div className="min-w-0">
               <Input
                 label="Filter completed by Entity Name"
                 hideLabel
-                placeholder="Exact Entity Name…"
+                placeholder="Entity Name…"
                 value={completedEntity}
                 onChange={(event) => {
                   setCompletedEntity(event.target.value);
@@ -685,8 +789,15 @@ export function TaskLogView() {
                 }}
               />
             </div>
-
-            <div className="md:col-span-2">
+            <DeadlineFilter
+              completed
+              value={historyDue}
+              set={(v) => {
+                setHistoryDue(v as typeof historyDue);
+                resetCompletedPagination();
+              }}
+            />
+            <div className="min-w-0">
               <select
                 aria-label="Completed Priority"
                 value={completedPriority}
@@ -694,15 +805,14 @@ export function TaskLogView() {
                   setCompletedPriority(event.target.value as TaskPriority | '');
                   resetCompletedPagination();
                 }}
-                className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
               >
                 <option value="">All Priorities</option>
                 <option value="NORMAL">Normal</option>
                 <option value="URGENT">Urgent</option>
               </select>
             </div>
-
-            <div className="md:col-span-3">
+            <div className="min-w-0">
               <select
                 aria-label="History Page Size"
                 value={completedLimit}
@@ -710,39 +820,14 @@ export function TaskLogView() {
                   setCompletedLimit(Number(event.target.value));
                   resetCompletedPagination();
                 }}
-                className="min-h-[40px] w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
+                className="min-h-[40px] w-full min-w-0 rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
               >
                 <option value={25}>25 per page</option>
                 <option value={50}>50 per page</option>
                 <option value={100}>100 per page</option>
               </select>
             </div>
-
-            <div className="md:col-span-3">
-              <Input
-                label="Task Date From"
-                type="date"
-                value={taskDateFrom}
-                onChange={(event) => {
-                  setTaskDateFrom(event.target.value);
-                  resetCompletedPagination();
-                }}
-              />
-            </div>
-
-            <div className="md:col-span-3">
-              <Input
-                label="Task Date To"
-                type="date"
-                value={taskDateTo}
-                onChange={(event) => {
-                  setTaskDateTo(event.target.value);
-                  resetCompletedPagination();
-                }}
-              />
-            </div>
-
-            <div className="md:col-span-3">
+            <div className="min-w-0">
               <Input
                 label="Completed Date From (IST)"
                 type="date"
@@ -753,8 +838,7 @@ export function TaskLogView() {
                 }}
               />
             </div>
-
-            <div className="md:col-span-3">
+            <div className="min-w-0">
               <Input
                 label="Completed Date To (IST)"
                 type="date"
@@ -765,7 +849,7 @@ export function TaskLogView() {
                 }}
               />
             </div>
-          </section>
+          </LogSearch>
 
           {completedBoundsResult.error ? (
             <ErrorState

@@ -48,9 +48,12 @@ export class SessionResolverMiddleware implements NestMiddleware {
 
     const urlPath = (request.url ?? '').split('?')[0] ?? '';
     const isPollingRoute =
+      (urlPath.startsWith('/api/v1/chat/') &&
+        (request.method === 'GET' || urlPath.endsWith('/read'))) ||
       NON_ACTIVITY_EXTENDING_SUFFIXES.some((suffix) =>
         urlPath.endsWith(suffix),
-      ) || urlPath.startsWith('/api/v1/operations/');
+      ) ||
+      urlPath.startsWith('/api/v1/operations/');
 
     try {
       const resolved = await this.sessionService.resolveSessionFromRawToken(

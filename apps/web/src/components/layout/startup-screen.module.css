@@ -1,0 +1,85 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: #30000c;
+  animation: depart 400ms ease-in-out 1400ms forwards;
+}
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  z-index: -1;
+  background: linear-gradient(118deg, #30000c 6%, #800020 49%, #47000e 86%);
+  animation: drift 1800ms ease-in-out forwards;
+}
+.brand {
+  text-align: center;
+  color: white;
+}
+.wordmark {
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  animation: enter 500ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+}
+.tagline {
+  margin-top: 0.75rem;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: #efd0d8;
+  animation: appear 300ms ease-out 700ms both;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.98);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes depart {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation-duration: 1ms;
+    animation-delay: 120ms;
+  }
+  .screen::before,
+  .wordmark,
+  .tagline {
+    animation: none;
+  }
+}

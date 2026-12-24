@@ -21,3 +21,6 @@ export * from './operations/operation-status.schema';
 export * from './notifications/notification.schema';
 export * from './dashboard/dashboard.schema';
 export * from './workload/workload.schema';
+export * from './tasks/transfer-policy';
+export * from './chat';
+export * from './reminders';

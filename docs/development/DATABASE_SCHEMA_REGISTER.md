@@ -75,3 +75,39 @@ Status: **READY / VERIFIED AGAINST ISOLATED POSTGRESQL 18**.
 ## BATCH-07 physical column check
 
 Matched initial migration table/column pairs to the original dictionary and approved field delta extract. All 25 delta pairs were present. CR-001 accounts for the sole removed original field (tasks.company_name). The resulting set matched all 276 physical columns. This check covers names; execution evidence for selected constraints is in TEST_REGISTER.md.
+
+## CR-002 reconciliation
+
+The additive CR-002 migrations add MEMBER_TRANSFER enum values and reassignment-history relationship references and actor/participant snapshots. An isolated upgrade test verifies existing protected credentials, tasks, relationships, queries, replies, pending and accepted completions, notifications and legacy reassignment history survive both migrations.
+
+## 12 December 2026 — Original development database alignment
+
+Owner authorized tasky_dev migration. Restored private backup in isolated PostgreSQL 18, rehearsed CR-002 member transfer and transfer integrity, then ran Prisma migrate deploy and status on port 5433. All 25 application tables matched the migrated backup. Both local databases matched all six migration checksums and app definitions after accounting for pg_trgm 1.6 in public (dev) versus app (demo) and separate migration ledgers. Read-only shared service checks passed for all four roles in both databases for overview, distributions, task listing/search and workload list/detail. No live write workflows exercised. Temporary rehearsal instance removed. Demo data remained separate.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+Migration 20261212164000_auth004_google_link adds google_link_attempts, a unique nullable link_operation_id on google_identities and GOOGLE_ACCOUNT_LINKED. Both local databases passed all seven migration checksum checks and retained identical digests for the 25 original tables across their existing columns.
+
+## CR-003 · Assignee transfer authority · 15 December 2026
+
+20261215150000_cr003_transfer_roles replaces chk_member_transfer_provenance in one ALTER TABLE statement. It validates role combinations at transfer time and requires actor role to match the prior employee role. Existing relationship IDs, actor and name constraints remain. No row rewrites, reseeding or changes to original migrations.
+
+## CR-004 · 17 December 2026
+
+packages/database/chat/init.sql defines a separate PostgreSQL 18 unlogged chat_message table in temporary storage, with six indexes including primary and uniqueness constraints plus the expiry index. Conversation, preview, read state, retry and notification state have no independent lifetime. The business Prisma schema and migrations remain unchanged.
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+Migration 20261218120000_cr005_personal_reminders deployed to local tasky_dev and tasky_demo after verifying each had eight earlier migrations. Both had zero reminder rows immediately after deployment. 27 tables, 35 notification events. No reset or seed. See Database design/README.md.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+20261219020000_cr006_deadlines adds deadline_at, deadline_revision, deadline_cycle, deadline_modified_at, deadline_modified_by_id and deadline_action to tasks, deadline_at_submission and deadline_timeliness to completion_submissions, and deadline_jobs. Three notification enum values. Read Database design/README.md. Applied in disposable PostgreSQL 18 only.
+
+## Stages 5–8 · 21 December 2026 · Local verification
+
+CR-006 migration deployed locally on original and demo. All 27 pre-existing application tables matched immediately after deployment in each database. This supersedes earlier local rollout and 100-session blockers. [Test register](TEST_REGISTER.md#expanded-full-stack-and-capacity-evidence) records 500-account results on both builds. The standard build now uses the demo's Webpack option because the default Turbopack build could not bind its helper port. No runtime security controls relaxed. Patched transitive Effect, glob and minimatch via pnpm overrides. Full audit clean. Build, lint, types, boundary check and final 20 public browser checks passed.
+
+Real accounts untouched by login tests per owner. Original web and API tested locally without starting the original email worker. Demo uses its development mail sink. Live Google consent and external delivery remain deferred. Production hardening, hosting, recovery drill and client sign-off remain separate. No new business conflict.

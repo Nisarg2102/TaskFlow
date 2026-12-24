@@ -9,7 +9,7 @@ Only workspace file metadata was inspected; no secret values were printed. No .e
 | PostgreSQL | Role-scoped connection strings, not a third-party API key | Migration owner separate from runtime/worker/recovery; TLS outside isolated local setup | psql14 client exists; localhost5432 no response; PostgreSQL18 server not established |
 | Monitoring | Provider DSN/token where chosen | Minimal write scope; no sensitive payloads; production provider postponed | Local structured logs possible; actual alerts/retention need configuration |
 | CI/deployment | Repository/deploy identity | Least privilege environment separation; no production authorization inferred | No Git repository or CI config yet |
-| Independent recovery storage | Conditional-write/fencing credential | Separate recovery identity; mail worker excluded | Provider postponed; doubles cannot prove independent durability |
+| Independent recovery journal | None planned | Excluded under DR-NEON-02 | Neon Free only. Existing production guard requires reconciliation. |
 | Password blocklist | Approved remote privacy-preserving source or local dataset | Never transmit plaintext passwords | Availability/currentness and fallback must be checked |
 
 Internally generated secrets: session-token protection keys, OTP HMAC keys, CSRF context secrets where required, proof signing keys, payload-encryption keys, idempotency/fingerprint keys and key-version metadata. They are distinct from external API credentials. Actual variable names must be taken from the approved environment contract before configuration; no live values collected here.

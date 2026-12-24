@@ -1,3 +1,5 @@
+import { RemindersModule } from './modules/reminders/reminders.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthenticationGuard } from './common/guards/authentication.guard';
@@ -48,6 +50,8 @@ import { WorkflowsModule } from './workflows/workflows.module';
     SynchronizationInfraModule,
     RecoveryJournalModule,
     AuthModule,
+    ChatModule,
+    RemindersModule,
     OtpModule,
     WorkflowsModule,
     RegistrationModule,

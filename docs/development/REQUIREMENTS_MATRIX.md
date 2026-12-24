@@ -22,7 +22,7 @@ These entries supplement the original 11 feature groups; they are not an exhaust
 
 | ID | Requirement and exact source | Module / phase | DB dependency | API dependency | Frontend dependency | Authorization and exceptional cases | Planned acceptance evidence | Conflict / readiness |
 |---|---|---|---|---|---|---|---|---|
-| SEC-PW-01 | 15–128 code points, NFC, no trim/composition; SEC §§19–20,239 | Auth / CD-02,05,08 | password_credentials | AUTH-02, REG-03, REC-03, PRO-03 | Shared validation and password copy | Existing local credential eligibility; Unicode boundaries | Boundary/NFC/whitespace parity tests | AUTH-001; design specified |
+| SEC-PW-01 | 8–128 code points, NFC, no trim/composition; SEC §§19–20,239 | Auth / CD-02,05,08 | password_credentials | AUTH-02, REG-03, REC-03, PRO-03 | Shared validation and password copy | Existing local credential eligibility; Unicode boundaries | Boundary/NFC/whitespace parity tests | AUTH-001; design specified |
 | SEC-PW-02 | New-password compromised screening; SEC §23 | Auth / CD-05,07,08 | credentials | REG/REC/PRO | Safe establishment failure | Login does not depend on remote screening; no plaintext transmission | Remote failure with/without valid local fallback | Provider/dataset prerequisite |
 | SEC-SESS-01 | 30/15 minute idle,12/2 hour absolute; SEC §§31–32 | Sessions / CD-05 | sessions.last activity/expiry | AUTH-05, SYNC-01, NOT | Expiry warning optional, server authoritative | Polling must not prolong idle; multi-tab activity | Interactive versus poll expiry and absolute cap | Operational selected baseline; implement tests |
 | SEC-SESS-02 | Rotate on reauth preserving remaining lifetime; SEC §§34,113,243 | Sessions / CD-05 | sessions | AUTH-07/08 | Replace CSRF context; reject old responses | Old token invalid immediately | Old session/CSRF rejection and remaining lifetime | Design specified |
@@ -52,7 +52,7 @@ These additional rows are planning requirements, not implementation evidence. Ev
 | ID | Source and required behavior | Implementation dependencies / phases | Planned acceptance evidence |
 |---|---|---|---|
 | REG-SESSION-03 | API v1.1 §22; revoke applicant session at approval, fresh authentication | sessions + registration workflow + AUTH/REG; CD-05/07/20 | Old restricted token cannot access employee APIs; approval polling never silently upgrades scope |
-| AUTH-LINK-01 | Registration Exceptional §§15–16; Technology §8.4; secure linking preserves existing identity | google_identities/accounts + OAuth/proof continuation; CD-02/05/07; AUTH-004 open | Prove both identities; reject replay, wrong identity, equal-email-only merge; no duplicate tasks/roles/requests |
+| AUTH-LINK-01 | Registration Exceptional §§15–16; Technology §8.4; 12 December owner amendment covers self-linking and dual login for Admin, Head, HOD and Member with protected status preserved | google_identities/accounts + OAuth/proof continuation; CD-02/05/07; AUTH-004 open | Prove both identities; reject replay, wrong identity, equal-email-only merge; no duplicate tasks/roles/requests |
 | REG-HISTORY-01 | Request Log §§7–9,17,19; immutable review fields, optional rejection reason, first commit wins | registration requests + REG review/history; CD-07 | Both reviewers allowed; competing decision rejected; requested role unchanged; historical requests retained |
 | EMP-MODE-01 | SEC §95; actor/target/deletion-mode matrix | EMP previews/candidates/commit, scoped task counts; CD-09/18 | Head/HOD transfer denied, no-transfer allowed; no restricted detail leak; preview revalidated |
 | TASK-REVIEW-01 | Corrected operation/status matrix; Under Review review-only except employee-deletion workflows | tasks/submissions/relationships; TASK/COMP/EMP; CD-12/13/14/18 | Deny ordinary edit/delete/reassign/recover; separate transfer supersession and unassigned acceptance/rejection |
@@ -109,3 +109,77 @@ Technical foundation modules enabling `REQ-AUTH`, `REQ-REG`, `REQ-EMP`, `REQ-TAS
 | API §§84, 86 and completion detail | Reassignment candidates include the eligible replacement and exclude the current assignee. Recovery candidates include the eligible replacement. Completion detail returns the pending submission and its remarks. |
 | NOT-06 | Another recipient cannot delete the notification. Owner deletion removes the notification and preserves the recipient's deduplication receipt count. |
 | OPS-02 | Readiness returns success with the migrated database available. |
+
+## CR-002 reconciliation
+
+CR-002: shared query read, assignment matrix, Member management, transfer and successor ownership follow the approved amendment. Existing managed-task ownership survives role modification. The owner approved active employees of any role as successor, subject to affected-task and self-verification restrictions.
+
+### CR-002 implementation and evidence — 11 December 2026
+
+| Requirement | Implementation | Executed evidence |
+|---|---|---|
+| Assignment matrix and Member management | apps/api/src/modules/tasks/tasks.policy.ts, tasks.service.ts and apps/web/src/features/tasks | batch03 policy tests; isolated batch03 database suite; live browser Member task generation |
+| Shared query reading and participant interaction | apps/api/src/modules/queries/queries.service.ts and apps/web/src/features/queries/private-queries-panel.tsx | cr002-shared-queries.spec.ts; live browser HOD read-only query check |
+| Member transfer and history | apps/api/src/modules/tasks/task-transfer.service.ts, task-transfer.controller.ts and apps/web/src/features/tasks/task-detail-view.tsx | isolated batch03 transfer/race tests; live browser Member transfer |
+| Successor ownership and role change | apps/api/src/workflows/employee-deletion.coordinator.ts and role-change.coordinator.ts | cr002-deletion-gate.spec.ts; isolated batch04 pending-review inheritance; live browser successor selection and deletion |
+| Existing data and completed-task protection | packages/database/prisma/migrations/20261211180000_cr002_member_transfer and 20261211180100_cr002_transfer_integrity | cr002-upgrade.test.ts; isolated batch03/batch04 suites |
+| Dashboard and synchronization | apps/api/src/modules/dashboard/dashboard.policy.ts, dashboard.service.ts and apps/api/src/infrastructure/synchronization | batch05 policy and isolated database tests; selected browser workflows. The role and viewport matrix below covers live dashboard revision polling. |
+
+CR-002 follow-up verification: the isolated live browser journey covers Member task generation to HOD, Member-to-Member transfer, role change, deletion with selected successor, and successor acceptance of an inherited pending submission. Axe WCAG 2.1 A/AA checks passed on the task detail before transfer and the employee deletion screen. The batch03 PostgreSQL test confirms TASKS, WORKLOAD and PRIVATE_QUERIES revision increases for sender, receiver and assigner after transfer, with former-assignee access revoked.
+The [current visual index](../../stitch_tasky/CURRENT_REQUIREMENTS.md) maps four role dashboards and nine workflow states to executable browser evidence. Each dashboard scenario advances a real TASKS revision for the logged-in account and observes both the new revision and a successful dashboard refetch. The transfer journey separately exercises a real transfer with the receiver's My Tasks page open. The PostgreSQL transfer regression checks revision advancement for both Members, assigner, peer HOD, Head and Admin.
+
+| Approved CR-002 sections | User entry point or contract | Verification location |
+|---|---|---|
+| §§3–5, 7, 12, 15, 17–18 | Generate Task, My Tasks, Task Log ownership filter, task completion review | `apps/api/test/batch03-policies.spec.ts`, `tests/database/batch03-flows.test.ts`, `tests/e2e/batch07-fullstack-integration.spec.ts` |
+| §§6, 16, 23, 29 | Queries and replies on task detail, notification destination and safe summary | `apps/api/test/cr002-shared-queries.spec.ts`, `tests/database/batch03-flows.test.ts`, `tests/database/batch04-flows.test.ts` |
+| §§8–9, 13, 18–20 | Task detail → Transfer Task, assignment and transfer history, UUID transfer endpoints | `apps/web/src/features/tasks/task-transfer.test.tsx`, `tests/database/batch03-flows.test.ts`, full-stack browser |
+| §§10–11, 21 | Employee Management → role modification, deletion preview and selected successor | `apps/api/test/cr002-deletion-gate.spec.ts`, `tests/database/batch04-flows.test.ts`, full-stack browser |
+| §§14, 22–24 | Role dashboards, workload, open task list after transfer and account-scoped revision polling | `apps/api/test/batch05-policies.spec.ts`, `apps/web/src/providers/synchronization-provider.test.tsx`, PostgreSQL and full-stack browser |
+| §§25–28 | Historical design precedence, existing rows across both additive migrations | [workflow crosswalk](<../../Task Document/CURRENT_REQUIREMENTS.md>), [visual reference index](../../stitch_tasky/CURRENT_REQUIREMENTS.md), `tests/database/cr002-upgrade.test.ts` |
+| §§30–33 | Automated acceptance and evidence | [test register](TEST_REGISTER.md), [current task](CURRENT_TASK.md), [handover](SESSION_HANDOVER.md) |
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+Admin, HOD (Head), HOD and Member may link their own verified Google identity from My Profile → Account Security → Sign-in Methods. Preserve password login, account identity, approval, protections, history and tasks. No delegated linking, automatic email-based linking, unlinking or access elevation. See GOOGLE_LINKING_PROPOSAL.md and TEST_REGISTER.md.
+
+
+## Profile password change — 12 December 2026
+
+Owner amendment applies to the original app only. All four employee roles with a local credential verify a six-digit account email OTP before choosing and confirming a new password. No current password prompt. Reuse the existing password recovery challenge infrastructure with a distinct profile scope bound to account, session, email, account version and credential timestamp. Consume the five-minute proof once. Preserve session revocation, journal, password screening, security notifications and email. This makes access to the signed-in session and mailbox sufficient for password change. Google linking, other reauthentication and isolated demo rules remain unchanged.
+
+## CR-003 · Assignee transfer authority · 15 December 2026
+
+CR-003 §§1–4,6 → packages/contracts/src/tasks/transfer-policy.ts and TaskTransferService → tests/database/batch03-flows.test.ts and cr002-upgrade.test.ts. §§5,7–8 → task-detail-view.tsx, synchronization and dashboard → task-transfer.test.tsx and tests/e2e/batch07-fullstack-integration.spec.ts.
+
+## CR-004 · 17 December 2026
+
+| Owner sections | Implementation | Verification |
+|---|---|---|
+| 3–11, 26–27 | Protected chat route, navigation, chat-view, identity, thread, contracts/chat | chat.test.ts, foundation.test.tsx, chat-checks.ts |
+| 12–16, 21–25 | ChatModule, ChatService, ChatStore, ChatProvider, NotificationBell, NotificationsView | chat-checks.ts, batch07-fullstack-integration.spec.ts |
+| 17–20, 24, 30–31 | init.sql, compose.chat.yaml, ChatCleanup, EmployeeDeletionCoordinator | chat-checks.ts, cr002-deletion-gate.spec.ts, provider gate CHAT-INFRA-004 |
+| 28–29, 32–33 | Shared isolated browser fixture and load workload | auth004.spec.ts, chat-capacity.ts, TEST_REGISTER |
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+| CR-005 | Implementation | Evidence |
+| --- | --- | --- |
+| §§3–14, 24–27 | contracts/reminders, API RemindersService, migration guard, indexes and cancellation | reminders.test.ts, reminder-checks.ts |
+| §§15–20, 28, 30–31 | personal-reminder.tsx, My Tasks, Task Details, notifications | reminder-checks.ts, cr005/*.png |
+| §§21–23, 25, 34–35 | PersonalReminders and dispatch_due_reminders | personal-reminders.test.ts, reminder-checks.ts, reminder-capacity.ts |
+| §29 | CD-25 restore pause | worker pause test, Stage 16 reconciliation outstanding |
+| §§32–40 | acceptance and change records | TEST_REGISTER.md and SESSION_HANDOVER.md |
+
+
+## CR-006 v1.1 · 21 December 2026
+
+CR006-01..04 → Task Document/CR-006 Task Deadlines.md §Consolidated directive and implementation trace. CR-001 immutability and historical scope, CR-002 management, CR-003 transfer, CR-004 chat exclusions and CR-005 personal reminders continue. Optional IST deadlines supersede the earlier no-deadline scope only. Verification results are recorded in cr006/README.md.
+
+## DR-NEON-01 · [Interim recovery decision](../operations/MASTER_INFRASTRUCTURE_SPECIFICATION.md#7-main-database--neon-postgresql)
+
+REQ-RECOVERY-001 · Interim Neon Free only. Revisit 30-day retention and independent recovery at upgrade. Verify isolated restore, reconciliation, chat exclusion and actual RPO/RTO.
+
+## Stage 16 · Hosting and branch decisions
+
+REQ-RECOVERY-001 amended by DR-NEON-02. No independent journal at launch or upgrade. Preserve restoration safety checks and verify protected operations before release. Business backup retention of 30 days remains deferred.

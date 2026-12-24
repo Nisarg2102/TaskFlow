@@ -6,7 +6,7 @@ import type {
   ApproveRegistrationRequest,
   GoogleRegistrationCompleteRequest,
   LocalRegistrationRequest,
-  OtpDispatchResponse,
+  RegistrationOtpResponse,
   OtpProofResponse,
   RegistrationCreateResponse,
   RegistrationDetail,
@@ -106,7 +106,7 @@ export class RegistrationService {
     readonly clientIp: string;
     readonly existingOpCookie?: string;
   }): Promise<{
-    readonly response: OtpDispatchResponse;
+    readonly response: RegistrationOtpResponse;
     readonly sealedOpCookie?: string;
   }> {
     const normalizedEmail = normalizeEmailAddress(params.email);
@@ -121,45 +121,45 @@ export class RegistrationService {
       .getReadClient()
       .account.findUnique({
         where: { normalizedEmail },
-        select: { id: true },
+        select: { status: true },
       });
 
-    // Do not disclose whether email is already registered; issue OTP only for unclaimed addresses.
-    let sealedOpCookie: string | undefined;
-    if (!existingAccount) {
-      const existingCtx =
-        this.security.unsealOperationContext<SealedRegOtpContext>(
-          params.existingOpCookie,
-        );
-      const scopeId =
-        existingCtx &&
-        existingCtx.kind === 'REG_OTP' &&
-        existingCtx.email === normalizedEmail
-          ? existingCtx.scopeId
-          : randomUUID();
-      const operationScopeHash = this.crypto.sha256Hex(`REG:${scopeId}`);
-
-      const issued = await this.transactions.run((ctx) =>
-        this.otpService.issueChallengeInTransaction(ctx, {
-          accountIdentityId: null,
-          operationScopeHash,
-          purpose: 'REGISTRATION',
-          destinationEmail: normalizedEmail,
-          outboxEventType: 'REGISTRATION_OTP',
-          enforceCooldown: true,
-        }),
-      );
-
-      sealedOpCookie = this.security.sealOperationContext<SealedRegOtpContext>(
-        {
-          kind: 'REG_OTP',
-          scopeId,
-          challengeId: issued.challengeId,
-          email: normalizedEmail,
-        },
-        SECURITY_LIFETIMES.otpValiditySeconds,
-      );
+    if (existingAccount) {
+      return { response: { accepted: false, status: existingAccount.status } };
     }
+
+    const existingCtx =
+      this.security.unsealOperationContext<SealedRegOtpContext>(
+        params.existingOpCookie,
+      );
+    const scopeId =
+      existingCtx &&
+      existingCtx.kind === 'REG_OTP' &&
+      existingCtx.email === normalizedEmail
+        ? existingCtx.scopeId
+        : randomUUID();
+    const operationScopeHash = this.crypto.sha256Hex(`REG:${scopeId}`);
+
+    const issued = await this.transactions.run((ctx) =>
+      this.otpService.issueChallengeInTransaction(ctx, {
+        accountIdentityId: null,
+        operationScopeHash,
+        purpose: 'REGISTRATION',
+        destinationEmail: normalizedEmail,
+        outboxEventType: 'REGISTRATION_OTP',
+        enforceCooldown: true,
+      }),
+    );
+
+    const sealedOpCookie = this.security.sealOperationContext<SealedRegOtpContext>(
+      {
+        kind: 'REG_OTP',
+        scopeId,
+        challengeId: issued.challengeId,
+        email: normalizedEmail,
+      },
+      SECURITY_LIFETIMES.otpValiditySeconds,
+    );
 
     return {
       sealedOpCookie,

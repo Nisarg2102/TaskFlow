@@ -46,10 +46,17 @@
     "format": "prettier --write \"{apps,packages,tests}/**/*.{ts,tsx,json}\" \"*.{json,yaml,mjs,ts}\"",
     "test": "pnpm -r --if-present test",
     "dev:web": "pnpm --filter @tasky/web dev",
-    "dev:api": "pnpm --filter @tasky/config build && pnpm --filter @tasky/api dev",
-    "dev:worker": "pnpm --filter @tasky/config build && pnpm --filter @tasky/worker dev",
+    "dev:api": "pnpm --filter \"@tasky/email-delivery...\" build && pnpm --filter @tasky/api dev",
+    "dev:worker": "pnpm --filter \"@tasky/email-delivery...\" build && pnpm --filter @tasky/worker dev",
     "test:database": "vitest run --config vitest.database.config.ts",
     "test:e2e": "playwright test",
-    "check:frontend-boundaries": "node scripts/validation/check-frontend-boundaries.mjs"
+    "check:frontend-boundaries": "node scripts/validation/check-frontend-boundaries.mjs",
+    "demo:migrate": "TASKFLOW_DEMO=1 node scripts/demo/migrate.mjs",
+    "demo:seed": "TASKFLOW_DEMO=1 node scripts/demo/seed-cli.mjs",
+    "demo:clear": "TASKFLOW_DEMO=1 node scripts/demo/clear.mjs",
+    "demo:reset": "TASKFLOW_DEMO=1 node scripts/demo/reset.mjs",
+    "demo:status": "TASKFLOW_DEMO=1 node scripts/demo/status.mjs",
+    "chat:up": "node scripts/ops/chat-env.mjs && docker compose --env-file .env.chat -f compose.chat.yaml up -d --wait",
+    "dev:demo": "TASKFLOW_DEMO=1 node --env-file-if-exists=.env.chat scripts/demo/start.mjs"
   }
 }

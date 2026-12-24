@@ -40,6 +40,7 @@ export async function fetchCurrentSession(client: ApiClient) {
 }
 
 export async function logoutSession(client: ApiClient): Promise<void> {
+  await ensureCsrfToken(client);
   await client.post('/auth/logout');
   client.csrfManager.clear();
 }

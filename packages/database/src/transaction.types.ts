@@ -4,6 +4,7 @@ export type IsolationLevel =
   'ReadCommitted' | 'RepeatableRead' | 'Serializable';
 
 export interface TransactionContext {
+  readonly pendingEmailIds?: Set<string>;
   readonly tx: Prisma.TransactionClient;
   readonly correlationId: string;
   readonly isolationLevel: IsolationLevel;

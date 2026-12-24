@@ -137,6 +137,14 @@ export function SynchronizationProvider({
       setLastSyncedAt(Date.now());
       setStatus('idle');
 
+      // A mutation can commit after the page loaded but before its first revision read.
+      if (Object.keys(previous).length === 0) {
+        await queryClient.invalidateQueries({
+          queryKey: protectedQueryKey(session.accountId, capturedEpoch),
+        });
+        return;
+      }
+
       if (changedDomains.includes('AUTHORIZATION')) {
         await invalidateAuthorization(queryClient, authorizationEpoch);
         return;

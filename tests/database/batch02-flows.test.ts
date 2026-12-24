@@ -186,11 +186,13 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
       .expect(200);
     const applicantCsrf = applicantCsrfRes.body.data.csrfToken as string;
 
-    await applicantAgent
+    const initialOtp = await applicantAgent
       .post('/api/v1/registration/email/otp')
       .set('X-CSRF-Token', applicantCsrf)
       .send({ email: 'priya.hod@tasky.test' })
       .expect(200);
+
+    expect(initialOtp.body.data.accepted).toBe(true);
 
     // Worker claims and decrypts registration OTP email
     await workerProcessor.runPollCycle('worker-b2-1');
@@ -258,6 +260,18 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
     // Restricted applicant is blocked from employee endpoints
     await applicantAgent.get('/api/v1/employees').expect(403);
 
+    const checkExisting = async (status: string) => {
+      const visitor = request.agent(server);
+      const csrf = await visitor.get('/api/v1/auth/csrf').expect(200);
+      const result = await visitor.post('/api/v1/registration/email/otp')
+        .set('X-CSRF-Token', csrf.body.data.csrfToken)
+        .send({ email: 'PRIYA.HOD@tasky.test' }).expect(200);
+      expect(result.body.data).toEqual({ accepted: false, status });
+      expect(await prismaCheck.prisma.emailOutbox.count({
+        where: { eventType: 'REGISTRATION_OTP', destinationEmail: 'priya.hod@tasky.test' },
+      })).toBe(1);
+    };
+    await checkExisting('PENDING');
     // Applicant can inspect own pending registration
     const myPending = await applicantAgent
       .get('/api/v1/registration/me')
@@ -277,6 +291,13 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
       .expect(200);
     const adminToken = adminLoginRes.body.data.csrfToken as string;
 
+    expect(await prismaCheck.prisma.notification.count({
+      where: { destinationRegistrationId: req1Id, eventType: 'REGISTRATION_SUBMITTED' },
+    })).toBe(2);
+    const inbox = await adminAgent.get('/api/v1/notifications/recent').expect(200);
+    expect(inbox.body.data.items).toContainEqual(
+      expect.objectContaining({ eventType: 'REGISTRATION_SUBMITTED' }),
+    );
     const detail = await adminAgent
       .get(`/api/v1/registration-requests/${req1Id}`)
       .expect(200);
@@ -301,6 +322,7 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
     expect(rejEmail).toBeTruthy();
     expect(rejEmail!.html).not.toContain('INTERNAL ONLY DUPLICATE NOTE');
 
+    await checkExisting('REJECTED');
     // 5. Rejected applicant inspects reason on /registration/me and reapplies
     const myRejected = await applicantAgent
       .get('/api/v1/registration/me')
@@ -336,6 +358,7 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
       .send({ expectedVersion: '1' })
       .expect(200);
     expect(approveRes.body.data.status).toBe('APPROVED');
+    await checkExisting('ACTIVE');
 
     await applicantAgent.get('/api/v1/registration/me').expect(401);
 
@@ -544,6 +567,11 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
     const session = await googleAgent.get('/api/v1/auth/session').expect(200);
     expect(session.body.data.sessionScope).toBe('RESTRICTED_APPLICANT');
     await googleAgent.get('/api/v1/employees').expect(403);
+    await googleAgent
+      .post('/api/v1/auth/google/link')
+      .set('X-CSRF-Token', session.headers['x-csrf-token']!)
+      .send({ intent: 'LINK' })
+      .expect(403);
     await adminAgent
       .post(
         `/api/v1/registration-requests/${completed.body.data.registration.id}/approve`,
@@ -585,14 +613,52 @@ describe('BATCH-02 end-to-end auth, registration, recovery, profile, and employe
       .set('X-CSRF-Token', sessionToken)
       .expect(204);
     await googleAgent.get('/api/v1/auth/session').expect(401);
-    const passwordChange = await adminAgent
-      .post('/api/v1/profile/password/change')
-      .set('X-CSRF-Token', rotatedAdminToken)
-      .send({
-        currentPassword: testAdminPassword,
-        newPassword: randomBytes(24).toString('hex'),
-      })
-      .expect(200);
+    const sendChange = (endpoint: string, body: Record<string, string>) =>
+      adminAgent
+        .post('/api/v1/profile/password/' + endpoint)
+        .set('X-CSRF-Token', rotatedAdminToken)
+        .send(body);
+    const {
+      body: {
+        data: { challengeId },
+      },
+    } = await sendChange('otp', {}).expect(200);
+    const newPassword = randomBytes(24).toString('hex');
+    const changeBody = {
+      challengeId,
+      newPassword,
+      confirmNewPassword: newPassword,
+    };
+    expect((await sendChange('change', changeBody)).body.error.code).toBe(
+      'INVALID_VERIFICATION_PROOF',
+    );
+    await workerProcessor.runPollCycle('worker-b2-1');
+    const msg = capturingEmail.messages.find((m) =>
+      m.subject.includes('Password Change Code'),
+    );
+    expect(msg).toBeTruthy();
+    const otp = extractOtpFromHtml(msg!.html);
+    expect(
+      (
+        await sendChange('verify', {
+          challengeId,
+          otp: otp === '000000' ? '111111' : '000000',
+        })
+      ).status,
+    ).toBeGreaterThanOrEqual(400);
+    await sendChange('verify', { challengeId, otp }).expect(200);
+    expect(
+      (await sendChange('verify', { challengeId, otp })).status,
+    ).toBeGreaterThanOrEqual(400);
+    expect(
+      (
+        await sendChange('change', {
+          ...changeBody,
+          confirmNewPassword: newPassword + 'x',
+        })
+      ).status,
+    ).toBeGreaterThanOrEqual(400);
+    const passwordChange = await sendChange('change', changeBody).expect(200);
     expect(passwordChange.body.data.changed).toBe(true);
     await adminAgent.get('/api/v1/auth/session').expect(401);
 

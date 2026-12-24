@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import {
   changePasswordRequestSchema,
+  demoPasswordChangeSchema,
+  passwordOtpVerifySchema,
   emailChangeVerifyRequestSchema,
   initiateEmailChangeRequestSchema,
   resourceIdSchema,
@@ -27,7 +29,7 @@ import { RequiredSessionScope } from '../../common/decorators/session-scope.deco
 import { InvalidIdentifierError } from '../../common/errors';
 import { SchemaValidationPipe } from '../../common/pipes/schema-validation.pipe';
 import type { AuthenticatedActor } from '../../common/policies/authorization-context';
-import { ProfileService } from './profile.service';
+import { ProfileService, demoPasswordMode } from './profile.service';
 
 @Controller('profile')
 @RequiredSessionScope('EMPLOYEE')
@@ -55,18 +57,41 @@ export class ProfileController {
     });
   }
 
-  @RequireReauthentication()
+  @Post('password/otp')
+  @HttpCode(200)
+  sendPasswordOtp(@CurrentAccount() actor: AuthenticatedActor) {
+    return this.profileService.sendPasswordOtp(actor);
+  }
+  @Post('password/verify')
+  @HttpCode(200)
+  verifyPasswordOtp(
+    @CurrentAccount() actor: AuthenticatedActor,
+    @Body(new SchemaValidationPipe(passwordOtpVerifySchema))
+    body: { challengeId: string; otp: string },
+  ) {
+    return this.profileService.verifyPasswordOtp(
+      actor,
+      body.challengeId,
+      body.otp,
+    );
+  }
+  @RequireReauthentication(demoPasswordMode)
   @Post('password/change')
   @HttpCode(200)
   changeOwnPassword(
     @CurrentAccount() actor: AuthenticatedActor,
-    @Body(new SchemaValidationPipe(changePasswordRequestSchema))
+    @Body(
+      new SchemaValidationPipe<ChangePasswordRequest>(
+        demoPasswordMode
+          ? demoPasswordChangeSchema
+          : changePasswordRequestSchema,
+      ),
+    )
     body: ChangePasswordRequest,
   ) {
     return this.profileService.changeOwnPassword({
       actor,
-      currentPassword: body.currentPassword,
-      newPassword: body.newPassword,
+      ...body,
     });
   }
 

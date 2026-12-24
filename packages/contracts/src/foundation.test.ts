@@ -26,7 +26,10 @@ describe('CD-02 extended shared contracts', () => {
   });
 
   it('validates all notification event types and synchronization domains', () => {
-    expect(notificationEventTypeSchema.options).toHaveLength(33);
+    expect(notificationEventTypeSchema.options).toHaveLength(38);
+    expect(notificationEventTypeSchema.options).toContain(
+      'GOOGLE_ACCOUNT_LINKED',
+    );
     expect(synchronizationDomainSchema.options).toHaveLength(9);
     expect(
       synchronizationDataSchema.parse({

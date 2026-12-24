@@ -1,6 +1,6 @@
 import {
   applicantRegistrationStatusSchema,
-  otpDispatchResponseSchema,
+  registrationOtpResponseSchema,
   otpProofResponseSchema,
   registrationCreateResponseSchema,
   registrationDetailSchema,
@@ -24,7 +24,7 @@ export async function requestRegistrationOtp(
 ) {
   await ensureCsrfToken(client);
   const response = await client.post('/registration/email/otp', input, {
-    responseSchema: otpDispatchResponseSchema,
+    responseSchema: registrationOtpResponseSchema,
   });
   return response.data;
 }

@@ -1,5 +1,16 @@
 'use client';
+import {
+  Deadline,
+  DeadlineFields,
+  keepDeadline,
+  selectedDeadline,
+  useExpired,
+} from './deadline';
+import { ReminderAction, usePersonalReminders } from './personal-reminder';
 
+import { displayIdentifier } from '../../lib/display-identifiers';
+
+import { transferRoles, transferableStatus } from '@tasky/contracts';
 import type {
   CompletionSubmissionItem,
   TaskDetail,
@@ -39,6 +50,8 @@ import {
   fetchReassignmentCandidates,
   fetchRecoveryCandidates,
   fetchTaskDetail,
+  fetchTransferCandidates,
+  transferTask,
   openTask,
   reassignTask,
   recoverTask,
@@ -65,12 +78,24 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     requestId?: string;
   } | null>(null);
 
+  const [editDue, setEditDue] = useState(keepDeadline);
+  const [editVersion, setEditVersion] = useState(0);
+  const [assignVersion, setAssignVersion] = useState(0);
+  const [assignDue, setAssignDue] = useState(keepDeadline);
+  const [rejectDue, setRejectDue] = useState(keepDeadline);
   const [editOpen, setEditOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editEntityName, setEditEntityName] = useState('');
   const [editTaskDate, setEditTaskDate] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editPriority, setEditPriority] = useState<TaskPriority>('NORMAL');
+
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferConfirmed, setTransferConfirmed] = useState(false);
+  const [transferEmployeeId, setTransferEmployeeId] = useState('');
+  const transferKeyRef = useRef(createIdempotencyKey());
+  const [transferSearch, setTransferSearch] = useState('');
+  const transferSelectId = useId();
 
   const [reassignOpen, setReassignOpen] = useState(false);
   const [replacementEmployeeId, setReplacementEmployeeId] = useState('');
@@ -121,6 +146,29 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     enabled: Boolean(session && reassignOpen),
   });
 
+  const { data: reminders, notice } = usePersonalReminders(
+    detailQuery.data?.currentAssignee?.id === accountId && detailQuery.data
+      ? [detailQuery.data]
+      : [],
+  );
+  const canTransfer = Boolean(
+    session &&
+    transferRoles(session.role).length &&
+    detailQuery.data?.currentAssignee?.id === accountId &&
+    transferableStatus(detailQuery.data.status),
+  );
+  const transferCandidatesQuery = useQuery({
+    queryKey: protectedQueryKey(
+      accountId,
+      epochVersion,
+      'task',
+      taskId,
+      'transfer-candidates',
+    ),
+    queryFn: () => fetchTransferCandidates(apiClient, taskId),
+    enabled: canTransfer && transferOpen,
+  });
+
   const recoveryCandidatesQuery = useQuery({
     queryKey: protectedQueryKey(
       accountId,
@@ -134,7 +182,28 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     enabled: Boolean(session && recoverOpen),
   });
 
+  const recipients = (transferCandidatesQuery.data?.items ?? []).filter(
+    (person) =>
+      [person.fullName, person.email, person.role].some((value) =>
+        value.toLowerCase().includes(transferSearch.trim().toLowerCase()),
+      ),
+  );
+  const selectedRecipient = recipients.find(
+    (person) => person.id === transferEmployeeId,
+  );
+  useEffect(() => {
+    if (!canTransfer || !transferOpen) {
+      setTransferOpen(false);
+      setTransferConfirmed(false);
+      setTransferEmployeeId('');
+      setTransferSearch('');
+    }
+  }, [canTransfer, transferOpen, taskId]);
+
   const task: TaskDetail | undefined = detailQuery.data;
+  const expired = useExpired(task?.deadlineAt);
+  const needsReplacement =
+    expired || !!actionError?.message.includes('Deadline passed');
 
   useEffect(() => {
     if (task && !editOpen) {
@@ -154,7 +223,7 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     }
   }, [editEntityName]);
 
-  const refreshTaskAndHistory = async (successText: string) => {
+  const refreshTaskAndHistory = async (successText: string | null) => {
     setActionError(null);
     setFeedbackMessage(successText);
     await invalidateTaskCaches(queryClient, accountId, epochVersion, taskId);
@@ -188,7 +257,8 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         taskDate: editTaskDate,
         description: editDescription,
         priority: editPriority,
-        expectedVersion: Number(current.version),
+        deadlineAt: selectedDeadline(editDue),
+        expectedVersion: editVersion,
       }),
     onSuccess: () => {
       setEditOpen(false);
@@ -204,7 +274,8 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         current.id,
         {
           replacementEmployeeId,
-          expectedVersion: Number(current.version),
+          deadlineAt: selectedDeadline(assignDue) ?? undefined,
+          expectedVersion: assignVersion,
         },
         reassignKeyRef.current,
       ),
@@ -217,6 +288,31 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
       );
     },
     onError: (err) => handleMutationError(err, 'Unable to reassign task.'),
+  });
+
+  const transferMutation = useMutation({
+    mutationFn: (current: TaskDetail) =>
+      transferTask(
+        apiClient,
+        current.id,
+        {
+          replacementEmployeeId: transferEmployeeId,
+          expectedVersion: Number(current.version),
+        },
+        transferKeyRef.current,
+      ),
+    onSuccess: async () => {
+      transferKeyRef.current = createIdempotencyKey();
+      setTransferOpen(false);
+      setTransferConfirmed(false);
+      await invalidateTaskCaches(queryClient, accountId, epochVersion, taskId);
+      sessionStorage.setItem('taskflow-transfer-success', '1');
+      router.push('/my-tasks');
+    },
+    onError: (error) => {
+      setTransferConfirmed(false);
+      handleMutationError(error, 'Unable to transfer task.');
+    },
   });
 
   const recoverMutation = useMutation({
@@ -281,9 +377,7 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     onSuccess: () => {
       verifyKeyRef.current = createIdempotencyKey();
       setAcceptConfirmSubmission(null);
-      void refreshTaskAndHistory(
-        'Completion accepted. This task is now permanently completed and immutable.',
-      );
+      void refreshTaskAndHistory(null);
     },
     onError: (err) => {
       setAcceptConfirmSubmission(null);
@@ -302,6 +396,9 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         params.submission.id,
         {
           instructions: rejectInstructions,
+          deadlineAt: needsReplacement
+            ? (selectedDeadline(rejectDue) ?? undefined)
+            : undefined,
           expectedTaskVersion: Number(params.current.version),
           expectedSubmissionVersion: Number(params.submission.version),
         },
@@ -309,6 +406,7 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
       ),
     onSuccess: () => {
       verifyKeyRef.current = createIdempotencyKey();
+      setRejectDue(keepDeadline);
       setRejectInstructions('');
       void refreshTaskAndHistory(
         'Completion rejected and task reopened with instructions.',
@@ -380,7 +478,7 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={task.entityName}
-        description={`${task.taskId} · ${task.title}`}
+        description={`${displayIdentifier(task.taskId)} · ${task.title}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <TaskPriorityBadge priority={task.priority} />
@@ -407,6 +505,7 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
 
       {task.status === 'COMPLETED' ? (
         <section
+          role="status"
           aria-label="Permanent Completed Record"
           className="rounded-[4px] border border-green-300 bg-green-50 p-4 text-sm text-[#15803d]"
         >
@@ -471,7 +570,11 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setEditOpen((prev) => !prev)}
+                  onClick={() => {
+                    setEditDue(keepDeadline);
+                    setEditVersion(Number(task.version));
+                    setEditOpen((prev) => !prev);
+                  }}
                 >
                   {editOpen ? 'Cancel Edit' : 'Edit Task'}
                 </Button>
@@ -482,10 +585,22 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
+                  if (
+                    selectedDeadline(editDue) === '' ||
+                    (editDue.mode === 'remove' &&
+                      !window.confirm('Remove the task deadline?'))
+                  )
+                    return;
                   updateMutation.mutate(task);
                 }}
                 className="mt-4 flex flex-col gap-4"
               >
+                <DeadlineFields
+                  kind="edit"
+                  value={editDue}
+                  set={setEditDue}
+                  task={task}
+                />
                 <Input
                   label="Task Title"
                   required
@@ -569,6 +684,9 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
                   Submitted by{' '}
                   {formatParticipantLabel(pendingSubmission.submittedBy)} ·{' '}
                   {formatTaskTimestamp(pendingSubmission.submittedAt)}
+                  {pendingSubmission.deadlineAtSubmission &&
+                    ' · ' +
+                      pendingSubmission.deadlineTimeliness?.replace('_', ' ')}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap text-sm text-[#1a1c1e]">
                   {pendingSubmission.remarks}
@@ -589,7 +707,10 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (rejectInstructions.trim()) {
+                  if (
+                    rejectInstructions.trim() &&
+                    (!needsReplacement || selectedDeadline(rejectDue))
+                  ) {
                     rejectMutation.mutate({
                       current: task,
                       submission: pendingSubmission,
@@ -598,6 +719,14 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
                 }}
                 className="flex flex-col gap-2 border-t border-purple-200 pt-3"
               >
+                {needsReplacement && (
+                  <DeadlineFields
+                    kind="reject"
+                    value={rejectDue}
+                    set={setRejectDue}
+                    task={task}
+                  />
+                )}
                 <label
                   htmlFor={rejectInstructionsId}
                   className="text-xs font-medium text-[#1a1c1e]"
@@ -620,7 +749,10 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
                     variant="danger"
                     size="sm"
                     loading={rejectMutation.isPending}
-                    disabled={!rejectInstructions.trim()}
+                    disabled={
+                      !rejectInstructions.trim() ||
+                      (needsReplacement && !selectedDeadline(rejectDue))
+                    }
                   >
                     Reject & Reopen
                   </Button>
@@ -718,9 +850,25 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
                         >
                           {sub.status}
                         </Badge>
-                        <span className="text-[#64748b]">
+                        <div className="text-[#64748b]">
                           {formatTaskTimestamp(sub.submittedAt)}
-                        </span>
+                          {sub.deadlineAtSubmission && (
+                            <>
+                              {' '}
+                              · {sub.deadlineTimeliness?.replace(
+                                '_',
+                                ' ',
+                              )} ·{' '}
+                              <Deadline
+                                task={{
+                                  ...task,
+                                  deadlineAt: sub.deadlineAtSubmission,
+                                  deadlineCondition: null,
+                                }}
+                              />
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <p className="mt-2 whitespace-pre-wrap text-sm text-[#1a1c1e]">
@@ -756,8 +904,21 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
             <dl className="flex flex-col gap-2.5 text-sm">
               <div className="flex justify-between gap-2">
                 <dt className="text-[#64748b]">Task ID</dt>
-                <dd className="font-mono text-xs text-[#1a1c1e]">
-                  {task.taskId}
+                <dd className="whitespace-nowrap text-xs text-[#1a1c1e]">
+                  {displayIdentifier(task.taskId)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#64748b]">Deadline</dt>
+                <dd className="text-right">
+                  <Deadline
+                    task={
+                      expired && task.deadlineCondition
+                        ? { ...task, deadlineCondition: 'Overdue' }
+                        : task
+                    }
+                    detail
+                  />
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
@@ -825,10 +986,23 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
                 </Button>
               ) : null}
 
+              {notice}
+              <ReminderAction task={task} data={reminders} />
+              {canTransfer ? (
+                <Button
+                  variant="outline"
+                  onClick={() => setTransferOpen((open) => !open)}
+                >
+                  {transferOpen ? 'Close Transfer' : 'Transfer Task'}
+                </Button>
+              ) : null}
+
               {task.availableActions.reassign ? (
                 <Button
                   variant="outline"
                   onClick={() => {
+                    setAssignDue(keepDeadline);
+                    setAssignVersion(Number(task.version));
                     setReassignOpen((prev) => !prev);
                     setRecoverOpen(false);
                   }}
@@ -863,12 +1037,21 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (replacementEmployeeId) {
+                  if (
+                    replacementEmployeeId &&
+                    selectedDeadline(assignDue) !== ''
+                  ) {
                     reassignMutation.mutate(task);
                   }
                 }}
                 className="flex flex-col gap-2 rounded-[4px] border border-[#e2e2e2] bg-[#f9f9f9] p-3"
               >
+                <DeadlineFields
+                  kind="reassign"
+                  value={assignDue}
+                  set={setAssignDue}
+                  task={task}
+                />
                 <label
                   htmlFor={reassignSelectId}
                   className="text-xs font-medium text-[#1a1c1e]"
@@ -954,64 +1137,178 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
             ) : null}
           </section>
 
+          {canTransfer && transferOpen ? (
+            <section
+              className="flex flex-col gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-5"
+              aria-label="Transfer Task"
+            >
+              <div>
+                Current Deadline
+                <Deadline task={task} />
+                {task.deadlineAt && (
+                  <p className="text-xs">
+                    The existing deadline will remain unchanged after transfer.
+                  </p>
+                )}
+              </div>
+              <Input
+                label="Search employees"
+                type="search"
+                placeholder="Name, email or role"
+                value={transferSearch}
+                onChange={(event) => {
+                  setTransferSearch(event.target.value);
+                  setTransferEmployeeId('');
+                }}
+              />
+              <label
+                htmlFor={transferSelectId}
+                className="text-sm font-semibold"
+              >
+                Transfer to
+              </label>
+              <select
+                id={transferSelectId}
+                value={selectedRecipient?.id ?? ''}
+                onChange={(event) => setTransferEmployeeId(event.target.value)}
+                className="min-h-[38px] rounded-[4px] border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-sm"
+              >
+                <option value="">
+                  {recipients.length
+                    ? 'Select an employee'
+                    : 'No matching employees'}
+                </option>
+                {recipients.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.fullName} (
+                    {employee.role === 'HEAD'
+                      ? 'HOD (Head)'
+                      : employee.role === 'MEMBER'
+                        ? 'Member'
+                        : employee.role}
+                    )
+                  </option>
+                ))}
+              </select>
+              {transferCandidatesQuery.isLoading ? (
+                <LoadingState label="Loading eligible employees…" />
+              ) : null}
+              {transferCandidatesQuery.isError ? (
+                <ErrorState
+                  message="Could not load eligible employees."
+                  onRetry={() => void transferCandidatesQuery.refetch()}
+                />
+              ) : null}
+              <Button
+                disabled={
+                  !selectedRecipient ||
+                  transferCandidatesQuery.isFetching ||
+                  transferCandidatesQuery.isError
+                }
+                onClick={() => setTransferConfirmed(true)}
+              >
+                Continue
+              </Button>
+            </section>
+          ) : null}
+
           <section
-            aria-label="Assignment and Reassignment History"
+            aria-label="Assignment and Transfer History"
             className="flex flex-col gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-5"
           >
             <h2 className="border-b border-[#e2e2e2] pb-2 text-base font-semibold text-[#1a1c1e]">
-              Reassignment History
+              Assignment &amp; Transfer History
             </h2>
-            {task.reassignmentHistory.length === 0 ? (
-              <p className="text-xs text-[#64748b]">
-                No reassignments recorded on this task.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {task.reassignmentHistory.map((item) => (
+            <p className="text-xs text-[#64748b]">
+              Current Assignee:{' '}
+              {task.currentAssignee
+                ? formatParticipantLabel(task.currentAssignee)
+                : 'Unassigned'}{' '}
+              · Total Transfers:{' '}
+              {
+                task.reassignmentHistory.filter(
+                  (entry) => entry.source === 'MEMBER_TRANSFER',
+                ).length
+              }
+            </p>
+            <ul className="flex flex-col gap-2">
+              {[
+                ...task.assignmentRelationships
+                  .filter((rel) =>
+                    [
+                      'INITIAL_ASSIGNMENT',
+                      'ASSIGNER_TRANSFER',
+                      'UNASSIGNED_RECOVERY',
+                    ].includes(rel.creationSource),
+                  )
+                  .map((rel) => ({
+                    id: rel.id,
+                    at: rel.createdAt,
+                    title:
+                      rel.creationSource === 'INITIAL_ASSIGNMENT'
+                        ? 'Initial Assignment'
+                        : rel.creationSource === 'ASSIGNER_TRANSFER'
+                          ? 'Management ownership changed'
+                          : 'Assignment recovered',
+                    description: `${rel.assignerName} (${rel.assignerRole}) → ${rel.employeeName} (${rel.employeeRole})`,
+                    actor: '',
+                  })),
+                ...task.reassignmentHistory.map((entry) => ({
+                  id: entry.id,
+                  at: entry.createdAt,
+                  title:
+                    entry.source === 'MEMBER_TRANSFER'
+                      ? 'Transfer'
+                      : 'Reassignment',
+                  description: `${entry.previousEmployeeName}${entry.previousRole ? ` (${entry.previousRole})` : ''} → ${entry.replacementEmployeeName}${entry.replacementRole ? ` (${entry.replacementRole})` : ''}`,
+                  actor: entry.actorName
+                    ? `Transferred by ${entry.actorName} (${entry.actorRole})`
+                    : '',
+                })),
+              ]
+                .sort(
+                  (a, b) =>
+                    a.at.localeCompare(b.at) || a.id.localeCompare(b.id),
+                )
+                .map((entry) => (
                   <li
-                    key={item.id}
+                    key={entry.id}
                     className="rounded-[4px] border border-[#e2e2e2] bg-[#f9f9f9] p-2.5 text-xs"
                   >
+                    <p className="font-semibold">{entry.title}</p>
                     <p className="font-medium text-[#1a1c1e]">
-                      {item.previousEmployeeName} →{' '}
-                      {item.replacementEmployeeName}
+                      {entry.description}
                     </p>
                     <p className="text-[#64748b]">
-                      {item.source} · {formatTaskTimestamp(item.createdAt)}
+                      {formatTaskTimestamp(entry.at)}
+                      {entry.actor ? ` · ${entry.actor}` : ''}
                     </p>
                   </li>
                 ))}
-              </ul>
-            )}
-
-            <h3 className="mt-2 border-b border-[#e2e2e2] pb-1 text-sm font-semibold text-[#1a1c1e]">
-              Assignment Relationships
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {task.assignmentRelationships.map((rel) => (
-                <li
-                  key={rel.id}
-                  className="rounded-[4px] border border-[#e2e2e2] bg-[#f9f9f9] p-2.5 text-xs"
-                >
-                  <p className="font-medium text-[#1a1c1e]">
-                    {rel.assignerName} ({rel.assignerRole}) → {rel.employeeName}{' '}
-                    ({rel.employeeRole})
-                  </p>
-                  <p className="text-[#64748b]">
-                    {rel.creationSource} · {formatTaskTimestamp(rel.createdAt)}
-                    {rel.closedAt ? ' · Closed' : ' · Open'}
-                  </p>
-                </li>
-              ))}
             </ul>
           </section>
         </aside>
       </div>
 
       <ConfirmationDialog
+        open={
+          canTransfer &&
+          transferConfirmed &&
+          !!selectedRecipient &&
+          !transferCandidatesQuery.isError
+        }
+        title="Transfer Task"
+        description={`Transfer ${displayIdentifier(task.taskId)} · ${task.entityName} · ${task.title} from ${formatParticipantLabel(task.currentAssignee)} to ${selectedRecipient?.fullName ?? 'the selected employee'}? Its status will reset to Assigned and the transfer will appear in task history. Current Deadline: ${task.deadlineAt ? formatTaskTimestamp(task.deadlineAt) + ' IST (unchanged)' : 'No deadline'}.`}
+        confirmLabel="Transfer Task"
+        loading={transferMutation.isPending}
+        onConfirm={() => transferMutation.mutate(task)}
+        onCancel={() => setTransferConfirmed(false)}
+      />
+
+      <ConfirmationDialog
         open={Boolean(acceptConfirmSubmission)}
         title="Accept Task Completion"
-        description={`Confirm acceptance of ${task.taskId} ("${task.entityName}"). Completed tasks are permanently preserved and cannot be modified or deleted afterward.`}
+        description={`Confirm acceptance of ${displayIdentifier(task.taskId)} ("${task.entityName}"). Completed tasks are permanently preserved and cannot be modified or deleted afterward.`}
         confirmLabel="Accept Completion"
         loading={acceptMutation.isPending}
         onConfirm={() => {
@@ -1028,7 +1325,7 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
       <ConfirmationDialog
         open={deleteConfirmOpen}
         title="Delete Unfinished Task"
-        description={`Permanently delete ${task.taskId} ("${task.entityName}")? Completed tasks can never be deleted, and this unfinished task deletion cannot be undone.`}
+        description={`Permanently delete ${displayIdentifier(task.taskId)} ("${task.entityName}")? Completed tasks can never be deleted, and this unfinished task deletion cannot be undone.`}
         confirmLabel="Delete Task"
         destructive
         loading={deleteMutation.isPending}

@@ -26,6 +26,8 @@ export const submitCompletionResponseSchema = z.object({
   submissionId: resourceIdSchema,
   status: completionStatusSchema,
   taskStatus: taskStatusSchema,
+  deadlineAtSubmission: offsetTimestampSchema.nullish(),
+  deadlineTimeliness: z.string().optional(),
   submittedAt: offsetTimestampSchema,
   taskVersion: decimalStringSchema,
 });
@@ -45,6 +47,7 @@ export type AcceptCompletionRequest = z.infer<
 
 export const rejectCompletionRequestSchema = z
   .object({
+    deadlineAt: z.iso.datetime().optional(),
     instructions: requiredBoundedTextSchema(1, 5000, 'Rejection instructions'),
     expectedTaskVersion: expectedVersionSchema,
     expectedSubmissionVersion: expectedVersionSchema,
@@ -66,6 +69,8 @@ export const completionSubmissionSchema = z.object({
   }),
   remarks: z.string(),
   status: completionStatusSchema,
+  deadlineAtSubmission: offsetTimestampSchema.nullish(),
+  deadlineTimeliness: z.string().optional(),
   submittedAt: offsetTimestampSchema,
   reviewedBy: z
     .object({

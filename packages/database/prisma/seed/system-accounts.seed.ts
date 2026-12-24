@@ -1,6 +1,6 @@
 import { argon2, randomBytes } from 'node:crypto';
 import { promisify } from 'node:util';
-import type { PrismaClient, SynchronizationDomain } from '../../src';
+import type { Prisma, SynchronizationDomain } from '../../src';
 
 const argon2Async = promisify(argon2);
 
@@ -48,12 +48,27 @@ export async function hashPasswordArgon2id(password: string): Promise<string> {
   return `$argon2id$v=19$m=${memory},t=${passes},p=${parallelism}$${saltB64}$${hashB64}`;
 }
 
+type SeedTransaction = {
+  account: Pick<Prisma.TransactionClient['account'], 'findFirst' | 'create'>;
+  accountIdentity: Pick<Prisma.TransactionClient['accountIdentity'], 'create'>;
+  passwordCredential: Pick<
+    Prisma.TransactionClient['passwordCredential'],
+    'create'
+  >;
+  synchronizationRevision: Pick<
+    Prisma.TransactionClient['synchronizationRevision'],
+    'upsert'
+  >;
+};
+
 /**
  * Idempotently establishes the protected singleton Admin and Head accounts and 18 sync revisions
  * (24 total rows per PRISMA_SQL_SPECIFICATION §86). Preserves existing accounts/credentials on re-run.
  */
 export async function seedSystemAccounts(
-  prisma: PrismaClient,
+  prisma: {
+    $transaction<T>(run: (tx: SeedTransaction) => Promise<T>): Promise<T>;
+  },
   config: SystemSeedConfig,
 ): Promise<{ created: boolean; totalRecords: number }> {
   return prisma.$transaction(async (tx) => {

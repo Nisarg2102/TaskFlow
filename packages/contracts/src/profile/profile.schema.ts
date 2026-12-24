@@ -45,17 +45,40 @@ export type UpdateProfileNameRequest = z.infer<
   typeof updateProfileNameRequestSchema
 >;
 
+export const passwordOtpDispatchSchema = z.object({
+  challengeId: resourceIdSchema,
+  expiresAt: offsetTimestampSchema,
+});
+export const passwordOtpVerifySchema = verifyOtpRequestSchema
+  .extend({ challengeId: resourceIdSchema })
+  .strict();
+export const passwordOtpVerifiedSchema = z.object({
+  proofExpiresAt: offsetTimestampSchema,
+});
 export const changePasswordRequestSchema = z
+  .object({
+    challengeId: resourceIdSchema,
+    newPassword: newPasswordSchema,
+    confirmNewPassword: newPasswordSchema,
+  })
+  .strict()
+  .refine((v) => v.newPassword === v.confirmNewPassword, {
+    path: ['confirmNewPassword'],
+    message: 'Passwords must match.',
+  });
+export const demoPasswordChangeSchema = z
   .object({
     currentPassword: z
       .string()
-      .min(1, 'Current password is required')
+      .min(1)
       .max(256)
       .transform((value) => value.normalize('NFC')),
     newPassword: newPasswordSchema,
   })
   .strict();
-export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
+export type ChangePasswordRequest =
+  | z.infer<typeof changePasswordRequestSchema>
+  | z.infer<typeof demoPasswordChangeSchema>;
 
 export const initiateEmailChangeRequestSchema = z
   .object({

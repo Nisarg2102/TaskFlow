@@ -1,0 +1,1140 @@
+{
+  "original": {
+    "users": 100,
+    "passed": true,
+    "operations": {
+      "create": {
+        "count": 13500,
+        "p95ms": 43.151
+      },
+      "chat": {
+        "count": 12150,
+        "p95ms": 23.892
+      },
+      "transfer": {
+        "count": 1350,
+        "p95ms": 46.923
+      },
+      "open": {
+        "count": 13500,
+        "p95ms": 67.435
+      },
+      "query": {
+        "count": 13500,
+        "p95ms": 45.091
+      },
+      "reply": {
+        "count": 13500,
+        "p95ms": 53.987
+      },
+      "resolve": {
+        "count": 13500,
+        "p95ms": 38.068
+      },
+      "submit": {
+        "count": 13500,
+        "p95ms": 65.933
+      },
+      "accept": {
+        "count": 13500,
+        "p95ms": 108.444
+      }
+    },
+    "samples": [
+      {
+        "seconds": 0,
+        "rss": [
+          530116,
+          159936,
+          20500
+        ],
+        "stats": {
+          "connections": 2,
+          "blocked": 0
+        },
+        "tasks": 0,
+        "warnings": 0,
+        "requests": 0
+      },
+      {
+        "seconds": 321,
+        "rss": [
+          613500,
+          275680,
+          205228
+        ],
+        "stats": {
+          "connections": 6,
+          "blocked": 0
+        },
+        "tasks": 400,
+        "warnings": 0,
+        "requests": 3200
+      },
+      {
+        "seconds": 642,
+        "rss": [
+          621508,
+          281192,
+          206980
+        ],
+        "stats": {
+          "connections": 6,
+          "blocked": 0
+        },
+        "tasks": 800,
+        "warnings": 0,
+        "requests": 6401
+      },
+      {
+        "seconds": 964,
+        "rss": [
+          627028,
+          282240,
+          208832
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 1200,
+        "warnings": 0,
+        "requests": 9600
+      },
+      {
+        "seconds": 1285,
+        "rss": [
+          628280,
+          290740,
+          210376
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 1600,
+        "warnings": 0,
+        "requests": 12800
+      },
+      {
+        "seconds": 1606,
+        "rss": [
+          628884,
+          297564,
+          211912
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 2000,
+        "warnings": 0,
+        "requests": 16005
+      },
+      {
+        "seconds": 1927,
+        "rss": [
+          629128,
+          307332,
+          212228
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 2400,
+        "warnings": 0,
+        "requests": 19205
+      },
+      {
+        "seconds": 2249,
+        "rss": [
+          631116,
+          310108,
+          212256
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 2800,
+        "warnings": 0,
+        "requests": 22410
+      },
+      {
+        "seconds": 2570,
+        "rss": [
+          645120,
+          311580,
+          212288
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 3200,
+        "warnings": 0,
+        "requests": 25608
+      },
+      {
+        "seconds": 2891,
+        "rss": [
+          647844,
+          311764,
+          212368
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 3600,
+        "warnings": 0,
+        "requests": 28809
+      },
+      {
+        "seconds": 3213,
+        "rss": [
+          657512,
+          313964,
+          212612
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 4000,
+        "warnings": 0,
+        "requests": 32008
+      },
+      {
+        "seconds": 3534,
+        "rss": [
+          667636,
+          315648,
+          213568
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 4400,
+        "warnings": 0,
+        "requests": 35208
+      },
+      {
+        "seconds": 3855,
+        "rss": [
+          671296,
+          316024,
+          214020
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 4800,
+        "warnings": 0,
+        "requests": 38407
+      },
+      {
+        "seconds": 4176,
+        "rss": [
+          676352,
+          316128,
+          214356
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 5200,
+        "warnings": 0,
+        "requests": 41606
+      },
+      {
+        "seconds": 4498,
+        "rss": [
+          676800,
+          318120,
+          214388
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 5600,
+        "warnings": 0,
+        "requests": 44803
+      },
+      {
+        "seconds": 4819,
+        "rss": [
+          677092,
+          328996,
+          214448
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 6000,
+        "warnings": 0,
+        "requests": 48002
+      },
+      {
+        "seconds": 5140,
+        "rss": [
+          677600,
+          329740,
+          214480
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 6400,
+        "warnings": 0,
+        "requests": 51202
+      },
+      {
+        "seconds": 5462,
+        "rss": [
+          680364,
+          329800,
+          214496
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 6800,
+        "warnings": 0,
+        "requests": 54401
+      },
+      {
+        "seconds": 5783,
+        "rss": [
+          681912,
+          330388,
+          214500
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 7200,
+        "warnings": 0,
+        "requests": 57604
+      },
+      {
+        "seconds": 6104,
+        "rss": [
+          682548,
+          331076,
+          214508
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 7600,
+        "warnings": 0,
+        "requests": 60800
+      },
+      {
+        "seconds": 6425,
+        "rss": [
+          688772,
+          331264,
+          214508
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 8000,
+        "warnings": 0,
+        "requests": 64000
+      },
+      {
+        "seconds": 6747,
+        "rss": [
+          689220,
+          331948,
+          214520
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 8400,
+        "warnings": 0,
+        "requests": 67203
+      },
+      {
+        "seconds": 7068,
+        "rss": [
+          693560,
+          332016,
+          214536
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 8800,
+        "warnings": 0,
+        "requests": 70405
+      },
+      {
+        "seconds": 7390,
+        "rss": [
+          693988,
+          332424,
+          210060
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 9200,
+        "warnings": 0,
+        "requests": 73602
+      },
+      {
+        "seconds": 7711,
+        "rss": [
+          698024,
+          332748,
+          210076
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 9600,
+        "warnings": 0,
+        "requests": 76802
+      },
+      {
+        "seconds": 8032,
+        "rss": [
+          699112,
+          332756,
+          210076
+        ],
+        "stats": {
+          "connections": 9,
+          "blocked": 0
+        },
+        "tasks": 10000,
+        "warnings": 0,
+        "requests": 80002
+      },
+      {
+        "seconds": 8353,
+        "rss": [
+          703276,
+          332268,
+          210076
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 10400,
+        "warnings": 0,
+        "requests": 83204
+      },
+      {
+        "seconds": 8674,
+        "rss": [
+          707140,
+          334452,
+          210100
+        ],
+        "stats": {
+          "connections": 9,
+          "blocked": 0
+        },
+        "tasks": 10800,
+        "warnings": 0,
+        "requests": 86405
+      },
+      {
+        "seconds": 8996,
+        "rss": [
+          707564,
+          334780,
+          210100
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 11200,
+        "warnings": 0,
+        "requests": 89606
+      },
+      {
+        "seconds": 9317,
+        "rss": [
+          708436,
+          335032,
+          210100
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 11600,
+        "warnings": 0,
+        "requests": 92811
+      },
+      {
+        "seconds": 9638,
+        "rss": [
+          710684,
+          335080,
+          210100
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 12000,
+        "warnings": 0,
+        "requests": 96012
+      },
+      {
+        "seconds": 9959,
+        "rss": [
+          714424,
+          335096,
+          210112
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 12400,
+        "warnings": 0,
+        "requests": 99213
+      },
+      {
+        "seconds": 10281,
+        "rss": [
+          721540,
+          335136,
+          210116
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 12800,
+        "warnings": 0,
+        "requests": 102414
+      },
+      {
+        "seconds": 10602,
+        "rss": [
+          721708,
+          335220,
+          210128
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 13200,
+        "warnings": 0,
+        "requests": 105614
+      },
+      {
+        "seconds": 10851,
+        "rss": [
+          721756,
+          335224,
+          210136
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 13500,
+        "warnings": 0,
+        "requests": 108000
+      }
+    ]
+  },
+  "demo": {
+    "users": 100,
+    "passed": true,
+    "operations": {
+      "create": {
+        "count": 13500,
+        "p95ms": 43.12
+      },
+      "chat": {
+        "count": 12150,
+        "p95ms": 24.199
+      },
+      "transfer": {
+        "count": 1350,
+        "p95ms": 48.304
+      },
+      "open": {
+        "count": 13500,
+        "p95ms": 67.55
+      },
+      "query": {
+        "count": 13500,
+        "p95ms": 45.167
+      },
+      "reply": {
+        "count": 13500,
+        "p95ms": 51.608
+      },
+      "resolve": {
+        "count": 13500,
+        "p95ms": 38.895
+      },
+      "submit": {
+        "count": 13500,
+        "p95ms": 64.494
+      },
+      "accept": {
+        "count": 13500,
+        "p95ms": 105.07
+      }
+    },
+    "samples": [
+      {
+        "seconds": 0,
+        "rss": [
+          519656,
+          159536,
+          20396
+        ],
+        "stats": {
+          "connections": 2,
+          "blocked": 0
+        },
+        "tasks": 0,
+        "warnings": 0,
+        "requests": 0
+      },
+      {
+        "seconds": 321,
+        "rss": [
+          590728,
+          274836,
+          221236
+        ],
+        "stats": {
+          "connections": 5,
+          "blocked": 0
+        },
+        "tasks": 400,
+        "warnings": 0,
+        "requests": 3200
+      },
+      {
+        "seconds": 642,
+        "rss": [
+          619640,
+          283252,
+          223516
+        ],
+        "stats": {
+          "connections": 7,
+          "blocked": 0
+        },
+        "tasks": 800,
+        "warnings": 0,
+        "requests": 6400
+      },
+      {
+        "seconds": 963,
+        "rss": [
+          629264,
+          284680,
+          225288
+        ],
+        "stats": {
+          "connections": 8,
+          "blocked": 0
+        },
+        "tasks": 1200,
+        "warnings": 0,
+        "requests": 9600
+      },
+      {
+        "seconds": 1285,
+        "rss": [
+          630676,
+          288644,
+          226788
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 1600,
+        "warnings": 0,
+        "requests": 12801
+      },
+      {
+        "seconds": 1606,
+        "rss": [
+          643936,
+          290288,
+          228340
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 2000,
+        "warnings": 0,
+        "requests": 16004
+      },
+      {
+        "seconds": 1927,
+        "rss": [
+          644288,
+          292952,
+          228488
+        ],
+        "stats": {
+          "connections": 9,
+          "blocked": 0
+        },
+        "tasks": 2400,
+        "warnings": 0,
+        "requests": 19203
+      },
+      {
+        "seconds": 2248,
+        "rss": [
+          644948,
+          294076,
+          228584
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 2800,
+        "warnings": 0,
+        "requests": 22404
+      },
+      {
+        "seconds": 2570,
+        "rss": [
+          648252,
+          294276,
+          228620
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 3200,
+        "warnings": 0,
+        "requests": 25609
+      },
+      {
+        "seconds": 2891,
+        "rss": [
+          648340,
+          295160,
+          228716
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 3600,
+        "warnings": 0,
+        "requests": 28813
+      },
+      {
+        "seconds": 3212,
+        "rss": [
+          648536,
+          296428,
+          229328
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 4000,
+        "warnings": 0,
+        "requests": 32012
+      },
+      {
+        "seconds": 3534,
+        "rss": [
+          649220,
+          308992,
+          229956
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 4400,
+        "warnings": 0,
+        "requests": 35212
+      },
+      {
+        "seconds": 3855,
+        "rss": [
+          649288,
+          309700,
+          230132
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 4800,
+        "warnings": 0,
+        "requests": 38409
+      },
+      {
+        "seconds": 4176,
+        "rss": [
+          649472,
+          310900,
+          230636
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 5200,
+        "warnings": 0,
+        "requests": 41609
+      },
+      {
+        "seconds": 4498,
+        "rss": [
+          651788,
+          324504,
+          230684
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 5600,
+        "warnings": 0,
+        "requests": 44811
+      },
+      {
+        "seconds": 4819,
+        "rss": [
+          652180,
+          325948,
+          230744
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 6000,
+        "warnings": 0,
+        "requests": 48007
+      },
+      {
+        "seconds": 5140,
+        "rss": [
+          652544,
+          326044,
+          230864
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 6400,
+        "warnings": 0,
+        "requests": 51207
+      },
+      {
+        "seconds": 5461,
+        "rss": [
+          657700,
+          326036,
+          231236
+        ],
+        "stats": {
+          "connections": 10,
+          "blocked": 0
+        },
+        "tasks": 6800,
+        "warnings": 0,
+        "requests": 54404
+      },
+      {
+        "seconds": 5783,
+        "rss": [
+          660296,
+          327068,
+          231236
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 7200,
+        "warnings": 0,
+        "requests": 57605
+      },
+      {
+        "seconds": 6104,
+        "rss": [
+          663872,
+          327672,
+          231400
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 7600,
+        "warnings": 0,
+        "requests": 60806
+      },
+      {
+        "seconds": 6425,
+        "rss": [
+          664480,
+          327972,
+          231400
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 8000,
+        "warnings": 0,
+        "requests": 64003
+      },
+      {
+        "seconds": 6747,
+        "rss": [
+          670944,
+          328404,
+          231768
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 8400,
+        "warnings": 0,
+        "requests": 67203
+      },
+      {
+        "seconds": 7068,
+        "rss": [
+          671476,
+          329040,
+          231792
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 8800,
+        "warnings": 0,
+        "requests": 70402
+      },
+      {
+        "seconds": 7389,
+        "rss": [
+          678540,
+          329396,
+          226892
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 9200,
+        "warnings": 0,
+        "requests": 73602
+      },
+      {
+        "seconds": 7710,
+        "rss": [
+          679080,
+          329468,
+          226948
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 9600,
+        "warnings": 0,
+        "requests": 76802
+      },
+      {
+        "seconds": 8032,
+        "rss": [
+          679324,
+          329588,
+          226952
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 10000,
+        "warnings": 0,
+        "requests": 80004
+      },
+      {
+        "seconds": 8353,
+        "rss": [
+          679516,
+          329968,
+          226960
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 10400,
+        "warnings": 0,
+        "requests": 83205
+      },
+      {
+        "seconds": 8674,
+        "rss": [
+          680240,
+          332164,
+          226964
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 10800,
+        "warnings": 0,
+        "requests": 86406
+      },
+      {
+        "seconds": 8995,
+        "rss": [
+          700756,
+          332412,
+          226972
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 11200,
+        "warnings": 0,
+        "requests": 89606
+      },
+      {
+        "seconds": 9317,
+        "rss": [
+          701028,
+          334176,
+          227068
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 11600,
+        "warnings": 0,
+        "requests": 92812
+      },
+      {
+        "seconds": 9638,
+        "rss": [
+          701140,
+          334248,
+          227112
+        ],
+        "stats": {
+          "connections": 11,
+          "blocked": 0
+        },
+        "tasks": 12000,
+        "warnings": 0,
+        "requests": 96008
+      },
+      {
+        "seconds": 9959,
+        "rss": [
+          701264,
+          334336,
+          227144
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 12400,
+        "warnings": 0,
+        "requests": 99210
+      },
+      {
+        "seconds": 10280,
+        "rss": [
+          701616,
+          334392,
+          227144
+        ],
+        "stats": {
+          "connections": 12,
+          "blocked": 0
+        },
+        "tasks": 12800,
+        "warnings": 0,
+        "requests": 102411
+      },
+      {
+        "seconds": 10601,
+        "rss": [
+          701868,
+          334476,
+          227164
+        ],
+        "stats": {
+          "connections": 9,
+          "blocked": 0
+        },
+        "tasks": 13200,
+        "warnings": 0,
+        "requests": 105609
+      },
+      {
+        "seconds": 10850,
+        "rss": [
+          701940,
+          334480,
+          227188
+        ],
+        "stats": {
+          "connections": 13,
+          "blocked": 0
+        },
+        "tasks": 13500,
+        "warnings": 0,
+        "requests": 108000
+      }
+    ]
+  }
+}

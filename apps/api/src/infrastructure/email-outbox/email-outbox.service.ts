@@ -97,6 +97,7 @@ export class EmailOutboxService {
     if (rows.length === 0) {
       return { outboxId: null, deduplicated: true };
     }
+    ctx.pendingEmailIds?.add(rows[0].id);
     return { outboxId: rows[0].id, deduplicated: false };
   }
 }

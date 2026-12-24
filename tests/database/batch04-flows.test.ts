@@ -221,7 +221,7 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     }
   });
 
-  it('blocks role change with unfinished personally assigned tasks and executes HOD -> MEMBER demotion transferring assigner responsibility to Head (EMP-05, EMP-06)', async () => {
+  it('blocks role change with unfinished personally assigned tasks and executes HOD -> MEMBER demotion preserving current assigner responsibility (EMP-05, EMP-06)', async () => {
     // 1. Protected system account check
     await adminActor.agent
       .get(
@@ -284,13 +284,13 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
       .expect(409);
 
     // 3. Delete HOD's unfinished personal task (also tests TASK-12 guardrails!)
-    // Non-viewer Head gets non-disclosing 404; non-assigner viewer HOD One gets 403
+    // Head and HOD One can read this task but neither manages it.
     await headActor.agent
       .delete(`/api/v1/tasks/${hodPersonalTaskId}`)
       .set('X-CSRF-Token', headActor.csrfToken)
       .set('If-Match', `"${hodPersonalTaskVersion}"`)
       .set('Idempotency-Key', randomUUID())
-      .expect(404);
+      .expect(403);
 
     await hod1Actor.agent
       .delete(`/api/v1/tasks/${hodPersonalTaskId}`)
@@ -329,6 +329,14 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     expect(taskDeleteRec).not.toBeNull();
 
     // 4. Now HOD One has 0 unfinished assigned tasks and 1 unfinished assigner task -> preview allows MEMBER demotion
+    const outside = await adminActor.agent.post('/api/v1/tasks')
+      .set('X-CSRF-Token', adminActor.csrfToken)
+      .set('Idempotency-Key', randomUUID())
+      .send({ title: 'Visibility check', entityName: 'Beta', taskDate: '2026-12-09',
+        description: 'Unrelated work', priority: 'NORMAL', assigneeId: member1Actor.id })
+      .expect(201);
+    const unrelated = '/api/v1/tasks/' + outside.body.data.id;
+    await hod1Actor.agent.get(unrelated).expect(200);
     const allowedPreview = await adminActor.agent
       .get(
         `/api/v1/employees/${hod1Actor.id}/role-change-preview?targetRole=MEMBER`,
@@ -336,7 +344,7 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
       .expect(200);
     expect(allowedPreview.body.data.canChange).toBe(true);
     expect(allowedPreview.body.data.unfinishedPersonallyAssignedCount).toBe(0);
-    expect(allowedPreview.body.data.assignerTransferCount).toBe(1);
+    expect(allowedPreview.body.data.assignerTransferCount).toBe(0);
 
     const roleChangeRes = await adminActor.agent
       .post(`/api/v1/employees/${hod1Actor.id}/role-change`)
@@ -351,13 +359,15 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
 
     expect(roleChangeRes.body.data.previousRole).toBe('HOD');
     expect(roleChangeRes.body.data.currentRole).toBe('MEMBER');
-    expect(roleChangeRes.body.data.assignerTransferCount).toBe(1);
+    expect(roleChangeRes.body.data.assignerTransferCount).toBe(0);
 
-    // Verify delegated task assigner transferred to Head
+    await hod1Actor.agent.get(unrelated).expect(404);
+    await hod1Actor.agent.get('/api/v1/tasks/' + hodAssignedTaskId).expect(200);
+    // CR-002 preserves the existing task manager after role modification
     const transferredTask = await dbClient.prisma.task.findUniqueOrThrow({
       where: { id: hodAssignedTaskId },
     });
-    expect(transferredTask.currentAssignerId).toBe(headActor.id);
+    expect(transferredTask.currentAssignerId).toBe(hod1Actor.id);
 
     // Verify SYNC-01 excludes EMPLOYEES/REGISTRATIONS for Member and includes AUTHORIZATION bump
     const syncMember = await member1Actor.agent
@@ -376,14 +386,14 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
   });
 
   it('executes notification centre endpoints (NOT-01..08), enforces destination access and deletion receipt preservation', async () => {
-    // Check Head notifications after HOD1 demotion transfer (ASSIGNER_TRANSFER -> TASK_COLLECTION)
-    const summaryRes = await headActor.agent
+    // Role modification notifies the affected employee.
+    const summaryRes = await hod1Actor.agent
       .get('/api/v1/notifications/summary')
       .expect(200);
     expect(summaryRes.body.data.unreadCount).toBeGreaterThanOrEqual(1);
     expect(summaryRes.body.data.totalCount).toBeGreaterThanOrEqual(1);
 
-    const recentRes = await headActor.agent
+    const recentRes = await hod1Actor.agent
       .get('/api/v1/notifications/recent')
       .expect(200);
     expect(recentRes.body.data.items.length).toBeLessThanOrEqual(5);
@@ -398,26 +408,26 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
       .expect(404);
 
     // Mark individual read + verify idempotent replay
-    const readRes1 = await headActor.agent
+    const readRes1 = await hod1Actor.agent
       .post(`/api/v1/notifications/${notifId}/read`)
-      .set('X-CSRF-Token', headActor.csrfToken)
+      .set('X-CSRF-Token', hod1Actor.csrfToken)
       .expect(200);
     expect(readRes1.body.data.isRead).toBe(true);
 
-    const readRes2 = await headActor.agent
+    const readRes2 = await hod1Actor.agent
       .post(`/api/v1/notifications/${notifId}/read`)
-      .set('X-CSRF-Token', headActor.csrfToken)
+      .set('X-CSRF-Token', hod1Actor.csrfToken)
       .expect(200);
     expect(readRes2.body.data.readAt).toBe(readRes1.body.data.readAt);
 
     // Resolve destination live
-    const destRes = await headActor.agent
+    const destRes = await hod1Actor.agent
       .get(`/api/v1/notifications/${notifId}/destination`)
       .expect(200);
     expect(destRes.body.data.available).toBe(true);
 
     // List unread & read filters
-    const readList = await headActor.agent
+    const readList = await hod1Actor.agent
       .get('/api/v1/notifications?readState=READ&limit=10')
       .expect(200);
     expect(
@@ -425,22 +435,22 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     ).toBe(true);
 
     const receiptCount = await dbClient.prisma.notificationEventReceipt.count({
-      where: { recipientIdentityId: headActor.id },
+      where: { recipientIdentityId: hod1Actor.id },
     });
     await member2Actor.agent
       .delete(`/api/v1/notifications/${notifId}`)
       .set('X-CSRF-Token', member2Actor.csrfToken)
       .expect(404);
-    await headActor.agent
+    await hod1Actor.agent
       .delete(`/api/v1/notifications/${notifId}`)
-      .set('X-CSRF-Token', headActor.csrfToken)
+      .set('X-CSRF-Token', hod1Actor.csrfToken)
       .expect(204);
     expect(
       await dbClient.prisma.notification.findUnique({ where: { id: notifId } }),
     ).toBeNull();
     expect(
       await dbClient.prisma.notificationEventReceipt.count({
-        where: { recipientIdentityId: headActor.id },
+        where: { recipientIdentityId: hod1Actor.id },
       }),
     ).toBe(receiptCount);
 
@@ -456,11 +466,26 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
       .set('X-CSRF-Token', member1Actor.csrfToken)
       .expect(200);
 
+    const readSummary = await member1Actor.agent
+      .get('/api/v1/notifications/summary')
+      .expect(200);
+    expect(readSummary.body.data.unreadCount).toBe(0);
+
     const clearRes = await member1Actor.agent
       .post('/api/v1/notifications/clear')
       .set('X-CSRF-Token', member1Actor.csrfToken)
       .expect(200);
     expect(clearRes.body.data.deletedCount).toBeGreaterThanOrEqual(1);
+    expect(readSummary.body.data.totalCount).toBe(
+      clearRes.body.data.deletedCount,
+    );
+    const emptySummary = await member1Actor.agent
+      .get('/api/v1/notifications/summary')
+      .expect(200);
+    expect(emptySummary.body.data).toMatchObject({
+      totalCount: 0,
+      unreadCount: 0,
+    });
 
     const member1ReceiptsAfter =
       await dbClient.prisma.notificationEventReceipt.count({
@@ -583,6 +608,37 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     expect(invalidDest.body.data.available).toBe(false);
     expect(invalidDest.body.data.type).toBe('NONE');
 
+    // CR-002: a Member can manage work assigned to another employee.
+    const managedTask = await member1Actor.agent
+      .post('/api/v1/tasks')
+      .set('X-CSRF-Token', member1Actor.csrfToken)
+      .set('Idempotency-Key', randomUUID())
+      .send({
+        title: 'Member managed work',
+        entityName: 'OMEGA',
+        taskDate: '2026-12-09',
+        description: 'Ownership inheritance verification',
+        priority: 'NORMAL',
+        assigneeId: hod2Actor.id,
+      })
+      .expect(201);
+    const managedTaskId = managedTask.body.data.id as string;
+
+    const managedOpen = await hod2Actor.agent
+      .post(`/api/v1/tasks/${managedTaskId}/open`)
+      .set('X-CSRF-Token', hod2Actor.csrfToken)
+      .send({ expectedVersion: Number(managedTask.body.data.version) })
+      .expect(200);
+    const managedSubmission = await hod2Actor.agent
+      .post(`/api/v1/tasks/${managedTaskId}/completions`)
+      .set('X-CSRF-Token', hod2Actor.csrfToken)
+      .set('Idempotency-Key', randomUUID())
+      .send({
+        remarks: 'Ready for review',
+        expectedVersion: Number(managedOpen.body.data.version),
+      })
+      .expect(201);
+
     // Now preview Member One deletion as Head
     const m1DelPreview = await headActor.agent
       .get(`/api/v1/employees/${member1Actor.id}/deletion-preview`)
@@ -626,8 +682,35 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
         expectedVersion: Number(m1DelPreview.body.data.employeeVersion),
         previewToken: m1DelPreview.body.data.previewToken,
         transfers: m1DeleteTransfers,
+        managementSuccessorId: adminActor.id,
       })
       .expect(200);
+
+    expect(deleteM1Res.body.data.assignerTransferCount).toBe(1);
+    const inherited = await dbClient.prisma.task.findUniqueOrThrow({
+      where: { id: managedTaskId },
+    });
+    expect(inherited.currentAssignerId).toBe(adminActor.id);
+    expect(inherited.currentAssigneeId).toBe(hod2Actor.id);
+    expect(inherited.status).toBe('UNDER_REVIEW');
+    await adminActor.agent
+      .post(
+        `/api/v1/tasks/${managedTaskId}/completions/${managedSubmission.body.data.submissionId}/accept`,
+      )
+      .set('X-CSRF-Token', adminActor.csrfToken)
+      .set('Idempotency-Key', randomUUID())
+      .send({
+        expectedTaskVersion: inherited.version,
+        expectedSubmissionVersion: 1,
+      })
+      .expect(200);
+    expect(
+      (
+        await dbClient.prisma.task.findUniqueOrThrow({
+          where: { id: managedTaskId },
+        })
+      ).status,
+    ).toBe('COMPLETED');
 
     expect(deleteM1Res.body.data.operationId).toBeDefined();
     const opId = deleteM1Res.body.data.operationId as string;
@@ -659,35 +742,48 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     );
 
     // 4. Member Two submits a task for completion BEFORE being deleted WITHOUT_TRANSFER -> DELETION_SNAPSHOT allows HOD/Admin to accept afterward
-    const snapshotTaskRes = await adminActor.agent
-      .post('/api/v1/tasks')
-      .set('X-CSRF-Token', adminActor.csrfToken)
-      .set('Idempotency-Key', randomUUID())
-      .send({
-        title: 'Under Review Before Deletion',
-        entityName: 'ZETA LOGISTICS',
-        taskDate: '2026-12-09',
-        description: 'Submitted then employee deleted',
-        priority: 'NORMAL',
-        assigneeId: member2Actor.id,
-      })
-      .expect(201);
-    const snapshotTaskId = snapshotTaskRes.body.data.id as string;
+    const submitBeforeDeparture = async (title: string) => {
+      const snapshotTaskRes = await adminActor.agent
+        .post('/api/v1/tasks')
+        .set('X-CSRF-Token', adminActor.csrfToken)
+        .set('Idempotency-Key', randomUUID())
+        .send({
+          title,
+          entityName: 'ZETA LOGISTICS',
+          taskDate: '2026-12-09',
+          description: 'Submitted then employee deleted',
+          priority: 'NORMAL',
+          assigneeId: member2Actor.id,
+        })
+        .expect(201);
+      const taskId = snapshotTaskRes.body.data.id as string;
 
-    await member2Actor.agent
-      .post(`/api/v1/tasks/${snapshotTaskId}/open`)
-      .set('X-CSRF-Token', member2Actor.csrfToken)
-      .send({ expectedVersion: 1 })
-      .expect(200);
+      await member2Actor.agent
+        .post(`/api/v1/tasks/${taskId}/open`)
+        .set('X-CSRF-Token', member2Actor.csrfToken)
+        .send({ expectedVersion: 1 })
+        .expect(200);
 
-    const sub2Res = await member2Actor.agent
-      .post(`/api/v1/tasks/${snapshotTaskId}/completions`)
-      .set('X-CSRF-Token', member2Actor.csrfToken)
-      .set('Idempotency-Key', randomUUID())
-      .send({ remarks: 'Ready for review', expectedVersion: 2 })
-      .expect(201);
-    const sub2Id = sub2Res.body.data.submissionId as string;
-
+      const sub2Res = await member2Actor.agent
+        .post(`/api/v1/tasks/${taskId}/completions`)
+        .set('X-CSRF-Token', member2Actor.csrfToken)
+        .set('Idempotency-Key', randomUUID())
+        .send({ remarks: 'Ready for review', expectedVersion: 2 })
+        .expect(201);
+      const submissionId = sub2Res.body.data.submissionId as string;
+      return { taskId, submissionId };
+    };
+    const { taskId: snapshotTaskId, submissionId: sub2Id } =
+      await submitBeforeDeparture('Under Review Before Deletion');
+    const { taskId: rejectTaskId, submissionId: rejectSubmissionId } =
+      await submitBeforeDeparture('Rejection after departure');
+    const queueSize = async () => (await adminActor.agent
+      .get('/api/v1/dashboard/action-required').expect(200)).body.data.unassignedTasksCount;
+    const beforeDeletion = await queueSize();
+    const departingWork = await dbClient.prisma.task.count({
+      where: { currentAssigneeId: member2Actor.id, status: { not: 'COMPLETED' } },
+    });
+    expect(departingWork).toBeGreaterThanOrEqual(3);
     const m2Preview = await adminActor.agent
       .get(`/api/v1/employees/${member2Actor.id}/deletion-preview`)
       .expect(200);
@@ -723,6 +819,23 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
     });
     expect(activeTaskDb.currentAssigneeId).toBeNull();
 
+    const newlyUnassigned = await queueSize();
+    expect(newlyUnassigned).toBe(beforeDeletion + departingWork);
+    await adminActor.agent
+      .post(`/api/v1/tasks/${rejectTaskId}/completions/${rejectSubmissionId}/reject`)
+      .set('X-CSRF-Token', adminActor.csrfToken)
+      .set('Idempotency-Key', randomUUID())
+      .send({
+        expectedTaskVersion: (await dbClient.prisma.task.findUniqueOrThrow({
+          where: { id: rejectTaskId },
+        })).version,
+        expectedSubmissionVersion: 1,
+        instructions: 'Recheck the ledger.',
+      }).expect(200);
+    expect(await dbClient.prisma.task.findUniqueOrThrow({ where: { id: rejectTaskId } }))
+      .toMatchObject({ currentAssigneeId: null, status: 'REOPENED' });
+    expect(await queueSize()).toBe(newlyUnassigned);
+
     // Admin accepts Member Two's pending completion submission even after Member Two was deleted!
     const acceptAfterDelete = await adminActor.agent
       .post(`/api/v1/tasks/${snapshotTaskId}/completions/${sub2Id}/accept`)
@@ -743,5 +856,6 @@ describe('BATCH-04 advanced employee operations, task deletion, notifications, a
       where: { id: snapshotTaskId },
     });
     expect(finalSnapshotTask.status).toBe('COMPLETED');
+    expect(await queueSize()).toBe(newlyUnassigned - 1);
   }, 180000);
 });

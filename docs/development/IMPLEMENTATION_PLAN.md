@@ -51,3 +51,36 @@ CD-01 is complete for the authorized foundation scope. Development continues fro
 ## Current execution, 9 December 2026
 
 Batches 01–06 are recorded as locally complete. The owner authorized BATCH-07. Follow the acceptance worksheet through CD-26 integration, CD-27 independent evidence review and CD-28 client scenarios. Keep the provider, durability and production release decisions open until verified.
+
+## CR-002 execution record
+
+The approved §§31–33 sequence covered requirements and conflict resolution, additive schema and transactional API operations, role-specific frontend integration, and isolated regression testing. [Traceability](REQUIREMENTS_MATRIX.md) connects each group to implementation and tests. [Current task](CURRENT_TASK.md) and the [test register](TEST_REGISTER.md) record execution status. Deployment to an existing environment is a separate change requiring an identified target, backup and owner authorization.
+
+## AUTH-004 — 12 December 2026
+
+AUTH-004 implemented locally for all four roles. The approved contract in GOOGLE_LINKING_PROPOSAL.md supersedes previous pending entries. Both local databases migrated with 25 original table digests unchanged. Demo login on 3010 and API readiness on 3011 returned HTTP 200. Live Google verification is deferred by owner. Independent journal recovery requires Stage 16 infrastructure. See TEST_REGISTER.md.
+
+## CR-004
+01 reconcile private chat isolation and identity. 02 build ephemeral PostgreSQL, six authenticated operations and worker. 03 add scoped polling, notifications and responsive chat. 04 verify browser, expiry, recovery, capacity and regression separately from provider approval.
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+01 reconciled assignee scope, notification event and recovery decision. 02 added contracts, database, API and worker. 03 integrated shared controls and owner sync. 04 covers isolated acceptance, capacity, regression and deferred recovery evidence. See TEST_REGISTER.md.
+
+CR006-01 reconciled. v1.1 supersedes conditional transfer rules. Next implement additive schema and contracts, then UI, then isolated verification.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+CR006-01 through 03 implemented. CR006-04 local checks passed except the 500 ms end-to-end performance target. See [results and remaining release checks](cr006/README.md). Existing local and demo databases have not been migrated. Deploy the additive migration before using the new build. Do not resume dispatch on restored copies until independent reconciliation. Next verify sustained capacity and Stage 16 recovery.
+
+## CR-006 · Task list latency retest
+
+Streaming task routes and session-scoped pending read batching passed the [local latency check](cr006/README.md#task-list-latency-retest) in three bursts of 100 requests across five sessions. End-to-end p95 was 382.3, 452.3 and 400.0 ms against the unchanged 500 ms limit. This closes the local 530 ms miss. Production capacity remains unverified.
+
+## Stages 5–8 · 21 December 2026 · Local verification
+
+CR-006 migration deployed locally on original and demo. All 27 pre-existing application tables matched immediately after deployment in each database. This supersedes earlier local rollout and 100-session blockers. [Test register](TEST_REGISTER.md#expanded-full-stack-and-capacity-evidence) records 500-account results on both builds. The standard build now uses the demo's Webpack option because the default Turbopack build could not bind its helper port. No runtime security controls relaxed. Patched transitive Effect, glob and minimatch via pnpm overrides. Full audit clean. Build, lint, types, boundary check and final 20 public browser checks passed.
+
+Real accounts untouched by login tests per owner. Original web and API tested locally without starting the original email worker. Demo uses its development mail sink. Live Google consent and external delivery remain deferred. Production hardening, hosting, recovery drill and client sign-off remain separate. No new business conflict.

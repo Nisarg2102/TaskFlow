@@ -30,6 +30,7 @@ import {
 } from '../enums';
 
 export const taskOwnershipFilterSchema = z.enum([
+  'INVOLVED',
   'ALL',
   'MANAGED_BY_ME',
   'ASSIGNED_TO_ME',
@@ -56,6 +57,7 @@ export const activeTaskSortSchema = z.enum([
 
 export const activeTaskListQuerySchema = offsetPaginationQuerySchema.extend({
   view: z.literal('active').default('active'),
+  deadline: z.enum(['NONE', 'HAS', 'UPCOMING', 'TODAY', 'OVERDUE']).optional(),
   search: searchQuerySchema.optional(),
   status: z
     .enum(['ASSIGNED', 'IN_PROGRESS', 'UNDER_REVIEW', 'REOPENED'])
@@ -66,7 +68,7 @@ export const activeTaskListQuerySchema = offsetPaginationQuerySchema.extend({
   assigneeId: resourceIdSchema.optional(),
   entityName: entityNameSchema.optional(),
   dateType: z
-    .enum(['TASK_DATE', 'CREATED_AT', 'LAST_MODIFIED_AT'])
+    .enum(['TASK_DATE', 'CREATED_AT', 'LAST_MODIFIED_AT', 'SUBMISSION_DATE'])
     .default('TASK_DATE'),
   dateFrom: calendarDateSchema.optional(),
   dateTo: calendarDateSchema.optional(),
@@ -76,6 +78,7 @@ export const activeTaskListQuerySchema = offsetPaginationQuerySchema.extend({
 export type ActiveTaskListQuery = z.infer<typeof activeTaskListQuerySchema>;
 
 export const myTasksQuerySchema = offsetPaginationQuerySchema.extend({
+  deadline: z.enum(['NONE', 'HAS', 'UPCOMING', 'TODAY', 'OVERDUE']).optional(),
   search: searchQuerySchema.optional(),
   status: z
     .enum(['ASSIGNED', 'IN_PROGRESS', 'UNDER_REVIEW', 'REOPENED'])
@@ -110,6 +113,7 @@ export const assignmentCandidateListResponseSchema = z.object({
 
 export const updateTaskRequestSchema = z
   .object({
+    deadlineAt: z.iso.datetime().nullish(),
     title: taskTitleSchema.optional(),
     entityName: entityNameSchema.optional(),
     taskDate: calendarDateSchema.optional(),
@@ -128,12 +132,16 @@ export const openTaskRequestSchema = z
   .strict();
 export type OpenTaskRequest = z.infer<typeof openTaskRequestSchema>;
 
-export const reassignTaskRequestSchema = z
+export const transferTaskRequestSchema = z
   .object({
     replacementEmployeeId: resourceIdSchema,
     expectedVersion: expectedVersionSchema,
   })
   .strict();
+export type TransferTaskRequest = z.infer<typeof transferTaskRequestSchema>;
+export const reassignTaskRequestSchema = transferTaskRequestSchema.extend({
+  deadlineAt: z.iso.datetime().optional(),
+});
 export type ReassignTaskRequest = z.infer<typeof reassignTaskRequestSchema>;
 
 export const recoverTaskRequestSchema = z
@@ -163,6 +171,12 @@ export const taskAvailableActionsSchema = z.object({
 });
 
 export const taskResourceSchema = z.object({
+  deadlineAt: offsetTimestampSchema.nullish(),
+  deadlineRevision: z.number().optional(),
+  deadlineModifiedAt: offsetTimestampSchema.nullish(),
+  deadlineModifiedBy: z.string().nullish(),
+  deadlineAction: z.string().nullish(),
+  deadlineCondition: z.string().nullish(),
   id: resourceIdSchema,
   taskId: readableTaskIdSchema,
   title: z.string().min(1),
@@ -192,6 +206,12 @@ export const taskReassignmentHistoryItemSchema = z.object({
   replacementEmployeeName: z.string().min(1),
   performedById: resourceIdSchema,
   previousStatus: taskStatusSchema,
+  previousRole: employeeRoleSchema.nullable().optional(),
+  replacementRole: employeeRoleSchema.nullable().optional(),
+  actorName: z.string().nullable().optional(),
+  actorRole: employeeRoleSchema.nullable().optional(),
+  previousRelationshipId: resourceIdSchema.nullable().optional(),
+  newRelationshipId: resourceIdSchema.nullable().optional(),
   source: reassignmentSourceSchema,
   createdAt: offsetTimestampSchema,
 });
@@ -227,6 +247,15 @@ export const taskDetailSchema = taskResourceSchema.extend({
 export type TaskDetail = z.infer<typeof taskDetailSchema>;
 
 export const activeTaskListResponseSchema = z.object({
+  summary: z
+    .object({
+      ASSIGNED: z.number(),
+      IN_PROGRESS: z.number(),
+      UNDER_REVIEW: z.number(),
+      REOPENED: z.number(),
+      urgent: z.number(),
+    })
+    .optional(),
   items: z.array(taskResourceSchema),
   pagination: offsetPaginationSchema,
 });
@@ -241,6 +270,8 @@ export const completedTaskItemSchema = z.object({
   entityName: z.string().min(1),
   taskDate: calendarDateSchema,
   priority: taskPrioritySchema,
+  deadlineAt: offsetTimestampSchema.nullish(),
+  deadlineTimeliness: z.string().optional(),
   status: z.literal('COMPLETED'),
   completedAt: offsetTimestampSchema,
   originalCreator: taskParticipantSummarySchema,

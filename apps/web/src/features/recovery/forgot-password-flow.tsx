@@ -98,7 +98,7 @@ export function ForgotPasswordFlow() {
       <div>
         <h1 className="text-2xl font-bold text-[#1a1c1e]">Password recovery</h1>
         <p className="mt-1 text-sm text-[#64748b]">
-          Verify your email address to set a new 15–128 character password.
+          Verify your email address to set a new 8–128 character password.
         </p>
       </div>
 
@@ -165,7 +165,7 @@ export function ForgotPasswordFlow() {
             type="password"
             autoComplete="new-password"
             required
-            hint="Use 15 to 128 characters."
+            hint="Use 8 to 128 characters."
             error={resetForm.formState.errors.newPassword?.message}
             {...resetForm.register('newPassword')}
           />

@@ -1,0 +1,3679 @@
+[
+  {
+    "role": "HEAD",
+    "route": "/login",
+    "state": "signed out",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Pause task lifecycle animation",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "Email address*Password*Sign in",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Email address*",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Password*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign in",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Continue with Google",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Forgot password?",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Create account",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/dashboard",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Task Log",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Date Type",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "From",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "To",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Overview",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Analytics",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Workload",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View All →",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "QA MATRIX",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "BLUELOTUS RENEWABLE ENERGY",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "AVANI LOGISTICS SERVICES",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "JAGRITI AUTO COMPONENTS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "AMBER RETAIL SOLUTIONS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View All →",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "CHANDRA PROFESSIONAL SERVICES",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "DEEPAM WHOLESALE TRADERS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "DIVYAM INFORMATION TECHNOLOGY",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "INDIGO CONSULTING PARTNERS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "OMKAR WIND ENERGY",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Select Task Date",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/dashboard",
+    "state": "Overview",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Task Log",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Date Type",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "From",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "To",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Overview",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Analytics",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Workload",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View All →",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "QA MATRIX",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "BLUELOTUS RENEWABLE ENERGY",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "AVANI LOGISTICS SERVICES",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "JAGRITI AUTO COMPONENTS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "AMBER RETAIL SOLUTIONS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View All →",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "CHANDRA PROFESSIONAL SERVICES",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "DEEPAM WHOLESALE TRADERS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "DIVYAM INFORMATION TECHNOLOGY",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "INDIGO CONSULTING PARTNERS",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "OMKAR WIND ENERGY",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Select Task Date",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/dashboard",
+    "state": "Analytics",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Task Log",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Date Type",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "From",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "To",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Overview",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Analytics",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Workload",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Day",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Week",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Month",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Normal15868.4%",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Urgent7331.6%",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "68.4% — Normal (158 active tasks)",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "31.6% — Urgent (73 active tasks)",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/dashboard",
+    "state": "Workload",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Task Log",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Date Type",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "From",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "To",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Overview",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Analytics",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Workload",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Highest First",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/generate-task",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Reset Form",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "Task Title*Entity Name*Automatically trimmed and uppercased for consistent task grouping.Task Date*D",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Task Title*",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name*",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Task Date*",
+        "disabled": false
+      },
+      {
+        "type": "textarea",
+        "name": "Task Description*",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Assign To*",
+        "disabled": true
+      },
+      {
+        "type": "input",
+        "name": "Normal",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Urgent",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Generate Task",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/my-tasks",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Completed History",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All Active",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Assigned",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "In Progress",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Pending Verification",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Reopened",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter by Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/my-tasks",
+    "state": "All Active",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Completed History",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All Active",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Assigned",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "In Progress",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Pending Verification",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Reopened",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter by Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Details",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/my-tasks",
+    "state": "Assigned",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Completed History",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All Active",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Assigned",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "In Progress",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Pending Verification",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Reopened",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter by Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort My Tasks",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/my-tasks",
+    "state": "In Progress",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Completed History",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All Active",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Assigned",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "In Progress",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Pending Verification",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Reopened",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter by Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort My Tasks",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/my-tasks",
+    "state": "Pending Verification",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Completed History",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All Active",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Assigned",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "In Progress",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Pending Verification",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Reopened",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter by Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort My Tasks",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/my-tasks",
+    "state": "Reopened",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View Completed History",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All Active",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Assigned",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "In Progress",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Pending Verification",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Reopened",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter by Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort My Tasks",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/task-log",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Active Tasks",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Completed History",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search active tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Active Status",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Active Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Ownership Scope",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Assignment State",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Active Date Field",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "From",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "To",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort Active Tasks",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/task-log",
+    "state": "Active Tasks",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Active Tasks",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Completed History",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search active tasks",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Active Status",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Active Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Ownership Scope",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Assignment State",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Active Date Field",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "From",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "To",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Sort Active Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/task-log",
+    "state": "Completed History",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Active Tasks",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Completed History",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search completed history",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Filter completed by Entity Name",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Completed Priority",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "History Page Size",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Completed Date From (IST)",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Completed Date To (IST)",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/request-log",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Status",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Requested Role",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Inspect",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Inspect",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Inspect",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Inspect",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Inspect",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/employee-management",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Role",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/employee-management",
+    "state": "employee details",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Role",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "View",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/notifications",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Mark all as read",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Clear all",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Read",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search notifications",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter notifications by category",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Mark read",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Delete",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Delete",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/notifications",
+    "state": "All",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Mark all as read",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Clear all",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Read",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search notifications",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter notifications by category",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Mark read",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Delete",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Delete",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Previous",
+        "disabled": true
+      },
+      {
+        "type": "button",
+        "name": "Next",
+        "disabled": true
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/notifications",
+    "state": "Unread",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Mark all as read",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Clear all",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Read",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search notifications",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter notifications by category",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/notifications",
+    "state": "Read",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Mark all as read",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Clear all",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "All",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Read",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Search notifications",
+        "disabled": false
+      },
+      {
+        "type": "select",
+        "name": "Filter notifications by category",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/profile",
+    "state": "default",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Personal Information",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Account Security",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Email Management",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Edit full name",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/profile",
+    "state": "Personal Information",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Personal Information",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Account Security",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Email Management",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Edit full name",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/profile",
+    "state": "Account Security",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Personal Information",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Account Security",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Email Management",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "Current password*New password*Confirm new password*Minimum 8 characters (0/8)Maximum 128 characters ",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Current password*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Show current password",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "New password*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Show new password",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Confirm new password*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Show confirm new password",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Update Password",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "HEAD",
+    "route": "/profile",
+    "state": "Email Management",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Skip to main content",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "TaskFlow",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Collapse sidebar",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Dashboard",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Generate Task",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "My Tasks",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Task Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Request Log",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Employee Management",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Profile",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Notifications 1 unread",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Personal Information",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Account Security",
+        "disabled": false
+      },
+      {
+        "type": "tab",
+        "name": "Email Management",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "New email address*Requires recent identity verification. A 6-digit OTP is sent immediately upon init",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "New email address*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Initiate Email Change",
+        "disabled": false
+      }
+    ]
+  }
+]

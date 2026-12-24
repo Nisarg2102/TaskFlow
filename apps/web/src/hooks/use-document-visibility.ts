@@ -3,11 +3,7 @@
 import { useEffect, useState } from 'react';
 
 export function useDocumentVisibility(): boolean {
-  const [visible, setVisible] = useState<boolean>(() =>
-    typeof document === 'undefined'
-      ? true
-      : document.visibilityState === 'visible',
-  );
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     if (typeof document === 'undefined') {
@@ -18,6 +14,7 @@ export function useDocumentVisibility(): boolean {
       setVisible(document.visibilityState === 'visible');
     };
 
+    handleChange();
     document.addEventListener('visibilitychange', handleChange);
     return () => {
       document.removeEventListener('visibilitychange', handleChange);

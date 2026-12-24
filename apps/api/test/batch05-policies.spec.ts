@@ -2,6 +2,9 @@ import 'reflect-metadata';
 import type { EmployeeRole } from '@tasky/contracts';
 import type { AuthenticatedActor } from '../src/common/policies/authorization-context';
 import { DashboardPolicy } from '../src/modules/dashboard/dashboard.policy';
+import { DashboardService } from '../src/modules/dashboard/dashboard.service';
+import { QueriesPolicy } from '../src/modules/queries/queries.policy';
+import { TasksPolicy } from '../src/modules/tasks/tasks.policy';
 
 function makeActor(id: string, role: EmployeeRole): AuthenticatedActor {
   return {
@@ -45,16 +48,34 @@ describe('BATCH-05 DashboardPolicy filters, CR-001 restrictions, IST age buckets
     ).toThrow();
     expect(() =>
       policy.validateFilterQuery(member, { ownership: 'ASSIGNED_BY_ME' }),
-    ).toThrow();
+    ).not.toThrow();
     expect(() =>
       policy.validateFilterQuery(member, { ownership: 'UNASSIGNED' }),
-    ).toThrow();
+    ).not.toThrow();
     expect(() =>
       policy.validateFilterQuery(head, {
         dateFrom: '2026-12-10',
         dateTo: '2026-12-09',
       }),
     ).toThrow();
+  });
+
+  it('counts completion approvals for a Member as the current assigner', async () => {
+    const count = jest.fn().mockResolvedValue(0);
+    const findMany = jest.fn().mockResolvedValue([]);
+    const service = new DashboardService(
+      { getReadClient: () => ({ completionSubmission: { count, findMany } }) } as never,
+      policy, new TasksPolicy(), new QueriesPolicy(),
+    );
+    await service.getCompletionsDashboard(makeActor('member-manager', 'MEMBER'));
+    expect(count).toHaveBeenCalledWith({ where: {
+      status: 'PENDING',
+      task: { status: 'UNDER_REVIEW', currentAssignerId: 'member-manager' },
+    } });
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {
+      status: 'PENDING',
+      task: { status: 'UNDER_REVIEW', currentAssignerId: 'member-manager' },
+    } }));
   });
 
   it('computes approved unfinished task age buckets in Asia/Kolkata calendar days without overdue semantics', () => {
@@ -85,5 +106,67 @@ describe('BATCH-05 DashboardPolicy filters, CR-001 restrictions, IST age buckets
     expect(policy.formatTrendBucket(instant, 'DAY')).toBe('2026-12-09');
     expect(policy.formatTrendBucket(instant, 'MONTH')).toBe('2026-12');
     expect(policy.formatTrendBucket(instant, 'WEEK')).toBe('2026-12-07');
+  });
+
+  it('computes active statusPriorityDistribution and entity status/priority breakdowns without completed leakage for management', async () => {
+    const sampleTasks = [
+      { entityName: 'ACME CORP', status: 'ASSIGNED', priority: 'NORMAL' },
+      { entityName: 'ACME CORP', status: 'IN_PROGRESS', priority: 'URGENT' },
+      { entityName: 'ACME CORP', status: 'COMPLETED', priority: 'URGENT' },
+      { entityName: 'BETA LLC', status: 'UNDER_REVIEW', priority: 'NORMAL' },
+      { entityName: 'BETA LLC', status: 'REOPENED', priority: 'URGENT' },
+    ];
+    const mockDb = {
+      getReadClient: () => ({
+        task: {
+          findMany: async () => sampleTasks,
+        },
+      }),
+    };
+    const service = new DashboardService(
+      mockDb as never,
+      policy,
+      new TasksPolicy(),
+      new QueriesPolicy(),
+    );
+
+    const admin = makeActor('admin-1', 'ADMIN');
+    const dist = await service.getDistributions(admin, {});
+    expect(dist.statusPriorityDistribution).toEqual([
+      { key: 'ASSIGNED', label: 'Assigned', normal: 1, urgent: 0 },
+      { key: 'IN_PROGRESS', label: 'In Progress', normal: 0, urgent: 1 },
+      { key: 'UNDER_REVIEW', label: 'Under Review', normal: 1, urgent: 0 },
+      { key: 'REOPENED', label: 'Reopened', normal: 0, urgent: 1 },
+    ]);
+    expect(dist.priorityDistribution).toEqual([
+      { key: 'NORMAL', label: 'Normal', count: 2 },
+      { key: 'URGENT', label: 'Urgent', count: 2 },
+    ]);
+
+    const entities = await service.getEntitiesDistribution(admin, {});
+    expect(entities.items).toEqual([
+      {
+        entityName: 'ACME CORP',
+        totalTasks: 2,
+        unfinishedTasks: 2,
+        normalCount: 1,
+        urgentCount: 1,
+        assignedCount: 1,
+        inProgressCount: 1,
+        underReviewCount: 0,
+        reopenedCount: 0,
+      },
+      {
+        entityName: 'BETA LLC',
+        totalTasks: 2,
+        unfinishedTasks: 2,
+        normalCount: 1,
+        urgentCount: 1,
+        assignedCount: 0,
+        inProgressCount: 0,
+        underReviewCount: 1,
+        reopenedCount: 1,
+      },
+    ]);
   });
 });

@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  distDir: process.env.TASKFLOW_DEMO === '1' ? '.next-demo' : '.next',
   async headers() {
     const isProd = process.env.NODE_ENV === 'production';
     const csp = [

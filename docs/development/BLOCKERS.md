@@ -43,8 +43,48 @@ Owner selected `task_readable_id_seq` and `registration_readable_id_seq` for CON
 - **Open for BATCH-06 (Stage 16)**: External Resend API credentials/domain, compromised-password remote/local dataset source, external durable recovery storage provider, production monitoring/backup/deployment selection, and k6 load certification (currently `DevelopmentOnlyEmailProvider` and `DevelopmentOnlyInMemoryRecoveryJournalAdapter` act as explicit non-production local adapters).
 - **Environment constraints noted**: macOS container sandbox restricts Docker socket, global pnpm store tarballs, and local `127.0.0.1` test server binds; these run cleanly when executed outside the restricted network/socket sandbox (`NO_PROXY=127.0.0.1,localhost` needed for Playwright local probe when host `HTTP_PROXY` env is present).
 
-## Current BATCH-07 release gates
+## Historical BATCH-07 gates before AUTH-004 reconciliation
 
 Local Docker, database migrations and the BATCH-07 start authorization are established. Outstanding owner decisions are secure Google linking (CONFLICT-AUTH-004), Stage 16 infrastructure and independent journal provider selection, and eventual client sign-off. Live identity exchange, real inbox delivery, recovery drill, staged load testing and final document-to-test reconciliation remain open. See BATCH_07_ACCEPTANCE.md.
 
 CD-27 identified SEC-REC-02 in the own-password change path. The ordinary password change and session revocation tests pass, but the required recovery intent is missing. See SECURITY_REGISTER.md. Stage 16 provider selection alone cannot close this implementation gap.
+
+## Historical AUTH-004 eligibility decision before technical approval
+
+Eligibility resolved for all four roles. Technical decisions listed in GOOGLE_LINKING_PROPOSAL.md still block implementation and live association tests. Stage 16 independent journal provider remains deferred.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+Implemented and tested with an isolated Google adapter. Owner deferred live four-role Google verification. Stage 16 independent journal integration and a provider-backed recovery drill remain production gates.
+
+## Current local verification and production gates · 14 December 2026
+
+The earlier SEC-REC-02 implementation gap is superseded by SECURITY_REGISTER.md §SEC-REC-02. Both password workflows use the recovery coordinator. AUTH-004 technical approval is recorded in GOOGLE_LINKING_PROPOSAL.md. The owner deferred live four-role Google consent and fresh email delivery testing. Stage 16 still requires an approved independent provider, a durable journal and production restoration and replay evidence. Client sign-off remains separate.
+
+## CR-004 · 17 December 2026
+
+CHAT-INFRA-004 · Production only. No approved host controls or provider restore evidence for chat exclusions. Verify the complete CD-25 chat checklist including cPanel, snapshots and disaster recovery before activation. The local configuration deliberately accepts only dedicated loopback stores.
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+Stage 16 must provide the independent recovery evidence and a verified always-running worker on target hosting. Keep restored dispatch paused per DR-CR005. No new provider selected.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+Production only. Independent post-restore reconciliation evidence and drill, Node.js and PostgreSQL support, continuous worker availability, memory and process limits, capacity and infrastructure approval remain open. No outstanding Option A decision.
+
+## Stages 5–8 · 21 December 2026 · Local verification
+
+CR-006 migration deployed locally on original and demo. All 27 pre-existing application tables matched immediately after deployment in each database. This supersedes earlier local rollout and 100-session blockers. [Test register](TEST_REGISTER.md#expanded-full-stack-and-capacity-evidence) records 500-account results on both builds. The standard build now uses the demo's Webpack option because the default Turbopack build could not bind its helper port. No runtime security controls relaxed. Patched transitive Effect, glob and minimatch via pnpm overrides. Full audit clean. Build, lint, types, boundary check and final 20 public browser checks passed.
+
+Real accounts untouched by login tests per owner. Original web and API tested locally without starting the original email worker. Demo uses its development mail sink. Live Google consent and external delivery remain deferred. Production hardening, hosting, recovery drill and client sign-off remain separate. No new business conflict.
+
+## DR-NEON-01 · [Interim recovery decision](../operations/MASTER_INFRASTRUCTURE_SPECIFICATION.md#7-main-database--neon-postgresql)
+
+Independent storage procurement and 30-day retention are deferred until upgrade. The production guard in RecoveryJournalCoordinator still returns 503 for protected writes without a durable adapter. Safe restored dispatch and recovery targets remain unverified.
+
+## Stage 16 · Hosting and branch decisions
+
+DR-NEON-02 removes journal procurement. The runtime dependency remains open. Vercel Hobby selection and Master casing are settled. Commercial eligibility remains a release limitation.

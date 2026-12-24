@@ -1,7 +1,8 @@
 'use client';
 
 import type { EmployeeRole } from '@tasky/contracts';
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { RoleNavigation } from '../navigation/role-navigation';
 import { Badge } from '../ui/badge';
@@ -12,6 +13,8 @@ export interface AppShellProps {
   readonly userName: string;
   readonly currentPath?: string;
   readonly headerActions?: ReactNode;
+  readonly onSignOut?: () => void;
+  readonly signingOut?: boolean;
   readonly children: ReactNode;
 }
 
@@ -20,10 +23,35 @@ export function AppShell({
   userName,
   currentPath,
   headerActions,
+  onSignOut,
+  signingOut = false,
   children,
 }: AppShellProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const renderSidebarSignOut = (isCollapsed: boolean, closeMobile: boolean) =>
+    onSignOut ? (
+      <div className="border-t border-[#e2e2e2] px-2 py-2">
+        <button
+          type="button"
+          disabled={signingOut}
+          title={isCollapsed ? 'Sign out' : undefined}
+          onClick={() => {
+            if (closeMobile) {
+              setMobileMenuOpen(false);
+            }
+            onSignOut();
+          }}
+          className="flex min-h-[40px] w-full cursor-pointer items-center gap-3 rounded-[4px] px-3 py-2 text-left text-sm font-medium text-[#760009] transition-colors hover:bg-red-50 disabled:opacity-60"
+        >
+          <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+          <span className={isCollapsed ? 'visually-hidden' : 'truncate'}>
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </span>
+        </button>
+      </div>
+    ) : null;
 
   return (
     <div className="min-h-screen bg-[#f9f9f9] text-[#1a1c1e]">
@@ -41,13 +69,20 @@ export function AppShell({
         >
           <div className="flex h-14 items-center justify-between border-b border-[#e2e2e2] px-3">
             {!sidebarCollapsed ? (
-              <span className="text-base font-bold tracking-tight text-[#760009]">
+              <Link
+                href="/dashboard"
+                className="text-base font-bold tracking-tight text-[#760009] hover:opacity-90"
+              >
                 TaskFlow
-              </span>
+              </Link>
             ) : (
-              <span className="mx-auto text-sm font-bold text-[#760009]">
+              <Link
+                href="/dashboard"
+                aria-label="TaskFlow Dashboard"
+                className="mx-auto text-sm font-bold text-[#760009] hover:opacity-90"
+              >
                 TF
-              </span>
+              </Link>
             )}
             <Button
               variant="ghost"
@@ -71,6 +106,7 @@ export function AppShell({
               currentPath={currentPath}
               collapsed={sidebarCollapsed}
             />
+            {renderSidebarSignOut(sidebarCollapsed, false)}
           </div>
         </aside>
 
@@ -88,9 +124,13 @@ export function AppShell({
               className="relative z-50 flex w-[240px] flex-col border-r border-[#e2e2e2] bg-white"
             >
               <div className="flex h-14 items-center justify-between border-b border-[#e2e2e2] px-3">
-                <span className="text-base font-bold tracking-tight text-[#760009]">
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-base font-bold tracking-tight text-[#760009] hover:opacity-90"
+                >
                   TaskFlow
-                </span>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -106,18 +146,18 @@ export function AppShell({
                   currentPath={currentPath}
                   onNavigate={() => setMobileMenuOpen(false)}
                 />
+                {renderSidebarSignOut(false, true)}
               </div>
             </aside>
           </div>
         ) : null}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center justify-between gap-2 py-2 border-b border-[#e2e2e2] bg-white px-4 sm:px-6">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-[#e2e2e2] bg-white px-3 sm:px-6">
+            <div className="flex shrink-0 items-center gap-2 md:hidden">
               <Button
                 variant="outline"
                 size="sm"
-                className="md:hidden"
                 aria-label="Open navigation menu"
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation-drawer"
@@ -125,18 +165,33 @@ export function AppShell({
               >
                 <Menu aria-hidden="true" className="h-4 w-4" />
               </Button>
-              <span className="text-sm font-semibold text-[#1a1c1e] md:hidden">
+              <Link
+                href="/dashboard"
+                className="text-sm font-semibold text-[#1a1c1e] hover:text-[#760009]"
+              >
                 TaskFlow
-              </span>
+              </Link>
             </div>
 
-            <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
+              {process.env.NEXT_PUBLIC_TASKFLOW_DEMO === 'true' ? (
+                <span className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900">
+                  <span className="sm:hidden">DEMO</span>
+                  <span className="hidden sm:inline">DEMO ENVIRONMENT</span>
+                </span>
+              ) : null}
+              <div
+                id="dashboard-tools"
+                className="min-w-0 flex-1 empty:hidden"
+              />
               {headerActions}
-              <div className="flex items-center gap-2 text-sm">
-                <span className="break-all font-medium text-[#1a1c1e]">
+              <div className="flex min-w-0 items-center gap-1.5 text-sm sm:gap-2">
+                <span className="truncate font-medium text-[#1a1c1e]">
                   {userName}
                 </span>
-                <Badge variant="neutral">{role}</Badge>
+                <Badge variant="neutral" className="shrink-0">
+                  {role}
+                </Badge>
               </div>
             </div>
           </header>

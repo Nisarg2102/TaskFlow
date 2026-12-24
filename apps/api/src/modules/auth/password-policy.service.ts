@@ -9,7 +9,7 @@ import {
 import { CryptographyService } from '../../infrastructure/cryptography/cryptography.service';
 import { SecurityConfigService } from '../../infrastructure/security/security-config.service';
 
-// Offline breached/common passphrases (minimum 15 chars, normalized lowercase) for SEC-DES-001 §23.
+// Offline breached/common passphrases (normalized entries, normalized lowercase) for SEC-DES-001 §23.
 const LOCAL_COMPROMISED_PASSPHRASES = new Set<string>([
   'passwordpassword',
   '123456789012345',
@@ -41,7 +41,7 @@ export class PasswordPolicyService {
     if (!parsed.success) {
       throw new PasswordPolicyFailedError(
         parsed.error.issues[0]?.message ??
-          'Password must contain 15 to 128 characters.',
+          'Password must contain 8 to 128 characters.',
       );
     }
 

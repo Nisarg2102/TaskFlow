@@ -109,15 +109,23 @@ describe('BATCH-06 Security Hardening Controls', () => {
     let localCommitted = false;
 
     const service = new ProfileService(
+      { consumeSplitProofInTransaction: async () => undefined } as never,
+      {} as never,
       {
         getReadClient: () => ({
+          otpChallenge: { findFirst: async () => ({ id: accountId }) },
           account: {
             findUnique: async () => ({
               id: accountId,
               fullName: 'User Test',
+              status: 'ACTIVE',
+              role: 'MEMBER',
               email: 'user@tasky.local',
               version: 3,
-              passwordCredential: { passwordHash: 'stored-hash' },
+              passwordCredential: {
+                passwordHash: 'stored-hash',
+                passwordChangedAt: new Date(0),
+              },
             }),
           },
         }),
@@ -127,6 +135,8 @@ describe('BATCH-06 Security Hardening Controls', () => {
           const ctx = {
             startedAt: new Date(),
             tx: {
+              $queryRaw: async () => [],
+              session: { findFirst: async () => ({ id: 'sess-1' }) },
               passwordCredential: {
                 update: async () => {
                   localCommitted = true;
@@ -160,7 +170,8 @@ describe('BATCH-06 Security Hardening Controls', () => {
         sessionScope: 'EMPLOYEE',
         reauthenticatedAt: new Date(),
       },
-      currentPassword: 'CurrentStrongPassword!123',
+      challengeId: accountId,
+      confirmNewPassword: 'BrandNewStrongPassword!456',
       newPassword: 'BrandNewStrongPassword!456',
     });
 
@@ -187,15 +198,23 @@ describe('BATCH-06 Security Hardening Controls', () => {
     };
 
     const failService = new ProfileService(
+      { consumeSplitProofInTransaction: async () => undefined } as never,
+      {} as never,
       {
         getReadClient: () => ({
+          otpChallenge: { findFirst: async () => ({ id: accountId }) },
           account: {
             findUnique: async () => ({
               id: accountId,
               fullName: 'User Test',
+              status: 'ACTIVE',
+              role: 'MEMBER',
               email: 'user@tasky.local',
               version: 3,
-              passwordCredential: { passwordHash: 'stored-hash' },
+              passwordCredential: {
+                passwordHash: 'stored-hash',
+                passwordChangedAt: new Date(0),
+              },
             }),
           },
         }),
@@ -229,7 +248,8 @@ describe('BATCH-06 Security Hardening Controls', () => {
           sessionScope: 'EMPLOYEE',
           reauthenticatedAt: new Date(),
         },
-        currentPassword: 'CurrentStrongPassword!123',
+        challengeId: accountId,
+        confirmNewPassword: 'BrandNewStrongPassword!456',
         newPassword: 'BrandNewStrongPassword!456',
       }),
     ).rejects.toThrow(/durability/i);

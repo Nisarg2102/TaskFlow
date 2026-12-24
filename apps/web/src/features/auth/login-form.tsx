@@ -1,5 +1,7 @@
 'use client';
 
+import { GoogleLogo } from '../../components/ui/google-logo';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginRequestSchema, type LoginRequest } from '@tasky/contracts';
 import Link from 'next/link';
@@ -45,6 +47,7 @@ export function LoginForm({
           employeeId: sessionData.account.id,
           role: sessionData.account.role ?? undefined,
           sessionScope: sessionData.sessionScope,
+          authenticationMethod: sessionData.authenticationMethod,
           fullName: sessionData.account.fullName,
           email: sessionData.account.email,
         },
@@ -74,7 +77,9 @@ export function LoginForm({
           Sign in to TaskFlow
         </h1>
         <p className="text-sm text-[#64748b]">
-          Enter your organization email and password, or continue with Google.
+          {process.env.NEXT_PUBLIC_TASKFLOW_DEMO === 'true'
+            ? 'Enter your demo email and password.'
+            : 'Enter your organization email and password, or continue with Google.'}
         </p>
       </div>
 
@@ -123,18 +128,28 @@ export function LoginForm({
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#64748b]">
-        <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
-        <span>Or</span>
-        <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
-      </div>
-
-      <a
-        href="/api/v1/auth/google?intent=LOGIN"
-        className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[4px] border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#1a1c1e] hover:bg-slate-50"
-      >
-        Continue with Google
-      </a>
+      {process.env.NEXT_PUBLIC_TASKFLOW_DEMO === 'true' ? (
+        <p className="text-sm text-slate-600">
+          Use your demo email and password. Google sign-in is unavailable in
+          this demo.
+        </p>
+      ) : (
+        <>
+          {' '}
+          <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#64748b]">
+            <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
+            <span>Or</span>
+            <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
+          </div>
+          <a
+            href="/api/v1/auth/google?intent=LOGIN"
+            className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[4px] border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#1a1c1e] hover:bg-slate-50 gap-2"
+          >
+            <GoogleLogo />
+            Continue with Google
+          </a>{' '}
+        </>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e2e2e2] pt-4 text-sm">
         <Link

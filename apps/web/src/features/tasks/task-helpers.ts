@@ -63,6 +63,9 @@ export async function invalidateTaskCaches(
   await queryClient.invalidateQueries({
     queryKey: protectedQueryKey(accountId, epoch, 'tasks'),
   });
+  await queryClient.invalidateQueries({
+    queryKey: protectedQueryKey(accountId, epoch, 'notifications'),
+  });
   if (taskId) {
     await queryClient.invalidateQueries({
       queryKey: protectedQueryKey(accountId, epoch, 'task', taskId),

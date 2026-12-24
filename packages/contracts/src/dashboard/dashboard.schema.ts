@@ -21,6 +21,7 @@ export type DashboardDateType = z.infer<typeof dashboardDateTypeSchema>;
 
 export const dashboardOwnershipFilterSchema = z.enum([
   'ALL',
+  'INVOLVED',
   'ASSIGNED_TO_ME',
   'ASSIGNED_BY_ME',
   'UNASSIGNED',
@@ -39,6 +40,7 @@ export const dashboardFilterQuerySchema = z.object({
   assignerId: resourceIdSchema.optional(),
   assigneeId: resourceIdSchema.optional(),
   entityName: searchQuerySchema.optional(),
+  search: searchQuerySchema.optional(),
 });
 export type DashboardFilterQuery = z.infer<typeof dashboardFilterQuerySchema>;
 
@@ -61,19 +63,20 @@ export type DashboardRecentTasksScope = z.infer<
   typeof dashboardRecentTasksScopeSchema
 >;
 
-export const dashboardRecentTasksQuerySchema = z.object({
-  scope: dashboardRecentTasksScopeSchema.default('general'),
-  limit: z
-    .union([
-      z.number().int(),
-      z
-        .string()
-        .regex(/^[0-9]+$/)
-        .transform(Number),
-    ])
-    .pipe(z.number().int().min(1).max(20))
-    .default(5),
-});
+export const dashboardRecentTasksQuerySchema =
+  dashboardFilterQuerySchema.extend({
+    scope: dashboardRecentTasksScopeSchema.default('general'),
+    limit: z
+      .union([
+        z.number().int(),
+        z
+          .string()
+          .regex(/^[0-9]+$/)
+          .transform(Number),
+      ])
+      .pipe(z.number().int().min(1).max(20))
+      .default(5),
+  });
 export type DashboardRecentTasksQuery = z.infer<
   typeof dashboardRecentTasksQuerySchema
 >;
@@ -110,6 +113,15 @@ export const dashboardActionRequiredSchema = z.object({
   personallyReopenedCount: z.number().int().nonnegative(),
   completionApprovalsAwaitingMeCount: z.number().int().nonnegative(),
   pendingRegistrationsCount: z.number().int().nonnegative().optional(),
+  replyTasks: z
+    .array(
+      z.object({
+        id: resourceIdSchema,
+        title: z.string(),
+        entityName: z.string(),
+      }),
+    )
+    .optional(),
   privateQueriesAwaitingReplyCount: z.number().int().nonnegative(),
   unassignedTasksCount: z.number().int().nonnegative(),
 });
@@ -123,9 +135,22 @@ export const dashboardDistributionItemSchema = z.object({
   count: z.number().int().nonnegative(),
 });
 
+export const dashboardStatusPriorityItemSchema = z.object({
+  key: z.enum(['ASSIGNED', 'IN_PROGRESS', 'UNDER_REVIEW', 'REOPENED']),
+  label: z.string().min(1),
+  normal: z.number().int().nonnegative(),
+  urgent: z.number().int().nonnegative(),
+});
+export type DashboardStatusPriorityItem = z.infer<
+  typeof dashboardStatusPriorityItemSchema
+>;
+
 export const dashboardDistributionsSchema = z.object({
   statusDistribution: z.array(dashboardDistributionItemSchema),
   priorityDistribution: z.array(dashboardDistributionItemSchema),
+  statusPriorityDistribution: z
+    .array(dashboardStatusPriorityItemSchema)
+    .optional(),
 });
 export type DashboardDistributions = z.infer<
   typeof dashboardDistributionsSchema
@@ -276,7 +301,12 @@ export const dashboardEntityItemSchema = z.object({
   entityName: z.string().min(1),
   totalTasks: z.number().int().nonnegative(),
   unfinishedTasks: z.number().int().nonnegative(),
+  normalCount: z.number().int().nonnegative().optional(),
   urgentCount: z.number().int().nonnegative(),
+  assignedCount: z.number().int().nonnegative().optional(),
+  inProgressCount: z.number().int().nonnegative().optional(),
+  underReviewCount: z.number().int().nonnegative().optional(),
+  reopenedCount: z.number().int().nonnegative().optional(),
   completedCount: z.number().int().nonnegative().optional(),
 });
 

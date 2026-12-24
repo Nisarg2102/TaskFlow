@@ -5,7 +5,10 @@ import { promisify } from 'node:util';
 import { GenericContainer, Wait } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedTestBaseline } from '../../packages/database/prisma/seed/test.seed';
-import { createManagedDatabaseClient } from '../../packages/database/src';
+import {
+  classifyDatabaseError,
+  createManagedDatabaseClient,
+} from '../../packages/database/src';
 import { ForbiddenError } from '../../apps/api/src/common/errors';
 import { CryptographyService } from '../../apps/api/src/infrastructure/cryptography/cryptography.service';
 import { DatabaseService } from '../../apps/api/src/infrastructure/database/database.service';
@@ -244,6 +247,74 @@ describe('CD-04 transactional effects, idempotency, rate limiting, and worker pr
       });
     expect(outboxRow.status).toBe('ACCEPTED');
     expect(outboxRow.protectedPayload).toBeNull();
+  });
+
+  it('retries wrapped PostgreSQL deadlocks but never a failed constraint', async () => {
+    const retry = new TransactionRetryService();
+    const wrapped = {
+      code: 'P2010',
+      meta: { driverAdapterError: { cause: { originalCode: '40P01' } } },
+    };
+    expect(classifyDatabaseError(wrapped).category).toBe('DEADLOCK_DETECTED');
+    const result = await retry.executeWithRetry(async (attempt) => {
+      if (attempt === 1) throw wrapped;
+      return attempt;
+    });
+    expect(result).toBe(2);
+    expect(
+      classifyDatabaseError({ code: 'P2010', meta: { code: '55P03' } })
+        .retryable,
+    ).toBe(true);
+    expect(
+      classifyDatabaseError({ code: 'P2010', meta: { code: '23514' } })
+        .retryable,
+    ).toBe(false);
+  });
+
+  it('deduplicates revision targets and serializes overlapping multi-account writes', async () => {
+    const db = dbService.getReadClient();
+    const accounts = await db.account.findMany({
+      where: { isSystemAccount: true },
+      select: { id: true },
+    });
+    expect(accounts.length).toBeGreaterThanOrEqual(2);
+    const targets = accounts.flatMap(({ id }) =>
+      (['TASKS', 'WORKLOAD'] as const).map((domain) => ({
+        accountId: id,
+        domain,
+      })),
+    );
+    const snapshot = async () =>
+      Promise.all(
+        targets.map(
+          async (key) =>
+            (
+              await db.synchronizationRevision.findUnique({
+                where: { accountId_domain: key },
+              })
+            )?.revision ?? 0n,
+        ),
+      );
+    const before = await snapshot();
+    await Promise.all(
+      Array.from({ length: 6 }, (_, i) =>
+        coordinator.run((ctx) =>
+          syncRevisions.incrementInTransaction(
+            ctx,
+            i % 2 ? [...targets].reverse() : [...targets, ...targets],
+          ),
+        ),
+      ),
+    );
+    const after = before.map((n) => n + 6n);
+    expect(await snapshot()).toEqual(after);
+    await expect(
+      coordinator.run(async (ctx) => {
+        await syncRevisions.incrementInTransaction(ctx, targets);
+        throw new Error('Rollback revision batch');
+      }),
+    ).rejects.toThrow('Rollback revision batch');
+    expect(await snapshot()).toEqual(after);
   });
 
   it('rolls back all local effects when transaction fails', async () => {

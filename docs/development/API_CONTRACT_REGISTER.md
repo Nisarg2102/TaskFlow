@@ -168,3 +168,62 @@ Total implemented: **89 / 89** API operations (`0` remaining `NOT_STARTED`; `CON
 ## BATCH-07 route inventory
 
 Compared the method/path pairs of the 89 operations in API_OPERATION_TRIAGE.md to the Nest controller decorators, normalizing framework path parameters to the registry notation. Both sets contain the same 89 unique pairs. AUTH-004 linking remains an open requirement outside this route inventory. A path match alone cannot establish complete behavior.
+
+## Dashboard Analytics Charts Additive Contract Extension — 10 December 2026
+
+Backwards-compatible optional breakdown fields added to existing active-task aggregation endpoints (`DASH-03` & `DASH-13`) in [dashboard.schema.ts](../../packages/contracts/src/dashboard/dashboard.schema.ts) and [dashboard.service.ts](../../apps/api/src/modules/dashboard/dashboard.service.ts) without altering endpoint count (`89`) or adding extra DB queries:
+- `DASH-03` (`GET /api/v1/dashboard/distributions`): optional `statusPriorityDistribution` array (`key` in `ASSIGNED | IN_PROGRESS | UNDER_REVIEW | REOPENED`, `label`, `normal`, `urgent`) aggregated across authorized active tasks (`status != COMPLETED`).
+- `DASH-13` (`GET /api/v1/dashboard/entities`): optional active breakdown fields on each entity item (`normalCount`, `assignedCount`, `inProgressCount`, `underReviewCount`, `reopenedCount`) computed within the same query.
+
+## CR-002 operations
+
+Both routes are relative to `/api/v1`. GET `/tasks/:taskId/transfer-candidates` reads eligible receivers for the eligible current assignee under CR-003. POST `/tasks/:taskId/transfer` accepts `replacementEmployeeId` and `expectedVersion`, supports idempotent replay and commits task, relationship, history, notification and synchronization changes together. Query GET routes enforce task-viewer scope, while query mutations enforce participation. Employee deletion preview supplies successor candidates and the existing deletion route accepts `managementSuccessorId`. See [current contracts](<../../API Documentation/CURRENT_REQUIREMENTS.md>) and [test evidence](TEST_REGISTER.md).
+
+
+## Personal dashboard and Organization Tasks · 12 December 2026
+
+Dashboard overview, distributions, trends, task-age, entities, recent-tasks, action-required and workload list/detail accept personal ownership INVOLVED and search by title, readable ID, entity or current participant name. Active query reply destinations appear in action-required.replyTasks for active relationships only. GET /tasks?view=active returns summary with ASSIGNED, IN_PROGRESS, UNDER_REVIEW, REOPENED and urgent over the filtered set. Active drill-down accepts INVOLVED and SUBMISSION_DATE. Default visibility and pagination remain role-scoped.
+
+## AUTH-004 — Owner decision of 12 December 2026
+
+Role eligibility is approved for Admin, Head, HOD and Member. Only the authenticated account may be targeted. Existing login and reauthentication remain separate from linking. POST /auth/google/link and POST /auth/google/link/confirm, callback continuation, database attempt storage, five-minute proof limit, matching-email restriction, session rotation and notification handling remain proposals. No additional route is approved or registered by this decision.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+POST /api/v1/auth/google/link requires LINK intent. The existing Google callback validates the attempt without associating accounts. POST /api/v1/auth/google/link/confirm accepts attemptId and PREVIEW, CANCEL or CONFIRM. Only CSRF-protected CONFIRM writes the association. See API Documentation/v1.1/AUTH-004.openapi.json. The 89-operation baseline omitted CR-002 transfer and transfer-candidates. Controller comparison established 91 existing operations and 93 after the two approved additions. Callback and operation polling reuse existing routes.
+
+
+## Profile password change — 12 December 2026
+
+Original app, all active employee roles with a local password. Authenticated and CSRF-protected POST operations under /api/v1/profile/password follow this order.
+
+1. /otp accepts an empty object. Send to the signed-in account email only. Return challengeId and expiresAt.
+2. /verify accepts challengeId and six-digit otp. Return proofExpiresAt after verification.
+3. /change accepts challengeId, newPassword and confirmNewPassword. Enforce matching passwords, existing password policy and single-use proof consumption in the change transaction. Return changed=true and revoke all sessions.
+
+The isolated demo retains the prior /change contract with currentPassword, newPassword and recent reauthentication. Google-only accounts remain excluded.
+
+
+### REG-PRIV-001 · Resolved by owner approval · 15 December 2026
+
+The owner explicitly accepted public account status disclosure for REG-01 only. This supersedes the earlier generic registration feedback requirement. POST /api/v1/registration/email/otp returns HTTP 200 for valid requests within limits. A new address receives accepted=true with expiresInSeconds and resendCooldownSeconds after the OTP is queued. The demo uses local mail only. Existing addresses receive accepted=false with status ACTIVE (sign in), PENDING (await review) or REJECTED (sign in to reapply). No new code is issued for these addresses. Never include identity, role or rejection remarks in the public result.
+
+Anyone entering an address can now discover its account state. Preserve rate limits, CSRF checks, normalized email matching, OTP proof and registration approval. Password recovery and profile verification retain their existing response contracts.
+
+## CR-003 · 15 December 2026
+
+TRANSFER-01 and TRANSFER-02 retain their paths, schemas and session requirements. The transfer-specific matrix applies to both endpoints. Candidate search uses the existing response in the browser. Server-side checks run again under row locks on confirmation. See [REGISTRY](<../../API Documentation/v1.1/ENDPOINT_REGISTRY.json>).
+
+## CR-004 · 17 December 2026
+
+CHAT-01 through CHAT-06 in API Documentation/v1.1/CR-004.openapi.json and ENDPOINT_REGISTRY.json. The reconciled inventory increased from 95 to 101. Compared normalized method/path pairs against the running Nest router. Temporary notifications share GET /api/v1/chat/unread.
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+REMINDER-01..04 add GET, POST and PATCH /api/v1/reminders and POST /api/v1/reminders/cancel. Matched all 105 unique methods and paths from the compiled Nest router against v1.1/ENDPOINT_REGISTRY.json after normalizing parameter names. See CR-005.openapi.json.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+API Documentation/CURRENT_REQUIREMENTS.md §CR-006 v1.1 documents shared create, patch, strict transfer, reassignment, rejection, completion history, active and completed filters and notification changes. No new endpoint or permission.

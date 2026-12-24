@@ -1,5 +1,7 @@
 'use client';
 
+import { displayIdentifier } from '../../lib/display-identifiers';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   initiateEmployeeEmailChangeRequestSchema,
@@ -57,6 +59,21 @@ export function EmployeeManagementView() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [selected, setSelected] = useState<EmployeeDetail | null>(null);
+  const detailsRef = useRef<HTMLElement>(null);
+  const showDetails = useRef(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [detailFailure, setDetailFailure] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!showDetails.current || openingId || !detailsRef.current) return;
+    showDetails.current = false;
+    detailsRef.current.focus({ preventScroll: true });
+    detailsRef.current.scrollIntoView({ block: 'start' });
+  }, [selected, detailFailure, openingId]);
+
   const [reauthOpen, setReauthOpen] = useState(false);
 
   const [rolePreview, setRolePreview] = useState<RoleChangePreview | null>(
@@ -75,6 +92,10 @@ export function EmployeeManagementView() {
   const [selectedTransfers, setSelectedTransfers] = useState<
     Record<string, string>
   >({});
+  const [managementSuccessorId, setManagementSuccessorId] = useState('');
+  const [managementSuccessors, setManagementSuccessors] = useState<
+    EmployeeDeletionPreview['eligibleManagementSuccessors']
+  >([]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const deleteIdempotencyKeyRef = useRef<string>(createIdempotencyKey());
@@ -117,8 +138,15 @@ export function EmployeeManagementView() {
   }, [loadDirectory]);
 
   const inspectEmployee = useCallback(
-    async (employeeId: string) => {
+    async (employeeId: string, reveal = false) => {
       setErrorMsg(null);
+      setDetailFailure(null);
+      setOpeningId(employeeId);
+      showDetails.current = reveal;
+      if (reveal) {
+        setSuccessMsg(null);
+        setSelected(null);
+      }
       try {
         const detail = await fetchEmployeeDetail(apiClient, employeeId);
         setSelected(detail);
@@ -136,11 +164,17 @@ export function EmployeeManagementView() {
           expectedVersion: Number(detail.version),
         });
       } catch (error) {
-        setErrorMsg(
-          error instanceof ApiClientError
-            ? error.message
-            : 'Unable to load employee details.',
-        );
+        setSelected(null);
+        showDetails.current = true;
+        setDetailFailure({
+          id: employeeId,
+          message:
+            error instanceof ApiClientError
+              ? error.message
+              : 'Unable to load employee details.',
+        });
+      } finally {
+        setOpeningId(null);
       }
     },
     [apiClient, emailForm, nameForm],
@@ -197,6 +231,12 @@ export function EmployeeManagementView() {
     }
   };
 
+  const busy =
+    openingId !== null ||
+    roleBusy ||
+    deleteBusy ||
+    nameForm.formState.isSubmitting ||
+    emailForm.formState.isSubmitting;
   const columns = useMemo<AppColumnDef<EmployeeDirectoryItem>[]>(
     () => [
       { accessorKey: 'fullName', header: 'Employee Name' },
@@ -215,14 +255,16 @@ export function EmployeeManagementView() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void inspectEmployee(row.original.id)}
+            loading={openingId === row.original.id}
+            disabled={busy}
+            onClick={() => void inspectEmployee(row.original.id, true)}
           >
             View
           </Button>
         ),
       },
     ],
-    [inspectEmployee],
+    [inspectEmployee, busy, openingId],
   );
 
   return (
@@ -297,10 +339,27 @@ export function EmployeeManagementView() {
         }}
       />
 
+      {detailFailure ? (
+        <section
+          ref={detailsRef}
+          tabIndex={-1}
+          className="scroll-mt-24"
+          aria-label="Employee details error"
+        >
+          <ErrorState
+            title="Unable to load employee details"
+            message={detailFailure.message}
+            onRetry={() => void inspectEmployee(detailFailure.id, true)}
+          />
+        </section>
+      ) : null}
+
       {selected ? (
         <section
+          ref={detailsRef}
+          tabIndex={-1}
           aria-label="Employee details"
-          className="flex flex-col gap-5 rounded-[4px] border border-[#e2e2e2] bg-white p-5"
+          className="flex scroll-mt-24 flex-col gap-5 rounded-[4px] border border-[#e2e2e2] bg-white p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2e2e2] pb-4">
             <div>
@@ -456,10 +515,7 @@ export function EmployeeManagementView() {
                           {rolePreview.unfinishedPersonallyAssignedCount}
                         </strong>
                       </p>
-                      <p>
-                        Assigner responsibilities transferring to Head:{' '}
-                        <strong>{rolePreview.assignerTransferCount}</strong>
-                      </p>
+                      <p>Existing task management remains with the employee.</p>
                       {!rolePreview.canChange ? (
                         <p className="font-medium text-red-700">
                           Role change is blocked until unfinished personally
@@ -500,6 +556,10 @@ export function EmployeeManagementView() {
                               selected.id,
                             );
                             setDeletionPreview(preview);
+                            setManagementSuccessorId('');
+                            setManagementSuccessors(
+                              preview.eligibleManagementSuccessors,
+                            );
                             setRolePreview(null);
                             const defaultMode =
                               preview.allowedDeletionModes.includes(
@@ -546,9 +606,30 @@ export function EmployeeManagementView() {
                         <strong>
                           {deletionPreview.unfinishedPersonallyAssignedCount}
                         </strong>{' '}
-                        · Assigner responsibilities transferring to Head:{' '}
+                        · Unfinished managed tasks:{' '}
                         <strong>{deletionPreview.assignerTransferCount}</strong>
                       </p>
+
+                      {deletionPreview.assignerTransferCount > 0 ? (
+                        <label className="flex flex-col gap-1">
+                          Management successor
+                          <select
+                            aria-label="Management successor"
+                            value={managementSuccessorId}
+                            onChange={(event) =>
+                              setManagementSuccessorId(event.target.value)
+                            }
+                            className="min-h-[34px] rounded-[4px] border border-[#e2e2e2] bg-white px-2 py-1 text-xs"
+                          >
+                            <option value="">Select a successor</option>
+                            {managementSuccessors.map((employee) => (
+                              <option key={employee.id} value={employee.id}>
+                                {employee.fullName} ({employee.role})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : null}
 
                       <div className="flex flex-wrap gap-3">
                         {deletionPreview.allowedDeletionModes.map((mode) => (
@@ -586,11 +667,12 @@ export function EmployeeManagementView() {
                                   {taskItem.entityName}
                                 </div>
                                 <div className="text-[#64748b]">
-                                  {taskItem.taskId} · {taskItem.title}
+                                  {displayIdentifier(taskItem.taskId)} ·{' '}
+                                  {taskItem.title}
                                 </div>
                               </div>
                               <select
-                                aria-label={`Replacement employee for ${taskItem.taskId}`}
+                                aria-label={`Replacement employee for ${displayIdentifier(taskItem.taskId)}`}
                                 value={selectedTransfers[taskItem.id] ?? ''}
                                 onChange={(e) =>
                                   setSelectedTransfers((prev) => ({
@@ -621,11 +703,13 @@ export function EmployeeManagementView() {
                         size="sm"
                         className="w-fit"
                         disabled={
-                          deletionMode === 'WITH_TRANSFER' &&
-                          deletionPreview.unfinishedPersonallyAssignedCount >
-                            0 &&
-                          Object.values(selectedTransfers).filter(Boolean)
-                            .length === 0
+                          (deletionPreview.assignerTransferCount > 0 &&
+                            !managementSuccessorId) ||
+                          (deletionMode === 'WITH_TRANSFER' &&
+                            deletionPreview.unfinishedPersonallyAssignedCount >
+                              0 &&
+                            Object.values(selectedTransfers).filter(Boolean)
+                              .length === 0)
                         }
                         onClick={() => setDeleteConfirmOpen(true)}
                       >
@@ -645,11 +729,7 @@ export function EmployeeManagementView() {
         title="Confirm Employee Role Change"
         description={
           selected && rolePreview
-            ? `Change ${selected.fullName} from ${rolePreview.currentRole} to ${rolePreview.targetRole}? ${
-                rolePreview.assignerTransferCount > 0
-                  ? `${rolePreview.assignerTransferCount} unfinished assigner task(s) will transfer to Head.`
-                  : ''
-              }`
+            ? `Change ${selected.fullName} from ${rolePreview.currentRole} to ${rolePreview.targetRole}? ${'Existing task management remains with the employee.'}`
             : ''
         }
         confirmLabel="Confirm Role Change"
@@ -728,6 +808,7 @@ export function EmployeeManagementView() {
                   expectedVersion: Number(deletionPreview.employeeVersion),
                   previewToken: deletionPreview.previewToken,
                   transfers,
+                  ...(managementSuccessorId ? { managementSuccessorId } : {}),
                 },
                 deleteIdempotencyKeyRef.current,
               );

@@ -59,20 +59,12 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
       statusFilter,
       awaitingOnly,
     ),
-    queryFn: async () => {
-      try {
-        return await fetchPrivateQueries(apiClient, task.id, {
-          status: statusFilter || undefined,
-          awaitingMyReply: awaitingOnly ? true : undefined,
-          limit: 30,
-        });
-      } catch (error) {
-        if (error instanceof ApiClientError && error.httpStatus === 404) {
-          return null;
-        }
-        throw error;
-      }
-    },
+    queryFn: () =>
+      fetchPrivateQueries(apiClient, task.id, {
+        status: statusFilter || undefined,
+        awaitingMyReply: awaitingOnly ? true : undefined,
+        limit: 30,
+      }),
     enabled: Boolean(session),
   });
 
@@ -157,7 +149,7 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
       setPanelError(
         error instanceof ApiClientError
           ? { message: error.message, requestId: error.requestId }
-          : { message: 'Unable to post private query.' },
+          : { message: 'Unable to post query.' },
       );
     },
   });
@@ -217,44 +209,23 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
     },
   });
 
-  // Participants without query access (such as non-participating Admin or current assignee on prior assignment relationships with no own queries)
-  if (queriesQuery.data === null && !task.availableActions.createQuery) {
-    return (
-      <section
-        aria-label="Private Queries"
-        className="rounded-[4px] border border-[#e2e2e2] bg-white p-5"
-      >
-        <h2 className="text-base font-semibold text-[#1a1c1e]">
-          Private Queries
-        </h2>
-        <p className="mt-2 text-sm text-[#64748b]">
-          Private queries are strictly confidential to the two original
-          assignment participants (the relationship&apos;s Assigner and
-          Assignee). Your account has no accessible query threads for this task.
-        </p>
-      </section>
-    );
-  }
-
   return (
     <section
-      aria-label="Private Queries"
+      aria-label="Queries"
       className="flex flex-col gap-4 rounded-[4px] border border-[#e2e2e2] bg-white p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e2e2] pb-3">
         <div>
-          <h2 className="text-base font-semibold text-[#1a1c1e]">
-            Private Queries
-          </h2>
+          <h2 className="text-base font-semibold text-[#1a1c1e]">Queries</h2>
           <p className="text-xs text-[#64748b]">
-            Strictly private to each assignment relationship&apos;s assigner and
-            assignee. Notifications omit query text.
+            Task viewers can read conversations. Actions depend on
+            participation.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Filter private queries by status"
+            aria-label="Filter queries by status"
             value={statusFilter}
             onChange={(event) =>
               setStatusFilter(event.target.value as PrivateQueryStatus | '')
@@ -299,14 +270,14 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
             htmlFor={newQueryInputId}
             className="text-sm font-medium text-[#1a1c1e]"
           >
-            Ask a Private Query
+            Ask a Query
           </label>
           <textarea
             id={newQueryInputId}
             rows={2}
             value={newQueryText}
             onChange={(event) => setNewQueryText(event.target.value)}
-            placeholder="Write a private question for your active assignment counterpart…"
+            placeholder="Ask your assignment counterpart a question visible to task viewers…"
             className="w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
           />
           <div className="flex justify-end">
@@ -317,28 +288,27 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
               loading={createQueryMutation.isPending}
               disabled={!newQueryText.trim()}
             >
-              Send Private Query
+              Send Query
             </Button>
           </div>
         </form>
       ) : null}
 
       {queriesQuery.isLoading ? (
-        <LoadingState label="Loading private queries…" />
+        <LoadingState label="Loading queries…" />
       ) : queriesQuery.error ? (
         <ErrorState
-          title="Could not load private queries"
+          title="Could not load queries"
           message={
             queriesQuery.error instanceof ApiClientError
               ? queriesQuery.error.message
-              : 'Failed to retrieve private queries.'
+              : 'Failed to retrieve queries.'
           }
           onRetry={() => void queriesQuery.refetch()}
         />
       ) : queryItems.length === 0 ? (
         <p className="text-sm text-[#64748b]">
-          No private queries recorded for your accessible assignment
-          relationships.
+          No queries recorded for this task.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -424,6 +394,10 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
                       <Button
                         variant="outline"
                         size="sm"
+                        disabled={
+                          createReplyMutation.isPending ||
+                          queriesQuery.isFetching
+                        }
                         loading={transitionMutation.isPending}
                         onClick={() =>
                           transitionMutation.mutate({
@@ -439,6 +413,10 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
                       <Button
                         variant="outline"
                         size="sm"
+                        disabled={
+                          createReplyMutation.isPending ||
+                          queriesQuery.isFetching
+                        }
                         loading={transitionMutation.isPending}
                         onClick={() =>
                           transitionMutation.mutate({
@@ -513,7 +491,7 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
                       rows={2}
                       value={replyText}
                       onChange={(event) => setReplyText(event.target.value)}
-                      placeholder="Write a confidential reply…"
+                      placeholder="Write a reply visible to task viewers…"
                       className="w-full rounded-[4px] border border-[#e2e2e2] bg-white px-3 py-2 text-sm text-[#1a1c1e]"
                     />
                     <div className="flex justify-end">
@@ -522,7 +500,11 @@ export function PrivateQueriesPanel({ task }: { readonly task: TaskDetail }) {
                         variant="primary"
                         size="sm"
                         loading={createReplyMutation.isPending}
-                        disabled={!replyText.trim()}
+                        disabled={
+                          !replyText.trim() ||
+                          transitionMutation.isPending ||
+                          queriesQuery.isFetching
+                        }
                       >
                         Send Reply
                       </Button>

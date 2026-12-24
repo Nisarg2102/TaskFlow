@@ -1,0 +1,162 @@
+{
+  "original": {
+    "playwright": {
+      "render": {
+        "/my-tasks": {
+          "n": 372,
+          "p95Ms": 63.1
+        },
+        "/task-log": {
+          "n": 371,
+          "p95Ms": 65.3
+        },
+        "/dashboard": {
+          "n": 369,
+          "p95Ms": 64.1
+        }
+      },
+      "capacity": {
+        "tasks?deadline=UPCOMING": {
+          "n": 6886,
+          "p95Ms": 72.75
+        },
+        "tasks/my?deadline=UPCOMING": {
+          "n": 6890,
+          "p95Ms": 72.52
+        },
+        "dashboard/overview": {
+          "n": 6887,
+          "p95Ms": 56.45
+        },
+        "synchronization": {
+          "n": 6886,
+          "p95Ms": 55.79
+        }
+      },
+      "errors": 0,
+      "passed": true
+    },
+    "native": {
+      "render": {
+        "/my-tasks": {
+          "n": 372,
+          "p95Ms": 64.2
+        },
+        "/task-log": {
+          "n": 372,
+          "p95Ms": 64.5
+        },
+        "/dashboard": {
+          "n": 370,
+          "p95Ms": 64.0
+        }
+      },
+      "capacity": {
+        "tasks?deadline=UPCOMING": {
+          "n": 7039,
+          "p95Ms": 42.74
+        },
+        "tasks/my?deadline=UPCOMING": {
+          "n": 7040,
+          "p95Ms": 41.67
+        },
+        "dashboard/overview": {
+          "n": 7039,
+          "p95Ms": 32.83
+        },
+        "synchronization": {
+          "n": 7037,
+          "p95Ms": 32.45
+        }
+      },
+      "errors": 0,
+      "passed": true
+    },
+    "publicagain": 19,
+    "retest": 2,
+    "burstP95Ms": {
+      "apiP95": 208.43,
+      "dashP95": 209.68
+    }
+  },
+  "demo": {
+    "playwright": {
+      "render": {
+        "/my-tasks": {
+          "n": 371,
+          "p95Ms": 64.7
+        },
+        "/task-log": {
+          "n": 369,
+          "p95Ms": 65.1
+        },
+        "/dashboard": {
+          "n": 368,
+          "p95Ms": 64.6
+        }
+      },
+      "capacity": {
+        "tasks?deadline=UPCOMING": {
+          "n": 6854,
+          "p95Ms": 89.27
+        },
+        "tasks/my?deadline=UPCOMING": {
+          "n": 6850,
+          "p95Ms": 93.08
+        },
+        "dashboard/overview": {
+          "n": 6855,
+          "p95Ms": 73.8
+        },
+        "synchronization": {
+          "n": 6855,
+          "p95Ms": 69.87
+        }
+      },
+      "errors": 0,
+      "passed": true
+    },
+    "native": {
+      "render": {
+        "/my-tasks": {
+          "n": 368,
+          "p95Ms": 64.8
+        },
+        "/task-log": {
+          "n": 367,
+          "p95Ms": 80.4
+        },
+        "/dashboard": {
+          "n": 367,
+          "p95Ms": 72.7
+        }
+      },
+      "capacity": {
+        "tasks?deadline=UPCOMING": {
+          "n": 7014,
+          "p95Ms": 65.41
+        },
+        "tasks/my?deadline=UPCOMING": {
+          "n": 7005,
+          "p95Ms": 63.97
+        },
+        "dashboard/overview": {
+          "n": 7005,
+          "p95Ms": 50.04
+        },
+        "synchronization": {
+          "n": 7008,
+          "p95Ms": 51.23
+        }
+      },
+      "errors": 0,
+      "passed": true
+    },
+    "publicagain": 19,
+    "retest": 2,
+    "burstP95Ms": {
+      "apiP95": 218.42,
+      "dashP95": 221.26
+    }
+  }
+}

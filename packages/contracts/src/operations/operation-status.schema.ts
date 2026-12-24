@@ -32,3 +32,20 @@ export const operationStatusResponseSchema = z.object({
 export type OperationStatusResponse = z.infer<
   typeof operationStatusResponseSchema
 >;
+
+export const googleLinkResponseSchema = z.discriminatedUnion('outcome', [
+  z.object({
+    outcome: z.literal('VERIFY'),
+    email: z.string(),
+    expiresAt: z.iso.datetime(),
+  }),
+  z.object({ outcome: z.literal('CANCELLED') }),
+  z.object({
+    outcome: z.literal('LINKED'),
+    operation: operationStatusResponseSchema,
+  }),
+  z.object({
+    outcome: z.literal('PENDING'),
+    operation: operationStatusResponseSchema,
+  }),
+]);

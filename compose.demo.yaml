@@ -1,0 +1,20 @@
+name: tasky-demo
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: tasky_demo
+      POSTGRES_USER: tasky_demo
+      POSTGRES_PASSWORD: ${DEMO_POSTGRES_PASSWORD:?Set DEMO_POSTGRES_PASSWORD}
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - tasky_demo_postgres:/var/lib/postgresql
+      - ./scripts/demo/initialize.sql:/docker-entrypoint-initdb.d/01-demo-marker.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tasky_demo -d tasky_demo']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  tasky_demo_postgres:

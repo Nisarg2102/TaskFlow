@@ -100,7 +100,7 @@ export class QueriesService {
         }
         if (task.currentAssigneeId !== params.actor.accountId) {
           throw new ForbiddenError(
-            'Only the currently assigned employee can create a private query.',
+            'Only the currently assigned employee can create a query.',
           );
         }
         if (!this.queriesPolicy.isWritable(task.status, null)) {
@@ -162,8 +162,8 @@ export class QueriesService {
           businessEventId: randomUUID(),
           eventType: 'PRIVATE_QUERY_CREATED',
           category: 'PRIVATE_QUERIES',
-          title: `New Private Query #${query.queryNumber} on ${task.readableTaskId}`,
-          summary: 'A new private query requires your attention.',
+          title: `New Query #${query.queryNumber} on ${task.readableTaskId}`,
+          summary: 'A new query requires your attention.',
           destinationType: 'QUERY',
           destinationQueryId: query.id,
         });
@@ -223,12 +223,6 @@ export class QueriesService {
     const allAccessible = await readClient.taskQuery.findMany({
       where: {
         taskId: task.id,
-        assignmentRelationship: {
-          OR: [
-            { assignerId: actor.accountId },
-            { employeeId: actor.accountId },
-          ],
-        },
         ...(queryParams.status ? { status: queryParams.status } : {}),
         ...(afterNumber > 0 ? { queryNumber: { gt: afterNumber } } : {}),
       },
@@ -246,6 +240,10 @@ export class QueriesService {
         row,
         task.status,
         row.assignmentRelationship.closedAt,
+        this.queriesPolicy.isRelationshipParticipant(
+          actor,
+          row.assignmentRelationship,
+        ),
       ),
     );
     const filtered =
@@ -283,24 +281,18 @@ export class QueriesService {
         },
       },
     });
-    if (
-      !row ||
-      row.taskId !== task.id ||
-      !this.queriesPolicy.isRelationshipParticipant(
-        actor,
-        row.assignmentRelationship,
-      )
-    ) {
-      throw new ResourceNotFoundError(
-        'QUERY_NOT_FOUND',
-        'Private query not found.',
-      );
+    if (!row || row.taskId !== task.id) {
+      throw new ResourceNotFoundError('QUERY_NOT_FOUND', 'Query not found.');
     }
     return this.mapQueryItem(
       actor,
       row,
       task.status,
       row.assignmentRelationship.closedAt,
+      this.queriesPolicy.isRelationshipParticipant(
+        actor,
+        row.assignmentRelationship,
+      ),
     );
   }
 
@@ -388,7 +380,7 @@ export class QueriesService {
         if (!q || q.taskId !== params.taskId) {
           throw new ResourceNotFoundError(
             'QUERY_NOT_FOUND',
-            'Private query not found.',
+            'Query not found.',
           );
         }
 
@@ -419,7 +411,7 @@ export class QueriesService {
         if (!this.queriesPolicy.isRelationshipParticipant(params.actor, rel)) {
           throw new ResourceNotFoundError(
             'QUERY_NOT_FOUND',
-            'Private query not found.',
+            'Query not found.',
           );
         }
 
@@ -488,7 +480,7 @@ export class QueriesService {
               : 'PRIVATE_QUERY_EMPLOYEE_REPLY',
           category: 'PRIVATE_QUERIES',
           title: `New Reply on Query #${q.queryNumber} (${task.readableTaskId})`,
-          summary: 'A counterpart replied to your private query.',
+          summary: 'A counterpart replied to your query.',
           destinationType: 'QUERY',
           destinationQueryId: q.id,
         });
@@ -591,10 +583,7 @@ export class QueriesService {
       `;
       const q = lockedQueryRows[0];
       if (!q || q.taskId !== params.taskId) {
-        throw new ResourceNotFoundError(
-          'QUERY_NOT_FOUND',
-          'Private query not found.',
-        );
+        throw new ResourceNotFoundError('QUERY_NOT_FOUND', 'Query not found.');
       }
 
       const task = await ctx.tx.task.findUniqueOrThrow({
@@ -621,10 +610,7 @@ export class QueriesService {
         task.currentAssigneeId,
       );
       if (!this.queriesPolicy.isRelationshipParticipant(params.actor, rel)) {
-        throw new ResourceNotFoundError(
-          'QUERY_NOT_FOUND',
-          'Private query not found.',
-        );
+        throw new ResourceNotFoundError('QUERY_NOT_FOUND', 'Query not found.');
       }
 
       if (task.status === 'COMPLETED') {
@@ -676,7 +662,7 @@ export class QueriesService {
             : 'PRIVATE_QUERY_REOPENED',
         category: 'PRIVATE_QUERIES',
         title: `Query #${q.queryNumber} ${params.targetStatus === 'RESOLVED' ? 'Resolved' : 'Reopened'} (${task.readableTaskId})`,
-        summary: `Private query status changed to ${params.targetStatus.toLowerCase()}.`,
+        summary: `Query status changed to ${params.targetStatus.toLowerCase()}.`,
         destinationType: 'QUERY',
         destinationQueryId: q.id,
       });
@@ -845,11 +831,11 @@ export class QueriesService {
     },
     taskStatus: TaskStatus,
     relationshipClosedAt: Date | null,
+    isParticipant = true,
   ): PrivateQueryItem {
-    const writable = this.queriesPolicy.isWritable(
-      taskStatus,
-      relationshipClosedAt,
-    );
+    const writable =
+      isParticipant &&
+      this.queriesPolicy.isWritable(taskStatus, relationshipClosedAt);
     const isHistorical =
       relationshipClosedAt !== null || taskStatus === 'COMPLETED';
     const awaitingMyReply =

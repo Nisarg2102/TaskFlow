@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
 
 export const REQUIRE_REAUTHENTICATION_KEY = 'tasky:requireReauth';
-export const RequireReauthentication = () =>
-  SetMetadata(REQUIRE_REAUTHENTICATION_KEY, true);
+export const RequireReauthentication = (required = true) =>
+  SetMetadata(REQUIRE_REAUTHENTICATION_KEY, required);

@@ -1,0 +1,93 @@
+[
+  {
+    "source": "ADMIN",
+    "target": "ADMIN",
+    "outcome": "PASSED — prohibited role absent"
+  },
+  {
+    "source": "ADMIN",
+    "target": "HEAD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-5ea3-790e-97c7-723310f5ae88"
+  },
+  {
+    "source": "ADMIN",
+    "target": "HOD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-8e31-733f-b626-2ac7401464fe"
+  },
+  {
+    "source": "ADMIN",
+    "target": "MEMBER",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-a692-77ed-8cad-541579b98787"
+  },
+  {
+    "source": "HEAD",
+    "target": "ADMIN",
+    "outcome": "PASSED — prohibited role absent"
+  },
+  {
+    "source": "HEAD",
+    "target": "HEAD",
+    "outcome": "PASSED — prohibited role absent"
+  },
+  {
+    "source": "HEAD",
+    "target": "HOD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-bc94-7f69-8a19-60f1232e6523"
+  },
+  {
+    "source": "HEAD",
+    "target": "MEMBER",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-c3e9-778f-b733-bd719e71a87a"
+  },
+  {
+    "source": "HOD",
+    "target": "ADMIN",
+    "outcome": "PASSED — prohibited role absent"
+  },
+  {
+    "source": "HOD",
+    "target": "HEAD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-cdf6-7163-abe0-7b8debec40a9"
+  },
+  {
+    "source": "HOD",
+    "target": "HOD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-d4fb-71a2-91f0-206692dbd84e"
+  },
+  {
+    "source": "HOD",
+    "target": "MEMBER",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-eb98-7821-a180-f4cb79eccb2b"
+  },
+  {
+    "source": "MEMBER",
+    "target": "ADMIN",
+    "outcome": "PASSED — prohibited role absent"
+  },
+  {
+    "source": "MEMBER",
+    "target": "HEAD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e5-f99f-7201-94f9-5319ac38392c"
+  },
+  {
+    "source": "MEMBER",
+    "target": "HOD",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e6-02ea-7f62-b225-04619259e3a6"
+  },
+  {
+    "source": "MEMBER",
+    "target": "MEMBER",
+    "outcome": "PASSED — recipient sees normalized task and Open Task action",
+    "taskPath": "/tasks/01a268e6-0b3f-7bd6-b360-adee9a978b2d"
+  }
+]

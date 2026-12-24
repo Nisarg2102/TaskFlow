@@ -1,5 +1,6 @@
+import { ImmediateEmailDispatcher } from '../email-outbox/immediate-email-dispatcher';
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import {
   classifyDatabaseError,
   type TransactionContext,
@@ -22,6 +23,7 @@ export class TransactionCoordinator {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(TransactionRetryService)
     private readonly retryService: TransactionRetryService,
+    @Optional() @Inject(ImmediateEmailDispatcher) private readonly dispatcher?: ImmediateEmailDispatcher,
   ) {}
 
   async run<T>(
@@ -41,10 +43,11 @@ export class TransactionCoordinator {
     const correlationId =
       options.correlationId ?? currentRequestId() ?? randomUUID();
 
-    return this.retryService.executeWithRetry(
+    const committed = await this.retryService.executeWithRetry(
       async () => {
         try {
-          return await this.database.getWriteClient().$transaction(
+          const pendingEmailIds = new Set<string>();
+          const value = await this.database.getWriteClient().$transaction(
             async (tx) => {
               await tx.$executeRawUnsafe(
                 `SET LOCAL lock_timeout = '${Math.trunc(lockTimeoutMs)}ms'`,
@@ -54,6 +57,7 @@ export class TransactionCoordinator {
               );
               return callback({
                 tx,
+                pendingEmailIds,
                 correlationId,
                 isolationLevel,
                 startedAt: new Date(),
@@ -65,6 +69,7 @@ export class TransactionCoordinator {
               timeout: timeoutMs + 1000,
             },
           );
+          return {value,pendingEmailIds};
         } catch (error) {
           if (error instanceof DomainError) {
             throw error;
@@ -78,5 +83,7 @@ export class TransactionCoordinator {
       },
       { maxAttempts },
     );
+    this.dispatcher?.submit(committed.pendingEmailIds);
+    return committed.value;
   }
 }

@@ -1,0 +1,76 @@
+[
+  {
+    "role": "PENDING",
+    "route": "/login",
+    "state": "signed out",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Pause task lifecycle animation",
+        "disabled": false
+      },
+      {
+        "type": "form",
+        "name": "Email address*Password*Sign in",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Email address*",
+        "disabled": false
+      },
+      {
+        "type": "input",
+        "name": "Password*",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign in",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Continue with Google",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Forgot password?",
+        "disabled": false
+      },
+      {
+        "type": "a",
+        "name": "Create account",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      }
+    ]
+  },
+  {
+    "role": "PENDING",
+    "route": "/registration-status",
+    "state": "PENDING",
+    "controls": [
+      {
+        "type": "button",
+        "name": "Pause task lifecycle animation",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Sign out",
+        "disabled": false
+      },
+      {
+        "type": "button",
+        "name": "Open Next.js Dev Tools",
+        "disabled": false
+      }
+    ]
+  }
+]

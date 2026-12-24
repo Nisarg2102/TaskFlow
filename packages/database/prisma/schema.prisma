@@ -83,6 +83,7 @@ enum AssignmentCreationSource {
 
   @@map("assignment_creation_source")
   @@schema("app")
+  MEMBER_TRANSFER
 }
 
 enum AssignmentClosureSource {
@@ -94,6 +95,7 @@ enum AssignmentClosureSource {
 
   @@map("assignment_closure_source")
   @@schema("app")
+  MEMBER_TRANSFER
 }
 
 enum ReassignmentSource {
@@ -102,6 +104,7 @@ enum ReassignmentSource {
 
   @@map("reassignment_source")
   @@schema("app")
+  MEMBER_TRANSFER
 }
 
 enum SessionScope {
@@ -212,6 +215,11 @@ enum NotificationEventType {
   SELF_EMAIL_CHANGE_OTP
   PREVIOUS_EMAIL_SECURITY_ALERT
   NEW_EMAIL_SECURITY_ALERT
+  GOOGLE_ACCOUNT_LINKED
+  DEADLINE_ADVANCE
+  DEADLINE_TODAY
+  DEADLINE_OVERDUE
+  PERSONAL_TASK_REMINDER
 
   @@map("notification_event_type")
   @@schema("app")
@@ -293,6 +301,8 @@ enum DeletionReconciliationStatus {
 }
 
 model AccountIdentity {
+ deadlineDeliveries DeadlineJob[]
+ modifiedDeadlines Task[] @relation("DeadlineEditor")
   id                  String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
   createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   deletedAt           DateTime?     @map("deleted_at") @db.Timestamptz(3)
@@ -336,6 +346,7 @@ model AccountIdentity {
 }
 
 model Account {
+  personalReminders PersonalTaskReminder[]
   id              String        @id @db.Uuid
   fullName        String        @map("full_name") @db.VarChar(100)
   email           String        @db.Text
@@ -373,6 +384,7 @@ model PasswordCredential {
 }
 
 model GoogleIdentity {
+  linkOperationId String? @unique @map("link_operation_id") @db.Uuid
   id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   accountId       String   @unique(map: "uq_google_identities_account_id") @map("account_id") @db.Uuid
   providerIssuer  String   @map("provider_issuer") @db.Text
@@ -386,7 +398,21 @@ model GoogleIdentity {
   @@schema("app")
 }
 
+model GoogleLinkAttempt {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  sessionId String @unique @map("session_id") @db.Uuid
+  stateHash String @unique @map("state_hash")
+  sealedContext String @map("sealed_context")
+  verified Boolean @default(false)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  session Session @relation(fields:[sessionId],references:[id],onDelete:Cascade,onUpdate:NoAction)
+  @@index([expiresAt], map:"idx_google_link_expiry")
+  @@map("google_link_attempts")
+  @@schema("app")
+}
+
 model Session {
+  googleLinkAttempt GoogleLinkAttempt?
   id                   String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   tokenHash            String               @unique(map: "uq_sessions_token_hash") @map("token_hash") @db.Text
   accountId            String               @map("account_id") @db.Uuid
@@ -481,6 +507,16 @@ model RegistrationRequest {
 }
 
 model Task {
+ deadlineAt DateTime? @map("deadline_at") @db.Timestamptz(3)
+ deadlineRevision Int @default(dbgenerated("0")) @map("deadline_revision")
+ deadlineCycle String? @map("deadline_cycle") @db.Uuid
+ deadlineModifiedAt DateTime? @map("deadline_modified_at") @db.Timestamptz(3)
+ deadlineModifiedById String? @map("deadline_modified_by_id") @db.Uuid
+ deadlineAction String? @map("deadline_action")
+ deadlineEditor AccountIdentity? @relation("DeadlineEditor",fields:[deadlineModifiedById],references:[id],onDelete:Restrict,onUpdate:Restrict)
+ deadlineJobs DeadlineJob[]
+ @@index([deadlineAt],map:"task_deadline_idx")
+  personalReminders PersonalTaskReminder[]
   id                          String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
   readableTaskId              String       @unique(map: "uq_tasks_task_id") @map("task_id") @db.Text
   title                       String       @db.VarChar(200)
@@ -519,6 +555,7 @@ model Task {
 }
 
 model AssignmentRelationship {
+  personalReminders PersonalTaskReminder[]
   id                   String                   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   taskId               String                   @map("task_id") @db.Uuid
   assignerId           String                   @map("assigner_id") @db.Uuid
@@ -551,6 +588,14 @@ model TaskReassignmentHistory {
   previousEmployeeId    String             @map("previous_employee_id") @db.Uuid
   replacementEmployeeId String             @map("replacement_employee_id") @db.Uuid
   performedById         String             @map("performed_by_id") @db.Uuid
+  previousRelationshipId String?            @map("previous_relationship_id") @db.Uuid
+  newRelationshipId      String?            @map("new_relationship_id") @db.Uuid
+  previousNameSnapshot   String?            @map("previous_name_snapshot") @db.VarChar(100)
+  previousRoleSnapshot   EmployeeRole?      @map("previous_role_snapshot")
+  replacementNameSnapshot String?           @map("replacement_name_snapshot") @db.VarChar(100)
+  replacementRoleSnapshot EmployeeRole?     @map("replacement_role_snapshot")
+  actorNameSnapshot      String?            @map("actor_name_snapshot") @db.VarChar(100)
+  actorRoleSnapshot      EmployeeRole?      @map("actor_role_snapshot")
   previousStatus        TaskStatus         @map("previous_status")
   source                ReassignmentSource
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -565,7 +610,23 @@ model TaskReassignmentHistory {
   @@schema("app")
 }
 
+model DeadlineJob {
+ taskId String @map("task_id") @db.Uuid
+ recipient String @db.Uuid
+ recipientIdentity AccountIdentity @relation(fields:[recipient],references:[id],onDelete:NoAction,onUpdate:NoAction)
+ event NotificationEventType
+ revision Int
+ dueAt DateTime @map("due_at") @db.Timestamptz(3)
+ task Task @relation(fields:[taskId],references:[id],onDelete:Cascade,onUpdate:Restrict)
+ @@id([taskId,recipient,event])
+ @@index([dueAt],map:"deadline_due_idx")
+ @@map("deadline_jobs")
+ @@schema("app")
+}
+
 model CompletionSubmission {
+ deadlineAtSubmission DateTime? @map("deadline_at_submission") @db.Timestamptz(3)
+ deadlineTimeliness String @default(dbgenerated("'NOT_APPLICABLE'::text")) @map("deadline_timeliness")
   id                       String                     @id @default(dbgenerated("uuidv7()")) @db.Uuid
   taskId                   String                     @map("task_id") @db.Uuid
   assignmentRelationshipId String                     @map("assignment_relationship_id") @db.Uuid
@@ -652,6 +713,7 @@ model QueryReply {
 }
 
 model Notification {
+  personalReminders PersonalTaskReminder?
   id                        String                      @id @default(dbgenerated("uuidv7()")) @db.Uuid
   recipientAccountId        String                      @map("recipient_account_id") @db.Uuid
   businessEventId           String                      @map("business_event_id") @db.Uuid
@@ -873,5 +935,24 @@ model DeletionReconciliationRecord {
   taskDeletion     TaskDeletionRecord?     @relation(fields: [taskDeletionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@map("deletion_reconciliation_records")
+  @@schema("app")
+}
+
+model PersonalTaskReminder {
+  id String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  taskId String @map("task_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  relationshipId String @map("assignment_relationship_id") @db.Uuid
+  remindAt DateTime @map("remind_at") @db.Timestamptz(3)
+  triggeredAt DateTime? @map("triggered_at") @db.Timestamptz(3)
+  notificationId String? @unique @map("notification_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  version Int @default(1)
+  task Task @relation(fields:[taskId],references:[id],onDelete:Cascade,onUpdate:Restrict)
+  employee Account @relation(fields:[employeeId],references:[id],onDelete:Cascade,onUpdate:Restrict)
+  relationship AssignmentRelationship @relation(fields:[relationshipId],references:[id],onDelete:Cascade,onUpdate:Restrict)
+  notification Notification? @relation(fields:[notificationId],references:[id],onDelete:Cascade,onUpdate:Restrict)
+  @@map("personal_task_reminders")
   @@schema("app")
 }

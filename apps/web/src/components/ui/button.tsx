@@ -16,7 +16,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     'bg-[#1d4ed8] text-white border border-[#1d4ed8] hover:bg-blue-800 hover:border-blue-800 disabled:bg-slate-300 disabled:border-slate-300 disabled:text-slate-600',
   outline:
-    'bg-white text-[#1a1c1e] border border-[#cbd5e1] hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-400',
+    'bg-white text-[#1a1c1e] border border-[#cbd5e1] hover:bg-slate-50 disabled:bg-slate-100 disabled:text-slate-600',
   danger:
     'bg-red-700 text-white border border-red-700 hover:bg-red-800 hover:border-red-800 disabled:bg-slate-300 disabled:border-slate-300 disabled:text-slate-600',
   ghost:

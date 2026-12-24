@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  displayIdentifier,
+  identifierSearch,
+} from '../../lib/display-identifiers';
+
 import type {
   RegistrationDetail,
   RegistrationRequestItem,
@@ -16,6 +21,7 @@ import {
   type AppColumnDef,
 } from '../../components/tables/data-table';
 import { Badge } from '../../components/ui/badge';
+import { LogSearch } from '../../components/ui/log-search';
 import { Button } from '../../components/ui/button';
 import { useDebounce } from '../../hooks/use-debounce';
 import { ApiClientError } from '../../lib/api/api-client';
@@ -66,7 +72,7 @@ export function RequestLogView() {
       const res = await fetchRegistrationRequests(apiClient, {
         status: statusFilter || undefined,
         requestedRole: roleFilter || undefined,
-        search: debouncedSearch || undefined,
+        search: identifierSearch(debouncedSearch, 'REQ') || undefined,
         page,
         pageSize: 25,
       });
@@ -122,7 +128,7 @@ export function RequestLogView() {
         },
       );
       setSuccessMsg(
-        `Approved ${updated.requestId} (${updated.fullName} as ${updated.requestedRole}).`,
+        `Approved ${displayIdentifier(updated.requestId)} (${updated.fullName} as ${updated.requestedRole}).`,
       );
       setApproveTarget(null);
       setSelectedDetail(updated);
@@ -152,7 +158,9 @@ export function RequestLogView() {
           reason: rejectionReason.trim() || undefined,
         },
       );
-      setSuccessMsg(`Rejected ${updated.requestId} (${updated.fullName}).`);
+      setSuccessMsg(
+        `Rejected ${displayIdentifier(updated.requestId)} (${updated.fullName}).`,
+      );
       setRejectTarget(null);
       setRejectionReason('');
       setSelectedDetail(updated);
@@ -174,8 +182,8 @@ export function RequestLogView() {
         accessorKey: 'requestId',
         header: 'Request ID',
         cell: (info) => (
-          <span className="font-mono text-xs font-semibold">
-            {info.getValue<string>()}
+          <span className="whitespace-nowrap text-xs font-semibold">
+            {displayIdentifier(info.getValue<string>())}
           </span>
         ),
       },
@@ -231,26 +239,22 @@ export function RequestLogView() {
       ) : null}
       <SuccessFeedback message={successMsg} />
 
-      <div className="grid grid-cols-1 gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="req-search"
-            className="text-xs font-medium text-[#64748b]"
-          >
-            Search
-          </label>
-          <input
-            id="req-search"
-            type="search"
-            placeholder="Request ID, name, or email"
-            value={searchInput}
-            onChange={(e) => {
-              setSearchInput(e.target.value);
-              setPage(1);
-            }}
-            className="min-h-[38px] rounded-[4px] border border-[#e2e2e2] px-3 py-1.5 text-sm"
-          />
-        </div>
+      <LogSearch
+        label="Search"
+        filterLabel="Request Log filters"
+        placeholder="Request ID, name, or email"
+        value={searchInput}
+        onSearch={(value) => {
+          setSearchInput(value);
+          setPage(1);
+        }}
+        filtered={Boolean(statusFilter || roleFilter)}
+        reset={() => {
+          setStatusFilter('');
+          setRoleFilter('');
+          setPage(1);
+        }}
+      >
         <div className="flex flex-col gap-1">
           <label
             htmlFor="req-status"
@@ -294,7 +298,7 @@ export function RequestLogView() {
             <option value="MEMBER">Member</option>
           </select>
         </div>
-      </div>
+      </LogSearch>
 
       <DataTable
         caption="Registration requests"
@@ -319,7 +323,8 @@ export function RequestLogView() {
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e2e2e2] pb-4">
             <div>
               <h2 className="text-lg font-semibold text-[#1a1c1e]">
-                {selectedDetail.fullName} — {selectedDetail.requestId}
+                {selectedDetail.fullName} —{' '}
+                {displayIdentifier(selectedDetail.requestId)}
               </h2>
               <p className="text-sm text-[#64748b]">
                 {selectedDetail.email} · Requested role (read-only):{' '}
@@ -361,8 +366,8 @@ export function RequestLogView() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#e2e2e2] bg-[#f9f9f9] px-3 py-2"
                 >
                   <span>
-                    <span className="font-mono text-xs font-semibold">
-                      {h.requestId}
+                    <span className="whitespace-nowrap text-xs font-semibold">
+                      {displayIdentifier(h.requestId)}
                     </span>{' '}
                     · {h.requestedRole} · {h.fullName}
                   </span>
@@ -405,7 +410,7 @@ export function RequestLogView() {
           className="fixed inset-0 z-40 m-auto w-[min(92vw,460px)] rounded-[4px] border border-[#e2e2e2] bg-white p-6 text-[#1a1c1e]"
         >
           <h2 id="reject-dialog-title" className="text-lg font-semibold">
-            Reject registration {rejectTarget.requestId}
+            Reject registration {displayIdentifier(rejectTarget.requestId)}
           </h2>
           <p className="mt-1 text-sm text-[#64748b]">
             Rejection emails notify the applicant without disclosing private

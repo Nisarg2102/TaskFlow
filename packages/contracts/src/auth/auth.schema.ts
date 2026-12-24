@@ -71,3 +71,15 @@ export const reauthenticateResponseSchema = z.object({
 export type ReauthenticateResponse = z.infer<
   typeof reauthenticateResponseSchema
 >;
+
+export const googleLinkStartSchema = z
+  .object({ intent: z.literal('LINK') })
+  .strict();
+export const googleLinkStartResponseSchema = z.object({ redirectUrl: z.url() });
+export const googleLinkDecisionSchema = z
+  .object({
+    attemptId: resourceIdSchema,
+    action: z.enum(['PREVIEW', 'CANCEL', 'CONFIRM']),
+  })
+  .strict();
+export type GoogleLinkDecision = z.infer<typeof googleLinkDecisionSchema>;

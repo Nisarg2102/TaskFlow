@@ -9,7 +9,7 @@ export const FIELD_LIMITS = {
   fullNameMin: 1,
   fullNameMax: 100,
   emailMax: 254,
-  passwordMin: 15,
+  passwordMin: 8,
   passwordMax: 128,
   otpLength: 6,
   taskTitleMin: 1,

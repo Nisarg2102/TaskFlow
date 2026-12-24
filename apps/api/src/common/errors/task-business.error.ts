@@ -96,33 +96,33 @@ export class HistoryEvidenceMissingError extends DomainError {
 
 export class QueryCreationNotAllowedError extends DomainError {
   constructor(
-    message = 'Private queries cannot be created for this task in its current state.',
+    message = 'Queries cannot be created for this task in its current state.',
   ) {
     super({ code: 'QUERY_CREATION_NOT_ALLOWED', message });
   }
 }
 
 export class QueryReplyNotAllowedError extends DomainError {
-  constructor(message = 'You cannot reply to this private query.') {
+  constructor(message = 'You cannot reply to this query.') {
     super({ code: 'QUERY_REPLY_NOT_ALLOWED', message });
   }
 }
 
 export class QueryAlreadyResolvedError extends DomainError {
-  constructor(message = 'This private query is already resolved.') {
+  constructor(message = 'This query is already resolved.') {
     super({ code: 'QUERY_ALREADY_RESOLVED', message });
   }
 }
 
 export class QueryAlreadyOpenError extends DomainError {
-  constructor(message = 'This private query is already open.') {
+  constructor(message = 'This query is already open.') {
     super({ code: 'QUERY_ALREADY_OPEN', message });
   }
 }
 
 export class QueryReadOnlyError extends DomainError {
   constructor(
-    message = 'This private query belongs to a closed relationship or completed task and is read-only.',
+    message = 'This query belongs to a closed relationship or completed task and is read-only.',
   ) {
     super({ code: 'QUERY_READ_ONLY', message });
   }

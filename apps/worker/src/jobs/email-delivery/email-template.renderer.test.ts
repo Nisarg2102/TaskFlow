@@ -74,6 +74,11 @@ describe('EmailTemplateRenderer & ResendEmailProvider', () => {
         html: '<p>Hi</p>',
         text: 'Hi',
       });
+      const body = vi.mocked(globalThis.fetch).mock.calls[0]?.[1]?.body;
+      expect(JSON.parse(String(body))).toMatchObject({
+        from: 'TaskFlow <noreply@tasky.test>',
+        subject: 'Hi',
+      });
       expect(accepted).toEqual({
         outcome: 'ACCEPTED',
         providerMessageId: 'msg_1',
@@ -111,4 +116,17 @@ describe('EmailTemplateRenderer & ResendEmailProvider', () => {
       globalThis.fetch = originalFetch;
     }
   });
+});
+
+it('uses the approved Google association notice without identifying data', () => {
+  const notice = new EmailTemplateRenderer().render({
+    eventType: 'GOOGLE_ACCOUNT_LINKED',
+    payload: { recipientName: 'Private', email: 'private@example.org' },
+    protectedPayload: null,
+  });
+  expect(notice.subject).toBe('Google account linked');
+  expect(notice.text).toBe(
+    'Google sign-in was added to your TaskFlow account. If this wasn’t you, contact your administrator.',
+  );
+  expect(notice.html).not.toMatch(/private/i);
 });

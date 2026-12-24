@@ -20,6 +20,14 @@ export async function parseApiResponse<T>(
   const headerRequestId =
     response.headers.get('x-request-id') ?? fallbackRequestId;
 
+  if (response.status === 204 || response.status === 205) {
+    return {
+      success: true,
+      data: undefined as T,
+      meta: { requestId: headerRequestId },
+    };
+  }
+
   let payload: unknown;
   try {
     payload = await response.json();

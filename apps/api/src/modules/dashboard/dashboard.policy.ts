@@ -1,3 +1,4 @@
+import { assignmentRoles } from '../tasks/tasks.policy';
 import { Injectable } from '@nestjs/common';
 import type {
   DashboardFilterQuery,
@@ -67,16 +68,6 @@ export class DashboardPolicy {
         message: 'Admin accounts cannot hold personally assigned tasks.',
       });
     }
-
-    if (
-      role === 'MEMBER' &&
-      (query.ownership === 'ASSIGNED_BY_ME' || query.ownership === 'UNASSIGNED')
-    ) {
-      throw new DomainError({
-        code: 'VALIDATION_FAILED',
-        message: 'Members cannot filter by assigner or unassigned ownership.',
-      });
-    }
   }
 
   buildActiveVisibilityWhere(actor: AuthenticatedActor): Prisma.TaskWhereInput {
@@ -85,7 +76,13 @@ export class DashboardPolicy {
       return baseActive;
     }
     if (actor.role === 'MEMBER') {
-      return { ...baseActive, currentAssigneeId: actor.accountId };
+      return {
+        ...baseActive,
+        OR: [
+          { currentAssigneeId: actor.accountId },
+          { currentAssignerId: actor.accountId },
+        ],
+      };
     }
     return {
       ...baseActive,
@@ -94,7 +91,10 @@ export class DashboardPolicy {
         { currentAssignerId: actor.accountId },
         {
           currentAssignee: {
-            account: { role: 'MEMBER', status: 'ACTIVE' },
+            account: {
+              role: { in: actor.role ? assignmentRoles(actor.role) : [] },
+              status: 'ACTIVE',
+            },
           },
         },
       ],
@@ -108,7 +108,10 @@ export class DashboardPolicy {
       OR: [
         {
           status: { not: 'COMPLETED' },
-          currentAssigneeId: actor.accountId,
+          OR: [
+            { currentAssigneeId: actor.accountId },
+            { currentAssignerId: actor.accountId },
+          ],
         },
         {
           status: 'COMPLETED',
@@ -135,6 +138,26 @@ export class DashboardPolicy {
 
     const clauses: Prisma.TaskWhereInput[] = [visibility];
 
+    if (query.ownership === 'INVOLVED') {
+      clauses.push({
+        OR: [
+          { currentAssigneeId: actor.accountId },
+          { currentAssignerId: actor.accountId },
+        ],
+      });
+    }
+    if (query.search) {
+      const match = { contains: query.search, mode: 'insensitive' as const };
+      clauses.push({
+        OR: [
+          { title: match },
+          { entityName: match },
+          { readableTaskId: match },
+          { currentAssignee: { account: { fullName: match } } },
+          { currentAssigner: { account: { fullName: match } } },
+        ],
+      });
+    }
     if (query.status) {
       clauses.push({ status: query.status });
     }

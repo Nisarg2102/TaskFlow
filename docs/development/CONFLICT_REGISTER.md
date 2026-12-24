@@ -209,6 +209,8 @@ Business impact: former participants may see tasks outside their authorized scop
 
 ## CONFLICT-AUTH-004 — secure Google linking is required but not fully contracted
 
+12 December 2026 — Role eligibility resolved for all four roles, including protected Admin and Head. API-DES-001 §§27, 42, 45 and SEC-DES-001 §42 still require a reviewed linking continuation. Keep the technical contract open. See GOOGLE_LINKING_PROPOSAL.md.
+
 Severity: High; OPEN_CONTRACT_GAP. Source A: Task Document/Registration exceptional Work Flow.rtf §§15–16,28 requires linking Google to an existing password account after independent ownership verification, preserving identity, role, status and tasks. Corrected Master LLD v1.1 retains secure linking and lists linking procedures among outstanding details. Source B: API Documentation/v1.1/API_DES_001_REVISED_v1.1.md §§27,42 defines login/registration/reauthentication but no explicit linking continuation, ownership-proof exchange or completion contract. SEC-DES-001 §42 forbids email-only automatic merging and undocumented linking; it does not remove a documented business requirement.
 
 This corrects SCOPE-001's premature exclusion of linking. Impact: CD-02/05/07 contracts, identity uniqueness, OAuth state, CSRF, session eligibility and duplicate-registration handling. Email equality cannot authorize linking. Recommendation: complete the existing required linking workflow with proof of both identities, explicit intent and account-bound one-use state, transactional unique binding, safe cancellation/collision handling and no role or task changes. Alternative: owner-approved deferral of linking; that changes documented business scope. Do not silently add an endpoint or change the 89-operation inventory. Exact route reuse versus additional route and proof lifecycle remain design work. Acceptance: attacker-controlled equal-email identity denied, wrong account/session denied, replay/concurrent link denied, existing tasks/role/request identity preserved. Owner decision is needed only if scope is deferred or a new security policy is selected; analysis may continue independently.
@@ -277,3 +279,179 @@ Existing CONFLICT-UI-001 also appears in `stitch_tasky/hod_dashboard/code.html:3
 - Options: A, standardize all schema, allocation and recovery references on the DB-DES-006/008/009 pair; B, standardize them on DB-DES-004's pair. Avoid creating both independent sequences.
 - Resolution: Option A approved by owner. It does not change readable ID format, issuance semantics or non-reuse policy.
 - Implementation gate: use the approved names for sequence, allocation, grants and recovery. Full database reconciliation still precedes migrations.
+
+## CONFLICT-DEMO-001 — Demo cleanup and permanent database protections
+
+- Severity: High.
+- Affected requirement: removal and regeneration of the isolated demo dataset, including completed tasks, permanent identities and registration history.
+- Source A: Client Demonstration — Realistic Database-Backed Demo Dataset, sections 2 and 8, requires protection of existing data and retention of completed tasks under CR-001. Demonstration Data Management and Safe Cleanup, sections 3–5, requires clear/reset in the isolated database while preserving schema, required Admin and Head accounts, and completed-task protection.
+- Source B: `packages/database/prisma/migrations/20261209143200_0003_triggers_and_functions/migration.sql`, `app.protect_completed_task`, `app.protect_account_identity` and `app.protect_registration_request` reject deletion of completed tasks, permanent identities and registration history. No approved demo-cleanup exception was found.
+- Contradiction: a complete clear cannot delete these demo records through the enforced database rules. Bypassing triggers with TRUNCATE or disabling triggers would avoid rather than enforce the required protections.
+- Affected modules: demo clear/reset, database lifecycle protections and development operations. Production behavior must remain unchanged.
+- Implications: cleanup/reset remain unavailable, and an already seeded database cannot be refreshed safely under both requirements.
+- Options: (A) owner approves a narrowly scoped, marker-verified isolated-demo maintenance exception with explicit confirmation, exclusive service lock and strict separation from production privileges; (B) preserve protected demo records and limit cleanup to permitted records, accepting that complete reset is unavailable; (C) owner revises the database-recreation prohibition for the dedicated disposable demo instance. Recommended A if full clear/reset is required, with implementation and tests scoped only to the isolated demo environment.
+- Resolution: On 11 December 2026 the owner approved option A, a demo-only maintenance exception that permits guarded trigger bypass only within the dedicated verified demo database. Production schema and protections remain unchanged. Explicit interactive confirmation and an exclusive demo operation lock are required, and protected Admin and Head records are retained. Implementation and verification are in progress.
+
+## CONFLICT-CR002-001 — Shared and historical query authorization
+
+- Severity: High. Status: resolved by project owner on 11 December 2026.
+- Sources: CR-002 §§3.1–3.4 and 17 require task-viewer access to shared queries while withholding an automatic change to historic private conversations. HISTORICAL_TASK_CONTRACTS.md §Authorization requires both task visibility and original relationship participation and denies an Admin override.
+- Impact: query lists, replies, notifications, synchronization, completed-task protection and existing private conversations. The TaskQuery composite relationship FK also restricts authorship to the relationship employee.
+- Options: classify existing conversations as legacy private and apply shared visibility only to new conversations, or explicitly authorize migration of existing conversations. Recommend retaining legacy privacy pending owner approval, with a durable classification and explicit API checks.
+- Required decisions: historical sharing or continued restriction, query create/reply/resolve/reopen permissions and recipient rules. Shared visibility for newly shared records is confirmed.
+
+- Owner amendment resolution: §6 grants historical and future query reading to authorized task viewers and restricts interaction by participation and task state. See the approved amendment and REQUIREMENTS_MATRIX.md.
+
+## CONFLICT-CR002-002 — Assignment and task visibility
+
+- Severity: High. Status: resolved by project owner on 11 December 2026.
+- Sources: CR-002 §§5.1–5.5, 17 proposes broader role combinations; apps/api/src/modules/tasks/tasks.policy.ts getAllowedTargetRoles and canViewActiveTask currently allow Admin to assign to Head/HOD/Member, Head/HOD to Member, and Members to view personally assigned active tasks.
+- Impact: candidate selection, generation, managed lists, current-assigner authorization, completion review and dashboard counts.
+- Options: approve the matrix in CR-002 §5.1 or define another matrix. Recommend the proposed matrix with explicit self-assignment rejection and task access for the current assigner and current assignee, subject to owner approval and a complete role visibility matrix.
+
+- Owner amendment resolution: §§3–5 define the assignment matrix, Member management and task scopes. See the approved amendment and REQUIREMENTS_MATRIX.md.
+
+## CONFLICT-CR002-003 — Transfer and retained task access
+
+- Severity: High. Status: resolved by project owner on 11 December 2026.
+- Sources: CR-002 §§6.2–6.7 and 7.4 request Member transfer and preserve task identity, but mark direct transfer, resulting status, repeated transfer and former assignee access for confirmation. Existing reassignment is current-assigner controlled under tasks.policy.ts.
+- Impact: task state, completion authority, query access, relationship and transfer history, workload and notifications.
+- Recommended decision: direct Member-to-Member transfer with current assigner retained, reset eligible statuses to Assigned, permit repeat transfers, and former-assignee read-only access only if approved. No transfer reason or remarks is confirmed.
+- Required decisions: above options, eligible statuses and roles, transfer recipients and current authorization for historical access.
+
+- Owner amendment resolution: §§8–9 approve direct Member transfer without a reason and require current task access for history. See the approved amendment and REQUIREMENTS_MATRIX.md.
+
+## CONFLICT-CR002-004 — Member assigner inheritance and role changes
+
+- Severity: High. Status: resolved by project owner on 11 December 2026.
+- Sources: CR-002 §§5.2–5.4 and 12 allow Members to manage tasks and require a valid verifier; HISTORICAL_TASK_CONTRACTS.md §§Authorization and Completion and employee deletion transactions and existing employee workflows rely on prior role and ownership assumptions.
+- Impact: deletion preview and confirmation, pending reviews, recovery, historical snapshots, role changes, notifications and audit.
+- Options: transfer Member-managed unfinished responsibility to protected Head, or use another designated eligible manager. Recommend protected Head as fallback pending approval, with atomic transfer and retained history. Decide treatment of existing management relationships after role changes and pending reviews.
+
+- Owner amendment resolution: §§10–11 require a selected management successor and preserve management after role modification. See the approved amendment and REQUIREMENTS_MATRIX.md.
+
+## CONFLICT-CR002-005 — Management successor eligibility
+
+- Severity: High. Status: resolved by project owner on 11 December 2026.
+- Affected requirement: choosing one successor for all unfinished tasks managed by a deleted employee, including pending completion reviews.
+- Source A: approved CR-002 §10.3 requires the successor to be active, authorized and eligible under the applicable management ownership rules, and prohibits self-assignment and self-verification.
+- Source B: CR-002 §§3 and 10.3 specify a role-to-role matrix for new task assignments but expressly state that assignment eligibility must not be assumed to define management inheritance. No independent management successor role or visibility matrix is supplied in the amendment.
+- Contradiction: the system must validate successor eligibility for each task, but the criteria needed to distinguish eligible managers are not specified.
+- Impact: employee deletion preview, successor selection, deletion transaction, pending reviews, task access, notification recipients and synchronization.
+- Options: allow any active employee except the deleted employee, current assignee or pending submitter; restrict to specified roles or current authorized task viewers; define a separate per-task ownership-inheritance matrix. Recommendation: owner explicitly define eligible successor roles and whether existing task visibility is required, applying the self-assignment and self-verification restrictions in every option.
+- Historical interim safety behavior: deletion of an employee with unfinished managed tasks is rejected until the eligibility rule is approved and implemented. Existing employee deletions without managed tasks remain available. No automatic Head transfer occurs.
+
+- Owner resolution: any active employee of any role can inherit management if they are neither the employee being deleted nor an assignee of any affected task. The successor cannot review their own pending submission. The preview and execution revalidate eligibility. See DECISION_LOG.md and the deletion regression tests.
+
+
+## Personal dashboard and Organization Tasks · 12 December 2026
+
+DASH-20261212-01 · Resolved by owner. Task Document/CURRENT_REQUIREMENTS.md, Dashboard Functionalities §§12, 14–15 and 22 mapping, previously allowed broader management summaries. The 12 December dashboard instruction places those totals in Task Log and limits dashboard totals to current involvement. Authorization stays governed by the existing visibility policy.
+
+## 12 December 2026 — Management workload and active Task Log
+
+DASH-20261212-02 (high, resolved by owner instruction). Task Document/CURRENT_REQUIREMENTS.md, 12 December dashboard rule and Task Document/CR-002 Collaborative Task Management.md §5 preserved earlier visibility. The owner superseded peer isolation and personal-only management Workload. Use §3 eligibility plus self for Head/HOD and organization coverage for Admin. Retain §6 shared reads and separate mutation checks.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+CONFLICT-AUTH-004 resolved by final owner approval §§1–13 and follow-up owner-only notification approval. Earlier open status is historical. See GOOGLE_LINKING_PROPOSAL.md.
+
+CONFLICT-AUTH-004-COUNT (low, resolved). Owner approval §2 requested verification before changing 89 to 91. API Documentation/v1.1/ENDPOINT_REGISTRY.json operations vs apps/api/src controller routes. The 89-operation baseline omitted CR-002 transfer and transfer-candidates. Controller comparison established 91 existing operations and 93 after the two approved additions. Callback and operation polling reuse existing routes. Keeping 91 would omit two real endpoints. Preserve both CR-002 routes.
+
+
+## Profile password change — 12 December 2026
+
+CONFLICT-PRO-OTP-01 (high, resolved). API Documentation/v1.1/API_DES_001_REVISED_v1.1.md §62 previously required current credentials. The owner superseded that rule for My Profile → Change Password and then excluded demo. Owner amendment applies to the original app only. All four employee roles with a local credential verify a six-digit account email OTP before choosing and confirming a new password. No current password prompt. Reuse the existing password recovery challenge infrastructure with a distinct profile scope bound to account, session, email, account version and credential timestamp. Consume the five-minute proof once. Preserve session revocation, journal, password screening, security notifications and email. This makes access to the signed-in session and mailbox sufficient for password change. Google linking, other reauthentication and isolated demo rules remain unchanged.
+
+## CONFLICT-QA-DEC14-01 · Stale release gates · Resolved
+
+BLOCKERS.md §Current BATCH-07 release gates described SEC-REC-02 as missing, contrary to SECURITY_REGISTER.md §SEC-REC-02 and the password workflow tests. BATCH_07_ACCEPTANCE.md §Client decision and remaining evidence listed pending technical approval despite GOOGLE_LINKING_PROPOSAL.md §Approved technical contract. Both discrepancies could misstate readiness. Preserve the historical findings, apply the existing decisions to current status and keep production and live evidence separate. No permission changes.
+
+## REG-PRIV-001 · High · Public registration feedback · Owner decision pending
+
+The 15 December owner request for separate new, active, pending and rejected acknowledgements at email entry conflicts with AGENTS.md §§7, 17 and 26 (preserve authentication protections and require approval for policy changes). The existing registration privacy rule is explicit in apps/api/src/modules/registration/registration.service.ts requestOtp, lines 127–169. packages/contracts/src/registration/registration.schema.ts otpDispatchResponseSchema exposes acceptance and timing only. Returning status to anonymous visitors would expose employee and applicant records to anyone entering an email. Recommend conditional public guidance and specific status after sign-in. An alternative is an email ownership proof before disclosure, which needs a separate workflow and contract decision. No public account lookup or OTP issuance change implemented.
+
+### REG-PRIV-001 · Resolved by owner approval · 15 December 2026
+
+The owner explicitly accepted public account status disclosure for REG-01 only. This supersedes the earlier generic registration feedback requirement. POST /api/v1/registration/email/otp returns HTTP 200 for valid requests within limits. A new address receives accepted=true with expiresInSeconds and resendCooldownSeconds after the OTP is queued. The demo uses local mail only. Existing addresses receive accepted=false with status ACTIVE (sign in), PENDING (await review) or REJECTED (sign in to reapply). No new code is issued for these addresses. Never include identity, role or rejection remarks in the public result.
+
+Anyone entering an address can now discover its account state. Preserve rate limits, CSRF checks, normalized email matching, OTP proof and registration approval. Password recovery and profile verification retain their existing response contracts.
+
+## CR-003 · Assignee transfer authority · 15 December 2026
+
+TRANSFER-003 (High, resolved by owner). Task Document/CR-002 Collaborative Task Management.md §8 and migration 20261211180100_cr002_transfer_integrity restricted transfers and role snapshots to Members. CR-003 §§1–4 explicitly expands personal transfers. Apply the new matrix and actual role snapshots while preserving authority for management reassignment.
+
+## CHAT-004 · High · Resolved for local development
+CR-004 §§17–24 supersede the single-database assumption in AGENTS §10 for temporary chat only. CD-25 Backup Runbook §1 retains business copies for 30 days. Use independent volatile PostgreSQL clusters, never the business cluster. Provider proof remains open. Owner confirmed §24 early purge on employee deletion for both participants, overriding ordinary 24-hour retention.
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+DR-CR005 · High · CR-005 §29 versus docs/operations/BACKUP_AND_DISASTER_RECOVERY.md steps 3–4. The deletion journal cannot reconstruct later edits, cancellations, deliveries or clears. Blind replay risks duplicate private notifications. The owner selected a restore pause pending verified reconciliation and deferred the alternative of extending the independent journal to Stage 16. Normal restarts remain enabled. Production restore remains blocked.
+
+## CR006-A and CR006-B — resolved by owner
+CR006-A (high, transfer authorization). CR-006 v1.0 §§3,17,31 conditional replacement conflicts with v1.1 §§4–10. Option A controls. Reject transfer deadline fields, retain metadata and allow replacement only on current-assigner reassignment.
+CR006-B (scope). Task Document/CR-005 Personal Task Reminders.md §36 excludes deadlines. CR-006 §§6,35,42 supersede the global exclusion only. Keep both systems independent.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+CONFLICT-SCOPE-002 remains resolved for TaskAssignmentWorkFlow.rtf §§2.4,3,6,7.1 against Task Document/TaskAssignment.png. CR-006 §§6–8 and 42 explicitly replace the no-deadline-input test only. Task Date is still independent. No attachment, multiple-assignee or progress feature is authorized.
+
+## Hosting review · Owner clarification pending
+
+Source A below is the supplied “TaskFlow – Hosting Infrastructure & Deployment Specification” (Selected Architecture). No supersession inferred.
+
+- **INFRA-001 · High** — §§2, 7, 14 omit the separate worker and place jobs in the API. AGENTS.md §§9, 15 and docs/operations/DEPLOYMENT_AND_INFRASTRUCTURE.md §1 require an independent worker and one-second polling. Sleeping or request-driven processing risks delayed OTP, reminders and deadlines. Retain an always-on worker for clients or limit the free environment to partial testing.
+- **INFRA-002 · Critical** — §6 lists chat in the main Neon database. docs/operations/BACKUP_AND_DISASTER_RECOVERY.md §CR-004 excludes chat from all recovery copies. Restores could resurrect messages. Use verified separate volatile storage and adapt loopback-only connectivity, or obtain approval to exclude chat from the pilot.
+- **INFRA-003 · Critical** — §§10–11 describe periodic exports and conditional retention. docs/operations/BACKUP_AND_DISASTER_RECOVERY.md §§1–2 and docs/operations/DEPLOYMENT_AND_INFRASTRUCTURE.md §§1–2 require 30 days, one-hour RPO, four-hour RTO and independent durable reconciliation. Exports alone cannot meet these controls. Keep production gated on an approved journal, point-in-time recovery and restore drill, or restrict to disposable testing.
+- **INFRA-004 · High** — §12 proposes best effort. docs/operations/DEPLOYMENT_AND_INFRASTRUCTURE.md §4 health target is 99.95%. A target differs from a contractual guarantee. Clarify pilot scope and retain the operational target for production unless expressly amended. §§1, 3, 14 also require resolving Vercel Hobby commercial eligibility before client use.
+
+## Master infrastructure review · Phase 1
+
+Source M is docs/operations/MASTER_INFRASTRUCTURE_SPECIFICATION.md. These findings preserve earlier proposal history. No implementation approval inferred.
+
+- **INFRA-001** — M §§1, 6, 9 resolve service separation. M §10 still permits sleep across the 09:00 IST deadline schedule in CR-006 §19. Limit to pilot or approve continuous processing for timely alerts and OTP.
+- **INFRA-002** — M §8 restores isolation. Deployment connectivity remains open below.
+- **INFRA-003** — M §7 recognizes retention. Independent journal, backup funding and recovery proof remain open under docs/operations/BACKUP_AND_DISASTER_RECOVERY.md §§1–2.
+- **INFRA-004** — M §§1, 10–11, 22 recognize commercial eligibility and free-plan limits. Retain the existing availability target for production or explicitly amend the service window.
+- **INFRA-005 · Critical** — M §§5–8 require separate hosts with unchanged chat configuration. packages/database/src/chat.ts ChatStore.db permits only loopback for deployed stores. API messaging and worker cleanup cannot share this address. Approve secured remote volatile storage with backup exclusions or keep chat local and hold full deployment.
+- **INFRA-006 · High** — M §17 and §25 name master. Current Git refs are Master and origin/Master alongside origin/main. Wrong casing can select or create an unintended branch. Recommend recording Master exactly, alternatively approve a coordinated rename.
+- **INFRA-007 · High** — M §21 phase 6 places migrations after new consumers. M §16 requires controlled safe migration. Where new code requires new SQL this risks failing requests or claims. Approve compatible expansion first or prove old-schema compatibility and gate activation.
+- **INFRA-008 · Medium** — M §8 assigns immediate purge to worker while apps/api/src/workflows/employee-deletion.coordinator.ts invokes purge directly and apps/worker/src/jobs/chat-cleanup.ts reconciles failures. Moving all purge to sleeping worker could extend retention. Recommend preserving both paths under §23 and correcting responsibility wording.
+
+**INFRA-005 update** — Separate Neon Free chat project approved. Remote connectivity and CR-004 exclusion verification remain open. M §8 preserves chat behavior. Neon compute suspension clears unlogged rows early. See the [owner update](../operations/INFRASTRUCTURE_COMPATIBILITY_REVIEW.md#owner-update--78--separate-neon-free-project-selected). Confirm tolerance for early loss before activation or assess continuous compute. No change to backup rules.
+
+**INFRA-005 clarification** — Early loss accepted. The 24-hour access cutoff remains mandatory. Connectivity and provider exclusion evidence remain open.
+
+## DR-NEON-01 · [Interim recovery decision](../operations/MASTER_INFRASTRUCTURE_SPECIFICATION.md#7-main-database--neon-postgresql)
+
+INFRA-003 · Resolved for interim scope by owner decision. Master §7 overrides CD-25 §§1–2 on retention and independent recovery until upgrade. The production journal dependency remains a technical blocker for protected operations.
+
+## Seasonal monitoring and immediate email
+
+- INFRA-009 · High. docs/operations/MONITORING_AND_IMMEDIATE_EMAIL.md §§2–4 versus MASTER_INFRASTRUCTURE_SPECIFICATION.md §11. Both full windows exceed the shared free quota for 31 days. Preserve schedules. Recommend paid worker with database capacity review or accept suspension risk. No upgrade authorized.
+- INFRA-010 · High. Final specification §§5, 11 lists login OTP and task mail while preserving workflows. apps/api/src/modules/otp/otp.service.ts and modules/tasks/tasks.service.ts do not establish these producers. Preserve current recipients and login flow unless explicitly expanded. CR-006 §3 deadline alerts remain in-app only.
+- INFRA-001 update. The 08:45 start replaces 10:00. Validate 09:00 readiness and overnight recovery separately.
+
+## Stage 16 · Final specification review
+
+Source F is docs/operations/FINAL_INFRASTRUCTURE_SPECIFICATION.md.
+
+- INFRA-009 · Both services remain Free by owner decision. F §§9–10 accept the capacity risk. Actual usage unknown.
+- INFRA-010 · F §§7, 14 list task emails. Owner explicitly limited immediate delivery to existing email producers. Preserve in-app events and exclude new task emails from testing.
+- INFRA-011 · High. F §7 requires already verified recipients for all mail while requiring first verification of pending addresses. Preserve registration and email-change challenge routing in apps/api/src/modules/{registration/registration.service,otp/otp.service}.ts and apps/api/src/workflows/email-change.coordinator.ts to avoid blocking verification. Clarify wording before implementation.
+- INFRA-012 · High. F §9 proposes UptimeRobot Free. Its paid maintenance windows conflict with seasonal stop times. Verify an external free scheduler or obtain approval for an alternative. No silent overnight monitoring.
+- INFRA-004 and INFRA-006 remain open under F §§3, 13 for commercial eligibility and Master casing.
+
+## Stage 16 · Independent monitoring
+
+INFRA-012 resolved for planning by the owner’s independent monitoring specification §§1–6. Cloudflare schedules replace the earlier UptimeRobot proposal in the final specification §§1 and 9. INFRA-009 Render usage risk remains accepted.
+
+## Stage 16 · Hosting and branch decisions
+
+INFRA-006 resolved. Master is the exact development branch. INFRA-004 provider selection settled as Vercel Hobby, commercial restriction remains. INFRA-003 journal scope superseded by DR-NEON-02. The existing production guard may reject protected writes. Preserve the guard pending safe reconciliation.
+
+## Stage 16 · Planning complete
+
+INFRA-011 resolved by owner approval of existing verification behavior. Final infrastructure §7 preserves pending-address verification and existing security recipients. No new user email notifications.

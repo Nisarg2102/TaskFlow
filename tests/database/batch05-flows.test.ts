@@ -1,4 +1,6 @@
+import { DevelopmentOnlyInMemoryRecoveryJournalAdapter } from '../../apps/api/src/infrastructure/recovery-journal/recovery-journal-coordinator';
 import 'reflect-metadata';
+import { GoogleOidcService } from '../../apps/api/src/modules/auth/google-oidc.service';
 import { execFile } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -7,7 +9,7 @@ import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import request from 'supertest';
 import { GenericContainer, Wait } from 'testcontainers';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { vi, afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../apps/api/src/app.module';
 import { configureApiApp } from '../../apps/api/src/app.setup';
 import {
@@ -253,7 +255,7 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
       });
     });
 
-    // 2. Admin assigns a task to Head (tests Recently Assigned to Me on Head) & a personal task to HOD One (must remain invisible to Head!)
+    // 2. Admin assigns a task to Head (tests Recently Assigned to Me on Head) & a personal task to HOD One (visible to Head in Workload)
     await adminActor.agent
       .post('/api/v1/tasks')
       .set('X-CSRF-Token', adminActor.csrfToken)
@@ -276,7 +278,7 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
         title: 'Confidential HOD Task',
         entityName: 'Secret Holdings',
         taskDate: '2026-12-09',
-        description: 'Must not leak to Head workload',
+        description: 'Visible to authorized managers',
         priority: 'NORMAL',
         assigneeId: hod1Actor.id,
       })
@@ -390,6 +392,29 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
       .get('/api/v1/dashboard/overview')
       .expect(200);
     expect(adminOverview.body.data.totalTasks).toBe(3);
+    for (const [account, personal, organization] of [
+      [adminActor, 2, 3],
+      [headActor, 2, 3],
+      [hod1Actor, 1, 3],
+      [hod2Actor, 0, 3],
+      [member1Actor, 1, 1],
+    ] as const) {
+      const mine = await account.agent
+        .get('/api/v1/dashboard/overview?ownership=INVOLVED')
+        .expect(200);
+      expect(mine.body.data.unfinishedTasks).toBe(personal);
+      const log = await account.agent
+        .get('/api/v1/tasks?view=active&pageSize=1')
+        .expect(200);
+      expect(log.body.data.pagination.totalItems).toBe(organization);
+      const counts = log.body.data.summary;
+      expect(
+        counts.ASSIGNED +
+          counts.IN_PROGRESS +
+          counts.UNDER_REVIEW +
+          counts.REOPENED,
+      ).toBe(organization);
+    }
     expect(adminOverview.body.data.unfinishedTasks).toBe(3);
     expect(adminOverview.body.data.statusCounts.completed).toBeUndefined();
     expect(adminOverview.body.data.assignedToMeCount).toBeUndefined();
@@ -484,10 +509,10 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
     expect(headAssignedByMe.body.data.items).toHaveLength(1);
     expect(headAssignedByMe.body.data.items[0].assigneeName).toBe('Member One');
 
-    // Member rejected from assigned-by-me
+    // CR-002 permits Members to view tasks assigned by them
     await member1Actor.agent
       .get('/api/v1/dashboard/recent-tasks?scope=assigned-by-me')
-      .expect(422);
+      .expect(200);
 
     // DASH-13 Entity distribution excludes completed for Admin (only APEX ENERGY + SECRET HOLDINGS, not GAMMA RETAIL)
     const adminEntities = await adminActor.agent
@@ -498,6 +523,39 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
         (e: { entityName: string }) => e.entityName === 'GAMMA RETAIL',
       ),
     ).toBe(false);
+    const apexEntity = adminEntities.body.data.items.find(
+      (e: { entityName: string }) => e.entityName === 'APEX ENERGY',
+    );
+    expect(apexEntity).toBeDefined();
+    expect(apexEntity.unfinishedTasks).toBe(
+      apexEntity.normalCount + apexEntity.urgentCount,
+    );
+    expect(
+      apexEntity.assignedCount +
+        apexEntity.inProgressCount +
+        apexEntity.underReviewCount +
+        apexEntity.reopenedCount,
+    ).toBe(apexEntity.unfinishedTasks);
+
+    // DASH-03 Status x Priority matrix reconciliation
+    const adminDistributions = await adminActor.agent
+      .get('/api/v1/dashboard/distributions')
+      .expect(200);
+    expect(
+      adminDistributions.body.data.statusPriorityDistribution,
+    ).toHaveLength(4);
+    const spTotal =
+      adminDistributions.body.data.statusPriorityDistribution.reduce(
+        (sum: number, item: { normal: number; urgent: number }) =>
+          sum + item.normal + item.urgent,
+        0,
+      );
+    expect(spTotal).toBe(adminOverview.body.data.unfinishedTasks);
+    const statusTotal = adminDistributions.body.data.statusDistribution.reduce(
+      (sum: number, item: { count: number }) => sum + item.count,
+      0,
+    );
+    expect(statusTotal).toBe(spTotal);
 
     // DASH-06 Task Age
     const taskAgeRes = await adminActor.agent
@@ -506,17 +564,32 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
     expect(taskAgeRes.body.data.buckets).toHaveLength(5);
     expect(taskAgeRes.body.data.note).toContain('does not indicate overdue');
 
-    // 6. WORK-01 & WORK-02 Isolation:
-    // Head workload does NOT include HOD One and returns 404 on /workload/:hod1Id
-    const headWorkload = await headActor.agent
-      .get('/api/v1/workload')
-      .expect(200);
-    expect(
-      headWorkload.body.data.items.some(
-        (w: { employeeId: string }) => w.employeeId === hod1Actor.id,
-      ),
-    ).toBe(false);
-    await headActor.agent.get(`/api/v1/workload/${hod1Actor.id}`).expect(404);
+    // Workload includes eligible employees even when another user assigned the task.
+    for (const manager of [adminActor, headActor, hod1Actor, hod2Actor]) {
+      const result = await manager.agent.get('/api/v1/workload').expect(200);
+      for (const employee of [
+        headActor,
+        hod1Actor,
+        hod2Actor,
+        member1Actor,
+        member2Actor,
+      ]) {
+        const expected = [headActor, hod1Actor, member1Actor].includes(employee)
+          ? 1
+          : 0;
+        expect(result.body.data.items).toContainEqual(
+          expect.objectContaining({
+            employeeId: employee.id,
+            unfinishedTasks: expected,
+          }),
+        );
+        const detail = await manager.agent
+          .get(`/api/v1/workload/${employee.id}`)
+          .expect(200);
+        expect(detail.body.data.activeTasks).toHaveLength(expected);
+      }
+      await manager.agent.get(`/api/v1/workload/${adminActor.id}`).expect(404);
+    }
 
     // Head CAN inspect Member One active workload
     const member1WorkloadByHead = await headActor.agent
@@ -527,8 +600,7 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
       member1WorkloadByHead.body.data.personalCompletedCount,
     ).toBeUndefined();
 
-    // HOD One cannot inspect peer HOD Two; Member One cannot inspect Member Two
-    await hod1Actor.agent.get(`/api/v1/workload/${hod2Actor.id}`).expect(404);
+    // Members still cannot inspect other employees.
     await member1Actor.agent
       .get(`/api/v1/workload/${member2Actor.id}`)
       .expect(404);
@@ -539,4 +611,341 @@ describe('BATCH-05 Role Dashboards, CR-001 analytics, and Workload isolation on 
       .expect(200);
     expect(memberSelfWorkload.body.data.personalCompletedCount).toBe(1);
   }, 180000);
+
+  // AUTH-004 runs in an isolated database with simulated provider claims.
+  it.each(['ADMIN', 'HEAD', 'HOD', 'MEMBER'] as const)(
+    '%s rejects email-only collisions and accepts both confirmed Google and local login',
+    async (role) => {
+      const id = {
+        ADMIN: adminActor,
+        HEAD: headActor,
+        HOD: hod1Actor,
+        MEMBER: member1Actor,
+      }[role].id;
+      const db = dbClient.prisma;
+      const account = await db.account.findUniqueOrThrow({ where: { id } });
+      const password = await db.passwordCredential.findUniqueOrThrow({
+        where: { accountId: id },
+      });
+      const issuer = 'https://accounts.google.com';
+      let subject = randomUUID();
+      const count = await db.account.count();
+      app.get(GoogleOidcService).setOidcClient({
+        buildAuthorizationUrl: ({ state }) =>
+          'https://accounts.google.test/auth?state=' +
+          encodeURIComponent(state),
+        exchangeAndVerify: async () => ({
+          issuer,
+          subject,
+          email: account.email,
+          emailVerified: true,
+        }),
+      });
+      const signIn = async () => {
+        const agent = request.agent(app.getHttpServer());
+        const start = await agent
+          .get('/api/v1/auth/google?intent=LOGIN')
+          .expect(302);
+        const state = new URL(start.headers.location!).searchParams.get(
+          'state',
+        );
+        const result = await agent
+          .get('/api/v1/auth/google/callback')
+          .query({ state, code: randomUUID() })
+          .expect(302);
+        return { agent, location: result.headers.location };
+      };
+      const collision = await signIn();
+      expect(collision.location).toContain('/login?error=use_existing_login');
+      await collision.agent.get('/api/v1/auth/session').expect(401);
+      expect(await db.googleIdentity.count({ where: { accountId: id } })).toBe(
+        0,
+      );
+
+      const pass =
+        role === 'ADMIN'
+          ? adminPass
+          : role === 'HEAD'
+            ? headPass
+            : employeePass;
+      const owner = await loginEmployee(account.email, pass, id);
+      const agent = owner.agent;
+      const route = '/api/v1/auth/google/link';
+      const start = () =>
+        agent
+          .post(route)
+          .set('X-CSRF-Token', owner.csrfToken)
+          .send({ intent: 'LINK' });
+      expect((await start()).status).toBeGreaterThanOrEqual(400);
+      await agent
+        .post('/api/v1/auth/reauthenticate')
+        .set('X-CSRF-Token', owner.csrfToken)
+        .send({ password: 'bad-test-password' })
+        .expect(401);
+      const proof = await agent
+        .post('/api/v1/auth/reauthenticate')
+        .set('X-CSRF-Token', owner.csrfToken)
+        .send({ password: pass })
+        .expect(200);
+      owner.csrfToken = proof.headers['x-csrf-token']!;
+      const begin = async () => {
+        const auth = await start().expect(200);
+        const state = new URL(auth.body.data.redirectUrl).searchParams.get(
+          'state',
+        );
+        const callback = () =>
+          agent
+            .get('/api/v1/auth/google/callback')
+            .query({ state, code: randomUUID() })
+            .expect(302);
+        const redirect = await callback();
+        const attemptId = new URL(redirect.headers.location!).searchParams.get(
+          'googleLink',
+        );
+        expect(attemptId).toMatch(/^[a-f0-9-]{36}$/);
+        expect((await callback()).headers.location).toContain(
+          'googleLink=failed',
+        );
+        return (action: string) =>
+          agent
+            .post(route + '/confirm')
+            .set('X-CSRF-Token', owner.csrfToken)
+            .send({ attemptId, action });
+      };
+      const cancelled = await begin();
+      const attempt = await db.googleLinkAttempt.findFirstOrThrow({
+        where: { session: { accountId: id } },
+      });
+      const other = await loginEmployee(account.email, pass, id);
+      expect(
+        (
+          await other.agent
+            .post(route + '/confirm')
+            .set('X-CSRF-Token', other.csrfToken)
+            .send({ action: 'CONFIRM', attemptId: attempt.id })
+        ).status,
+      ).toBeGreaterThanOrEqual(400);
+      expect(
+        (
+          await agent
+            .post(route + '/confirm')
+            .send({ action: 'CONFIRM', attemptId: attempt.id })
+        ).status,
+      ).toBeGreaterThanOrEqual(400);
+      await cancelled('CANCEL').expect(200);
+      expect((await cancelled('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+      const changed = await begin();
+      await db.account.update({
+        where: { id },
+        data: { version: { increment: 1 } },
+      });
+      expect((await changed('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+      if (role === 'MEMBER') {
+        const stale = await begin();
+        await db.account.update({ where: { id }, data: { role: 'HOD' } });
+        expect((await stale('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+        await db.account.update({
+          where: { id },
+          data: { role, version: { increment: 1 } },
+        });
+      }
+      const timed = await begin();
+      await db.googleLinkAttempt.update({
+        where: { sessionId: attempt.sessionId },
+        data: { expiresAt: new Date(0) },
+      });
+      expect((await timed('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+      if (role === 'MEMBER') {
+        const original = subject;
+        subject = randomUUID();
+        await db.googleIdentity.create({
+          data: {
+            accountId: hod2Actor.id,
+            providerSubject: subject,
+            providerIssuer: issuer,
+          },
+        });
+        const duplicate = await begin();
+        expect((await duplicate('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+        subject = original;
+      }
+      const obsolete = await begin();
+      const now = Date.now();
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 301000);
+      try {
+        expect((await obsolete('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+      } finally {
+        clock.mockRestore();
+      }
+      const renewed = await agent
+        .post('/api/v1/auth/reauthenticate')
+        .set('X-CSRF-Token', owner.csrfToken)
+        .send({ password: pass })
+        .expect(200);
+      owner.csrfToken = renewed.headers['x-csrf-token']!;
+      const decide = await begin();
+      const priorSession = await db.googleLinkAttempt.findFirstOrThrow({
+        where: { session: { accountId: id }, verified: true },
+      });
+      const taskSnapshot = () =>
+        db.task.findMany({
+          orderBy: { id: 'asc' },
+          select: {
+            id: true,
+            status: true,
+            version: true,
+            currentAssignerId: true,
+            currentAssigneeId: true,
+          },
+        });
+      const tasksBefore = await taskSnapshot();
+      expect((await decide('PREVIEW').expect(200)).body.data.email).toBe(
+        account.email,
+      );
+      expect(await db.googleIdentity.count({ where: { accountId: id } })).toBe(
+        0,
+      );
+      const journal = app.get(DevelopmentOnlyInMemoryRecoveryJournalAdapter);
+      if (role === 'HEAD') {
+        vi.spyOn(journal, 'prepareIntent').mockRejectedValueOnce(
+          new Error('offline'),
+        );
+        await decide('CONFIRM').expect(503);
+        expect(
+          await db.googleIdentity.count({ where: { accountId: id } }),
+        ).toBe(0);
+        vi.spyOn(journal, 'markCommitted').mockRejectedValueOnce(
+          new Error('offline'),
+        );
+      }
+      const results =
+        role === 'HOD'
+          ? await Promise.all([decide('CONFIRM'), decide('CONFIRM')])
+          : [await decide('CONFIRM')];
+      expect(results.filter((r) => r.status < 300)).toHaveLength(1);
+      const result = results.find((r) => r.status < 300)!;
+      expect(result.status).toBe(role === 'HEAD' ? 202 : 200);
+      await other.agent.get('/api/v1/auth/session').expect(401);
+      expect(
+        (
+          await db.session.findUniqueOrThrow({
+            where: { id: attempt.sessionId },
+          })
+        ).revokedAt,
+      ).not.toBeNull();
+      if (role === 'HEAD') {
+        expect(result.body.data.outcome).toBe('PENDING');
+        const status = await agent
+          .get('/api/v1/operations/' + result.body.data.operation.operationId)
+          .expect(200);
+        expect(status.body.data.state).toBe('COMMITTED');
+      }
+      expect((await decide('CONFIRM')).status).toBeGreaterThanOrEqual(400);
+      expect(
+        await db.notification.count({
+          where: { recipientAccountId: id, eventType: 'GOOGLE_ACCOUNT_LINKED' },
+        }),
+      ).toBe(1);
+      expect(
+        await db.emailOutbox.count({
+          where: {
+            recipientIdentityId: id,
+            eventType: 'GOOGLE_ACCOUNT_LINKED',
+          },
+        }),
+      ).toBe(1);
+      expect(await taskSnapshot()).toEqual(tasksBefore);
+      expect(
+        (
+          await db.session.findUniqueOrThrow({
+            where: { id: priorSession.sessionId },
+          })
+        ).revokedAt,
+      ).not.toBeNull();
+      const linked = await signIn();
+      expect(linked.location).toContain('/dashboard');
+      const local = await loginEmployee(
+        account.email,
+        role === 'ADMIN'
+          ? adminPass
+          : role === 'HEAD'
+            ? headPass
+            : employeePass,
+        id,
+      );
+      for (const [agent, method] of [
+        [linked.agent, 'GOOGLE'],
+        [local.agent, 'LOCAL'],
+      ] as const) {
+        const session = await agent.get('/api/v1/auth/session').expect(200);
+        expect(session.body.data).toMatchObject({
+          account: { id, role, status: 'ACTIVE' },
+          authenticationMethod: method,
+          sessionScope: 'EMPLOYEE',
+        });
+      }
+      const after = await db.account.findUniqueOrThrow({ where: { id } });
+      const again = await local.agent
+        .post('/api/v1/auth/reauthenticate')
+        .set('X-CSRF-Token', local.csrfToken)
+        .send({ password: pass })
+        .expect(200);
+      expect(
+        (
+          await local.agent
+            .post(route)
+            .set('X-CSRF-Token', again.headers['x-csrf-token']!)
+            .send({ intent: 'LINK' })
+        ).status,
+      ).toBeGreaterThanOrEqual(400);
+      expect(after.isSystemAccount).toBe(account.isSystemAccount);
+      expect(await db.account.count()).toBe(count);
+      const credential = await db.passwordCredential.findUniqueOrThrow({
+        where: { accountId: id },
+      });
+      expect(credential.passwordHash === password.passwordHash).toBe(true);
+    },
+  );
+
+  it('cannot complete an attempt after deletion of the local account', async () => {
+    const { agent, csrfToken, id, email } = member2Actor;
+    const db = dbClient.prisma;
+    app.get(GoogleOidcService).setOidcClient({
+      buildAuthorizationUrl: ({ state }) =>
+        'https://accounts.google.test/link?state=' + state,
+      exchangeAndVerify: async () => ({
+        issuer: 'https://accounts.google.com',
+        subject: randomUUID(),
+        email,
+        emailVerified: true,
+      }),
+    });
+    const proof = await agent
+      .post('/api/v1/auth/reauthenticate')
+      .set('X-CSRF-Token', csrfToken)
+      .send({ password: employeePass })
+      .expect(200);
+    const token = proof.headers['x-csrf-token']!;
+    const auth = await agent
+      .post('/api/v1/auth/google/link')
+      .set('X-CSRF-Token', token)
+      .send({ intent: 'LINK' })
+      .expect(200);
+    const state = new URL(auth.body.data.redirectUrl).searchParams.get('state');
+    const cb = await agent
+      .get('/api/v1/auth/google/callback')
+      .query({ state, code: randomUUID() })
+      .expect(302);
+    const attemptId = new URL(cb.headers.location!).searchParams.get(
+      'googleLink',
+    );
+    expect(attemptId).toMatch(/^[a-f0-9-]{36}$/);
+    await db.account.delete({ where: { id } });
+    await agent
+      .post('/api/v1/auth/google/link/confirm')
+      .set('X-CSRF-Token', token)
+      .send({ attemptId, action: 'CONFIRM' })
+      .expect(401);
+    expect(await db.googleIdentity.count({ where: { accountId: id } })).toBe(0);
+  });
 });

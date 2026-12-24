@@ -27,6 +27,7 @@ function buildFilterQuery(filters: Partial<DashboardFilterQuery>) {
     status: filters.status,
     priority: filters.priority,
     ownership: filters.ownership,
+    search: filters.search,
     entityName: filters.entityName || undefined,
   };
 }
@@ -42,8 +43,12 @@ export async function fetchDashboardOverview(
   return res.data;
 }
 
-export async function fetchDashboardActionRequired(client: ApiClient) {
+export async function fetchDashboardActionRequired(
+  client: ApiClient,
+  filters: Partial<DashboardFilterQuery> = {},
+) {
   const res = await client.get('/dashboard/action-required', {
+    query: buildFilterQuery(filters),
     responseSchema: dashboardActionRequiredSchema,
   });
   return res.data;
@@ -126,9 +131,10 @@ export async function fetchDashboardRecentTasks(
   client: ApiClient,
   scope: DashboardRecentTasksScope,
   limit = 5,
+  filters: Partial<DashboardFilterQuery> = {},
 ) {
   const res = await client.get('/dashboard/recent-tasks', {
-    query: { scope, limit },
+    query: { scope, limit, ...buildFilterQuery(filters) },
     responseSchema: dashboardRecentTasksSchema,
   });
   return res.data;
@@ -152,8 +158,12 @@ export async function fetchDashboardEntities(
   return res.data;
 }
 
-export async function fetchWorkloadList(client: ApiClient) {
+export async function fetchWorkloadList(
+  client: ApiClient,
+  filters: Partial<DashboardFilterQuery> = {},
+) {
   const res = await client.get('/workload', {
+    query: buildFilterQuery(filters),
     responseSchema: workloadListResponseSchema,
   });
   return res.data;
@@ -162,8 +172,10 @@ export async function fetchWorkloadList(client: ApiClient) {
 export async function fetchIndividualWorkload(
   client: ApiClient,
   employeeId: string,
+  filters: Partial<DashboardFilterQuery> = {},
 ) {
   const res = await client.get(`/workload/${employeeId}`, {
+    query: buildFilterQuery(filters),
     responseSchema: individualWorkloadResponseSchema,
   });
   return res.data;

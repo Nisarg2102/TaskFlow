@@ -24,6 +24,7 @@ const queryLimit = z
 export const completedTaskQuerySchema = z
   .strictObject({
     view: z.literal('completed'),
+    deadline: z.enum(['NONE', 'ON_TIME', 'LATE']).optional(),
     search: z.string().optional(),
     entityName: entityNameSchema.optional(),
     historicalAssignerId: resourceIdSchema.optional(),

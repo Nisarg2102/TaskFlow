@@ -1,3 +1,5 @@
+import { TaskListBatch } from './task-list-batch';
+import { deadlineChange, deadlineCondition, futureDeadline } from './deadline';
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
@@ -101,7 +103,10 @@ export class TasksService {
           throw new ForbiddenError();
         }
         const assignee = locked.get(params.input.assigneeId) ?? null;
-        this.policy.assertCanAssignTo(params.actor, assignee);
+        this.policy.assertCanAssignTo(
+          { ...params.actor, role: creator.role },
+          assignee,
+        );
 
         const readableTaskId =
           await this.repository.allocateReadableTaskId(ctx);
@@ -113,6 +118,7 @@ export class TasksService {
             title: params.input.title.trim(),
             entityName: params.input.entityName,
             taskDate: taskDateObj,
+            deadlineAt: futureDeadline(params.input.deadlineAt),
             description: params.input.description.trim(),
             originalCreatorId: creator.id,
             currentAssignerId: creator.id,
@@ -169,6 +175,12 @@ export class TasksService {
           title: task.title,
           entityName: task.entityName,
           taskDate: params.input.taskDate,
+          deadlineAt: task.deadlineAt?.toISOString() ?? null,
+          deadlineCondition: deadlineCondition(task),
+          deadlineRevision: task.deadlineRevision,
+          deadlineAction: task.deadlineAction,
+          deadlineModifiedAt: task.deadlineModifiedAt?.toISOString() ?? null,
+          deadlineModifiedBy: task.deadlineAt ? creator.fullName : null,
           description: task.description,
           priority: task.priority,
           status: task.status,
@@ -211,7 +223,7 @@ export class TasksService {
           idempotencyKey: params.idempotencyKey,
           canonicalPayload: params.input,
           revalidateAuthorization: async () => {
-            if (!params.actor.role || params.actor.role === 'MEMBER') {
+            if (!params.actor.role) {
               throw new ForbiddenError();
             }
           },
@@ -232,40 +244,45 @@ export class TasksService {
     });
   }
 
+  private readonly listBatch = new TaskListBatch<ActiveTaskListResponse>();
+
   async listActiveTasks(
     actor: AuthenticatedActor,
     query: ActiveTaskListQuery,
   ): Promise<ActiveTaskListResponse> {
-    const { totalItems, rows } = await this.repository.findActiveTasks(
-      actor,
-      query,
-    );
-    return {
-      items: rows.map((row) => this.mapTaskResource(actor, row)),
-      pagination: calculateOffsetPaginationMeta(
-        query.page,
-        query.pageSize,
-        totalItems,
-      ),
-    };
+    return this.listBatch.run(actor, 'active', query, async () => {
+      const { totalItems, rows, summary } =
+        await this.repository.findActiveTasks(actor, query);
+      return {
+        summary,
+        items: rows.map((row) => this.mapTaskResource(actor, row)),
+        pagination: calculateOffsetPaginationMeta(
+          query.page,
+          query.pageSize,
+          totalItems,
+        ),
+      };
+    });
   }
 
   async listMyTasks(
     actor: AuthenticatedActor,
     query: MyTasksQuery,
   ): Promise<ActiveTaskListResponse> {
-    const { totalItems, rows } = await this.repository.findMyTasks(
-      actor,
-      query,
-    );
-    return {
-      items: rows.map((row) => this.mapTaskResource(actor, row)),
-      pagination: calculateOffsetPaginationMeta(
-        query.page,
-        query.pageSize,
-        totalItems,
-      ),
-    };
+    return this.listBatch.run(actor, 'my', query, async () => {
+      const { totalItems, rows } = await this.repository.findMyTasks(
+        actor,
+        query,
+      );
+      return {
+        items: rows.map((row) => this.mapTaskResource(actor, row)),
+        pagination: calculateOffsetPaginationMeta(
+          query.page,
+          query.pageSize,
+          totalItems,
+        ),
+      };
+    });
   }
 
   async listCompletedTasks(
@@ -286,6 +303,7 @@ export class TasksService {
       entityName: query.entityName,
       historicalAssignerId: query.historicalAssignerId,
       completedEmployeeId: query.completedEmployeeId,
+      deadline: query.deadline,
       taskDateFrom: query.taskDateFrom,
       taskDateTo: query.taskDateTo,
       completedFrom: query.completedFrom,
@@ -328,6 +346,8 @@ export class TasksService {
       entityName: row.entityName,
       taskDate: row.taskDate.toISOString().slice(0, 10),
       priority: row.priority,
+      deadlineAt: row.deadlineAt?.toISOString() ?? null,
+      deadlineTimeliness: row.deadlineTimeliness,
       status: 'COMPLETED',
       completedAt: row.completedAt.toISOString(),
       originalCreator: {
@@ -373,7 +393,15 @@ export class TasksService {
     actor: AuthenticatedActor,
     taskId: string,
   ): Promise<TaskDetail> {
-    const task = await this.repository.findTaskWithHistoryById(taskId);
+    return this.readTaskDetail(actor, taskId);
+  }
+
+  private async readTaskDetail(
+    actor: AuthenticatedActor,
+    taskId: string,
+    tx?: Parameters<TasksRepository['findTaskWithHistoryById']>[1],
+  ): Promise<TaskDetail> {
+    const task = await this.repository.findTaskWithHistoryById(taskId, tx);
     if (!task) {
       throw new ResourceNotFoundError('TASK_NOT_FOUND', 'Task not found.');
     }
@@ -416,7 +444,7 @@ export class TasksService {
     actor: AuthenticatedActor,
     query: AssignmentCandidateQuery,
   ) {
-    if (!actor.role || actor.role === 'MEMBER') {
+    if (!actor.role) {
       throw new ForbiddenError();
     }
     const { totalItems, items } = await this.repository.listCandidates(
@@ -548,7 +576,14 @@ export class TasksService {
         params.input.description?.trim() ?? task.description;
       const nextPriority = params.input.priority ?? task.priority;
 
+      const change = deadlineChange(
+        task,
+        params.actor.accountId,
+        params.input.deadlineAt,
+        'edit',
+      );
       const changed =
+        'deadlineAt' in change ||
         nextTitle !== task.title ||
         nextEntity !== task.entityName ||
         nextTaskDate.getTime() !== task.taskDate.getTime() ||
@@ -564,6 +599,7 @@ export class TasksService {
         data: {
           title: nextTitle,
           entityName: nextEntity,
+          ...change,
           taskDate: nextTaskDate,
           description: nextDescription,
           priority: nextPriority,
@@ -600,7 +636,7 @@ export class TasksService {
     readonly taskId: string;
     readonly input: OpenTaskRequest;
   }): Promise<TaskDetail> {
-    await this.transactions.run(async (ctx) => {
+    return this.transactions.run(async (ctx) => {
       const task = await this.lockTaskWithVisibilityCheck(
         ctx,
         params.actor,
@@ -620,7 +656,7 @@ export class TasksService {
 
       // API-DES-001 §83 & CONFLICT-NOT-001: ASSIGNED/REOPENED -> IN_PROGRESS without notifications.
       if (task.status === 'IN_PROGRESS' || task.status === 'UNDER_REVIEW') {
-        return;
+        return this.readTaskDetail(params.actor, params.taskId, ctx.tx);
       }
       if (task.status !== 'ASSIGNED' && task.status !== 'REOPENED') {
         throw new InvalidTaskTransitionError();
@@ -636,13 +672,19 @@ export class TasksService {
         },
       });
 
+      // Read on the connection already holding the task lock, before taking
+      // shared observer revision locks. The caller sees the result only on commit.
+      const detail = await this.readTaskDetail(
+        params.actor,
+        params.taskId,
+        ctx.tx,
+      );
       await this.syncTaskObserversInTransaction(ctx, [
         task.currentAssignerId,
         task.currentAssigneeId,
       ]);
+      return detail;
     });
-
-    return this.getTaskDetail(params.actor, params.taskId);
   }
 
   async reassignTask(params: {
@@ -714,10 +756,16 @@ export class TasksService {
           if (rows[0]) accountsMap.set(id, rows[0]);
         }
 
-        const assigner = accountsMap.get(params.actor.accountId)!;
+        const assigner = accountsMap.get(params.actor.accountId);
+        if (!assigner || assigner.status !== 'ACTIVE' || !assigner.role) {
+          throw new ForbiddenError();
+        }
         const replacement =
           accountsMap.get(params.input.replacementEmployeeId) ?? null;
-        this.policy.assertCanAssignTo(params.actor, replacement);
+        this.policy.assertCanAssignTo(
+          { ...params.actor, role: assigner.role },
+          replacement,
+        );
 
         const openRel = await ctx.tx.assignmentRelationship.findFirst({
           where: { taskId: preTask.id, closedAt: null },
@@ -765,6 +813,12 @@ export class TasksService {
         await ctx.tx.task.update({
           where: { id: preTask.id },
           data: {
+            ...deadlineChange(
+              preTask,
+              params.actor.accountId,
+              params.input.deadlineAt,
+              'reassign',
+            ),
             currentAssigneeId: replacement.id,
             status: 'ASSIGNED',
             assignedAt: ctx.startedAt,
@@ -903,9 +957,15 @@ export class TasksService {
           if (rows[0]) accountsMap.set(id, rows[0]);
         }
 
-        const assigner = accountsMap.get(params.actor.accountId)!;
+        const assigner = accountsMap.get(params.actor.accountId);
+        if (!assigner || assigner.status !== 'ACTIVE' || !assigner.role) {
+          throw new ForbiddenError();
+        }
         const assignee = accountsMap.get(params.input.assigneeId) ?? null;
-        this.policy.assertCanAssignTo(params.actor, assignee);
+        this.policy.assertCanAssignTo(
+          { ...params.actor, role: assigner.role },
+          assignee,
+        );
 
         await ctx.tx.assignmentRelationship.create({
           data: {
@@ -1153,6 +1213,11 @@ export class TasksService {
       title: row.title,
       entityName: row.entityName,
       taskDate: row.taskDate.toISOString().slice(0, 10),
+      deadlineAt: row.deadlineAt?.toISOString() ?? null,
+      deadlineRevision: row.deadlineRevision,
+      deadlineModifiedAt: row.deadlineModifiedAt?.toISOString() ?? null,
+      deadlineAction: row.deadlineAction,
+      deadlineCondition: deadlineCondition(row),
       description: row.description,
       priority: row.priority,
       status: row.status,
@@ -1193,6 +1258,10 @@ export class TasksService {
 
     return {
       ...base,
+      deadlineModifiedBy:
+        row.deadlineEditor?.account?.fullName ??
+        row.deadlineEditor?.historicalName ??
+        null,
       completedAt: accepted?.reviewedAt
         ? accepted.reviewedAt.toISOString()
         : null,
@@ -1200,15 +1269,23 @@ export class TasksService {
         id: h.id,
         previousEmployeeId: h.previousEmployeeId,
         previousEmployeeName:
+          h.previousNameSnapshot ??
           h.previousEmployee.account?.fullName ??
           h.previousEmployee.historicalName ??
           'Deleted Employee',
         replacementEmployeeId: h.replacementEmployeeId,
         replacementEmployeeName:
+          h.replacementNameSnapshot ??
           h.replacementEmployee.account?.fullName ??
           h.replacementEmployee.historicalName ??
           'Deleted Employee',
         performedById: h.performedById,
+        previousRole: h.previousRoleSnapshot,
+        replacementRole: h.replacementRoleSnapshot,
+        actorName: h.actorNameSnapshot,
+        actorRole: h.actorRoleSnapshot,
+        previousRelationshipId: h.previousRelationshipId,
+        newRelationshipId: h.newRelationshipId,
         previousStatus: h.previousStatus,
         source: h.source,
         createdAt: h.createdAt.toISOString(),

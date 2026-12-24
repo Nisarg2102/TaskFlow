@@ -93,10 +93,7 @@ export class RoleChangeCoordinator {
       }),
     ]);
 
-    const assignerTransferCount =
-      account.role === 'HOD' && params.targetRole === 'MEMBER'
-        ? assignerTasks.length
-        : 0;
+    const assignerTransferCount = 0;
 
     const stateDigest = this.previewTokens.computeStateDigest({
       currentRole: account.role,
@@ -295,96 +292,11 @@ export class RoleChangeCoordinator {
             throw new RoleChangeBlockedError();
           }
 
-          let assignerTransferCount = 0;
-          const affectedTaskIds: string[] = [];
+          const assignerTransferCount = 0;
           const affectedObserverIds = new Set<string>([target.id]);
-
-          if (
-            target.role === 'HOD' &&
-            params.input.targetRole === 'MEMBER' &&
-            assignerTasks.length > 0
-          ) {
-            const head = headAccount
-              ? lockedAccounts.get(headAccount.id)
-              : undefined;
-            if (!head || !head.role) {
-              throw new ResourceNotFoundError(
-                'EMPLOYEE_NOT_FOUND',
-                'System Head account not found.',
-              );
-            }
-            affectedObserverIds.add(head.id);
-
-            const assigneeIds = Array.from(
-              new Set(
-                assignerTasks
-                  .map((t) => t.currentAssigneeId)
-                  .filter((id): id is string => id !== null),
-              ),
-            );
-            const assignees = assigneeIds.length
-              ? await ctx.tx.account.findMany({
-                  where: { id: { in: assigneeIds } },
-                  select: { id: true, fullName: true, role: true },
-                })
-              : [];
-            const assigneeMap = new Map(assignees.map((a) => [a.id, a]));
-
-            for (const task of assignerTasks) {
-              if (task.currentAssigneeId) {
-                affectedObserverIds.add(task.currentAssigneeId);
-                await ctx.tx.assignmentRelationship.updateMany({
-                  where: { taskId: task.id, closedAt: null },
-                  data: {
-                    closedAt: ctx.startedAt,
-                    closureSource: 'ASSIGNER_TRANSFER',
-                  },
-                });
-                const assignee = assigneeMap.get(task.currentAssigneeId);
-                if (assignee && assignee.role) {
-                  await ctx.tx.assignmentRelationship.create({
-                    data: {
-                      taskId: task.id,
-                      assignerId: head.id,
-                      employeeId: assignee.id,
-                      createdAt: ctx.startedAt,
-                      creationSource: 'ASSIGNER_TRANSFER',
-                      assignerNameSnapshot: head.fullName,
-                      assignerRoleSnapshot: head.role,
-                      employeeNameSnapshot: assignee.fullName,
-                      employeeRoleSnapshot: assignee.role,
-                    },
-                  });
-                }
-              }
-
-              await ctx.tx.task.update({
-                where: { id: task.id },
-                data: {
-                  currentAssignerId: head.id,
-                  assignerResponsibilitySince: ctx.startedAt,
-                  lastModifiedAt: ctx.startedAt,
-                  updatedAt: ctx.startedAt,
-                  version: { increment: 1 },
-                },
-              });
-
-              assignerTransferCount += 1;
-              affectedTaskIds.push(task.id);
-            }
-
-            await this.notifications.emitInTransaction(ctx, {
-              recipientAccountId: head.id,
-              recipientIdentityId: head.id,
-              businessEventId: randomUUID(),
-              eventType: 'ASSIGNER_RESPONSIBILITIES_TRANSFERRED',
-              category: 'TASK_MANAGEMENT',
-              title: 'Assigner Responsibilities Transferred',
-              summary: `${assignerTransferCount} unfinished task(s) from ${target.fullName} transferred to Head.`,
-              destinationType: 'TASK_COLLECTION',
-              affectedCount: assignerTransferCount,
-              affectedTaskIds,
-            });
+          for (const task of assignerTasks) {
+            if (task.currentAssigneeId)
+              affectedObserverIds.add(task.currentAssigneeId);
           }
 
           const updatedAccount = await ctx.tx.account.update({

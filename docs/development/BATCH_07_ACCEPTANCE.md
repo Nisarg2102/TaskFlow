@@ -25,7 +25,7 @@ Local verification, 9 December 2026. Release decision: **hold**. Client approval
 
 | Item | Required evidence or decision |
 |---|---|
-| Secure Google linking, CONFLICT-AUTH-004 | Owner review of GOOGLE_LINKING_PROPOSAL.md. Registration Exceptional Workflow §§15–16 requires ownership proof. API-DES-001 §§27, 42 and 45 omit the continuation. Adopt the explicit proof flow after security and API review, or approve a scope amendment. |
+| Secure Google linking, CONFLICT-AUTH-004 | Contract approved for all four roles. Simulated browser verification passed. Live four-role consent remains deferred by the owner. |
 | External providers | Verified live Google identity exchange and redirect to registration at 20:35 IST on 9 December 2026. Owner confirmed receipt of the Resend message in the authorized inbox. |
 | Operational readiness | Approve Stage 16 hosting and independent durable recovery storage. Verify backup, fencing, restoration, replay, RPO and RTO in the approved environment. |
 | Performance | Local 50/100/200 virtual-user k6 ramp passed using one synthetic session and 20 tasks. Deployment-equivalent capacity remains unverified. |
@@ -54,3 +54,7 @@ SEC-REC-02 has been implemented and unit-tested locally in `ProfileService.chang
 - Implemented managed concurrency-bounded polling & graceful shutdown drain in `EmailOutboxProcessor.startPolling()` / `stopPolling()` (`apps/worker/src/main.ts`) and added `--env-file-if-exists=../../.env` in `apps/api/package.json` and `apps/worker/package.json`.
 - Added OAuth user-cancellation/failure callback redirects (`/login?error=oauth_cancelled|oauth_failed`) and wired automatic `ReauthenticationDialog` prompting on `REAUTHENTICATION_REQUIRED` in `EmployeeManagementView`.
 - Live `.env` verification passed: Google OAuth (`302` → `/v3/signin/identifier`, `400 invalid_grant` on `/token`), Resend sending-scoped API key (`401 restricted_api_key` on `/domains`), and compiled `AppModule` / `WorkerModule` startup (`batch07-fullstack-integration.spec.ts` `2/2`, full Playwright suite `14/14`, PostgreSQL 18 DB suite `22/22`, API Jest `28/28`, Vitest packages `88/88`).
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+Implemented and tested with an isolated Google adapter. Owner deferred live four-role Google verification. Stage 16 independent journal integration and a provider-backed recovery drill remain production gates.

@@ -158,6 +158,16 @@ export class RecoveryJournalCoordinator {
     let prepared: RecoveryJournalEntry;
     try {
       prepared = await this.journal.prepareIntent(params.prepareInput);
+      const plan = params.prepareInput;
+      if (
+        prepared.state !== 'PREPARED' ||
+        prepared.operationId !== plan.operationId ||
+        prepared.planDigest !== plan.planDigest ||
+        prepared.requestDigest !== plan.requestDigest ||
+        prepared.actorIdentityId !== plan.actorIdentityId ||
+        prepared.recordType !== plan.recordType
+      )
+        throw new Error('Invalid journal acknowledgement');
     } catch (error) {
       throw new DomainError({
         code: 'DATABASE_UNAVAILABLE',
@@ -189,6 +199,12 @@ export class RecoveryJournalCoordinator {
         prepared.operationId,
         prepared.journalVersion,
       );
+      if (
+        committed.operationId !== prepared.operationId ||
+        committed.state !== 'COMMITTED' ||
+        committed.planDigest !== prepared.planDigest
+      )
+        throw new Error('Invalid journal finalization');
       return {
         durableConfirmed: true,
         httpStatus: 200,
@@ -220,10 +236,32 @@ export class RecoveryJournalCoordinator {
   async getSafeOperationStatus(
     operationId: string,
     actorIdentityId: string,
+    hasCommittedLink?: () => Promise<boolean>,
   ): Promise<OperationStatusResponse> {
-    const entry = await this.journal.getEntry(operationId);
+    let entry = await this.journal.getEntry(operationId);
     if (!entry || entry.actorIdentityId !== actorIdentityId) {
       throw new ResourceNotFoundError('OPERATION_NOT_FOUND');
+    }
+    if (
+      entry.recordType === 'SECURITY_STATE_CHANGE' &&
+      (entry.state === 'PREPARED' || entry.state === 'UNRESOLVED') &&
+      (await hasCommittedLink?.())
+    ) {
+      try {
+        const updated = await this.journal.markCommitted(
+          operationId,
+          entry.journalVersion,
+        );
+        if (
+          updated.operationId === operationId &&
+          updated.state === 'COMMITTED' &&
+          updated.actorIdentityId === actorIdentityId &&
+          updated.planDigest === entry.planDigest
+        )
+          entry = updated;
+      } catch {
+        /* Continue reporting pending until the external acknowledgement is certain. */
+      }
     }
     return {
       operationId: entry.operationId,

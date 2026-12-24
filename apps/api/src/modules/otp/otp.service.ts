@@ -26,6 +26,7 @@ export interface IssueOtpChallengeInput {
   readonly destinationEmail: string;
   readonly outboxEventType: NotificationEventType;
   readonly recipientName?: string;
+  readonly passwordChange?: boolean;
   readonly enforceCooldown?: boolean;
 }
 
@@ -118,6 +119,7 @@ export class OtpService {
       destinationEmail: normalizedEmail,
       protectedPayloadPlaintext: JSON.stringify({
         otp: otpCode,
+        ...(input.passwordChange ? { passwordChange: true } : {}),
         expiresMinutes: Math.round(SECURITY_LIFETIMES.otpValiditySeconds / 60),
         purpose: input.purpose,
         recipientName: input.recipientName ?? null,

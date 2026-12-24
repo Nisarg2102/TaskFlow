@@ -5,7 +5,7 @@ import { RoleDashboardView } from '../../../src/features/dashboard/role-dashboar
 
 export default function DashboardPage() {
   return (
-    <ProtectedRouteShell>
+    <ProtectedRouteShell containerClassName="max-w-[1600px] py-3 sm:py-3.5">
       <RoleDashboardView />
     </ProtectedRouteShell>
   );

@@ -1,3 +1,4 @@
+import { verifyGoogleIdToken } from './google-id-token';
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import {
@@ -184,6 +185,8 @@ export class GoogleOidcService {
 
     const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         code: params.code,
@@ -206,43 +209,24 @@ export class GoogleOidcService {
       throw new OAuthAuthenticationFailedError('Missing OIDC ID token.');
     }
 
-    const verifyResponse = await fetch(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokenPayload.id_token)}`,
+    // Only the public signing keys are requested. No token is placed in a URL.
+    const keyResponse = await fetch(
+      'https://www.googleapis.com/oauth2/v3/certs',
+      { redirect: 'error', signal: AbortSignal.timeout(8000) },
     );
-    if (!verifyResponse.ok) {
-      throw new OAuthAuthenticationFailedError();
-    }
-
-    const claims = (await verifyResponse.json()) as {
-      iss?: string;
-      aud?: string;
-      sub?: string;
-      email?: string;
-      email_verified?: string | boolean;
-      nonce?: string;
-      exp?: string;
-      auth_time?: string;
-      name?: string;
-    };
-
-    if (claims.aud !== clientId || claims.nonce !== params.expectedNonce) {
-      throw new OAuthAuthenticationFailedError(
-        'Token audience or nonce mismatch.',
-      );
-    }
-    if (claims.exp && Number(claims.exp) * 1000 <= Date.now()) {
-      throw new OAuthAuthenticationFailedError('Google ID token expired.');
-    }
-
+    if (!keyResponse.ok) throw new OAuthAuthenticationFailedError();
+    const claims = verifyGoogleIdToken(
+      tokenPayload.id_token,
+      await keyResponse.json(),
+      clientId,
+      params.expectedNonce,
+    );
     return {
-      issuer: claims.iss ?? '',
-      subject: claims.sub ?? '',
-      email: claims.email ?? '',
-      emailVerified:
-        claims.email_verified === true || claims.email_verified === 'true',
-      authTimeEpochSeconds: claims.auth_time
-        ? Number(claims.auth_time)
-        : undefined,
+      issuer: claims.iss,
+      subject: claims.sub,
+      email: claims.email,
+      emailVerified: claims.email_verified,
+      authTimeEpochSeconds: claims.auth_time,
       fullName: claims.name,
     };
   }

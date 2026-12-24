@@ -2,6 +2,7 @@
 
 import type { EmployeeRole } from '@tasky/contracts';
 import {
+  MessageCircle,
   Bell,
   CheckSquare,
   ClipboardList,
@@ -12,6 +13,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { useChatCounts } from '../../features/chat/chat-state';
 import Link from 'next/link';
 
 export interface NavigationItem {
@@ -35,7 +37,7 @@ export const APP_NAVIGATION_ITEMS: readonly NavigationItem[] = [
     label: 'Generate Task',
     href: '/generate-task',
     icon: PlusSquare,
-    allowedRoles: ['ADMIN', 'HEAD', 'HOD'],
+    allowedRoles: ['ADMIN', 'HEAD', 'HOD', 'MEMBER'],
   },
   {
     id: 'my-tasks',
@@ -64,6 +66,13 @@ export const APP_NAVIGATION_ITEMS: readonly NavigationItem[] = [
     href: '/employee-management',
     icon: Users,
     allowedRoles: ['ADMIN', 'HEAD'],
+  },
+  {
+    id: 'chat',
+    label: 'Chat',
+    href: '/chat',
+    icon: MessageCircle,
+    allowedRoles: ['ADMIN', 'HEAD', 'HOD', 'MEMBER'],
   },
   {
     id: 'notifications',
@@ -100,6 +109,7 @@ export function RoleNavigation({
   readonly collapsed?: boolean;
   readonly onNavigate?: () => void;
 }) {
+  const { total } = useChatCounts();
   const items = getNavigationItemsForRole(role);
 
   return (
@@ -122,7 +132,7 @@ export function RoleNavigation({
                 onClick={onNavigate}
                 aria-current={isCurrent ? 'page' : undefined}
                 title={collapsed ? item.label : undefined}
-                className={`flex min-h-[40px] items-center gap-3 rounded-[4px] px-3 py-2 text-sm font-medium transition-colors ${
+                className={`relative flex min-h-[40px] items-center gap-3 rounded-[4px] px-3 py-2 text-sm font-medium transition-colors ${
                   isCurrent
                     ? 'bg-[#760009] text-white'
                     : 'text-[#1a1c1e] hover:bg-slate-100'
@@ -132,6 +142,14 @@ export function RoleNavigation({
                 <span className={collapsed ? 'visually-hidden' : 'truncate'}>
                   {item.label}
                 </span>
+                {item.id === 'chat' && total > 0 ? (
+                  <span
+                    className={`rounded-full border border-white bg-[#760009] px-1.5 text-xs text-white ${collapsed ? 'absolute right-0 top-0' : 'ml-auto'}`}
+                    aria-label={total + ' unread messages'}
+                  >
+                    {total}
+                  </span>
+                ) : null}
               </Link>
             </li>
           );

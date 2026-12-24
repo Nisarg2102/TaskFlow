@@ -30,3 +30,7 @@ The 16 workflow PNGs and the embedded profile diagram were inventoried but not v
 The complete endpoint count is no longer blocked by source availability. The original security design is also available for detailed integration. Versioned replacement sections and correction pointers identify the current policy, but preserved legacy RTFs, source diagrams and HTML mockups still contain their historical wording. Their full editorial/visual revision remains work; it is not silently marked done.
 
 Exact executable schema, runtime authorization, API integration, acceptance tests, security tests and recovery drills remain unexecuted. No database, migration or application deployment was performed. This report does not certify production readiness.
+
+## Subsequent CR-002 reconciliation
+
+The findings above describe the earlier review. The [workflow crosswalk](<../Task Document/CURRENT_REQUIREMENTS.md>) identifies superseded historical flows. The [visual reference index](../stitch_tasky/CURRENT_REQUIREMENTS.md) maps the affected designs to the current application. Verification runs are recorded in [TEST_REGISTER.md](../docs/development/TEST_REGISTER.md).

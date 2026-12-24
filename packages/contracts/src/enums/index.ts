@@ -45,6 +45,7 @@ export const assignmentCreationSourceSchema = z.enum([
   'EMPLOYEE_DELETION_TRANSFER',
   'UNASSIGNED_RECOVERY',
   'ASSIGNER_TRANSFER',
+  'MEMBER_TRANSFER',
 ]);
 export type AssignmentCreationSource = z.infer<
   typeof assignmentCreationSourceSchema
@@ -56,6 +57,7 @@ export const assignmentClosureSourceSchema = z.enum([
   'EMPLOYEE_DELETION_UNASSIGNMENT',
   'ASSIGNER_TRANSFER',
   'COMPLETED_ASSIGNEE_DELETION',
+  'MEMBER_TRANSFER',
 ]);
 export type AssignmentClosureSource = z.infer<
   typeof assignmentClosureSourceSchema
@@ -64,6 +66,7 @@ export type AssignmentClosureSource = z.infer<
 export const reassignmentSourceSchema = z.enum([
   'ORDINARY_REASSIGNMENT',
   'EMPLOYEE_DELETION_TRANSFER',
+  'MEMBER_TRANSFER',
 ]);
 export type ReassignmentSource = z.infer<typeof reassignmentSourceSchema>;
 
@@ -157,6 +160,11 @@ export const notificationEventTypeSchema = z.enum([
   'SELF_EMAIL_CHANGE_OTP',
   'PREVIOUS_EMAIL_SECURITY_ALERT',
   'NEW_EMAIL_SECURITY_ALERT',
+  'GOOGLE_ACCOUNT_LINKED',
+  'DEADLINE_ADVANCE',
+  'DEADLINE_TODAY',
+  'DEADLINE_OVERDUE',
+  'PERSONAL_TASK_REMINDER',
 ]);
 export type NotificationEventType = z.infer<typeof notificationEventTypeSchema>;
 

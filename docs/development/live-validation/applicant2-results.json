@@ -1,0 +1,50 @@
+[
+  {
+    "id": "applicant2-1",
+    "role": "PENDING",
+    "route": "/login",
+    "action": "Submit valid credentials",
+    "expected": "Restricted account reaches registration status",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "Restricted account reaches registration status",
+    "evidence": "applicant2-results.json"
+  },
+  {
+    "id": "applicant2-2",
+    "role": "PENDING",
+    "route": "/registration-status",
+    "action": "Inspect decision and try protected dashboard",
+    "expected": "Restricted session displays PENDING and returns to registration status",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "Restricted session displays PENDING and returns to registration status",
+    "evidence": "applicant2-results.json"
+  },
+  {
+    "id": "applicant2-3",
+    "role": "PENDING",
+    "route": "/login",
+    "action": "Sign out and reopen dashboard",
+    "expected": "Signed-out user returns to login",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "Signed-out user returns to login",
+    "evidence": "applicant2-results.json"
+  },
+  {
+    "id": "applicant2-4",
+    "role": "PENDING",
+    "route": "*",
+    "action": "Browser runtime errors",
+    "expected": "No uncaught browser errors",
+    "precondition": "Isolated seeded demo",
+    "method": "Chromium UI",
+    "status": "PASSED",
+    "actual": "No uncaught browser errors",
+    "evidence": "applicant2-results.json"
+  }
+]

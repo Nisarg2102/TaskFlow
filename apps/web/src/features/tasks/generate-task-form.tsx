@@ -1,5 +1,6 @@
 'use client';
 
+import { DeadlineFields, keepDeadline, selectedDeadline } from './deadline';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   calendarDateSchema,
@@ -13,13 +14,12 @@ import {
 } from '@tasky/contracts';
 import { normalizeEntityName } from '@tasky/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorState } from '../../components/feedback/error-state';
 import { LoadingState } from '../../components/feedback/loading-state';
-import { SuccessFeedback } from '../../components/feedback/success-feedback';
+import { TaskCreatedBanner } from './task-created-banner';
 import { PageHeader } from '../../components/layout/page-header';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -47,6 +47,7 @@ export function GenerateTaskForm() {
   const descriptionId = useId();
   const assigneeIdField = useId();
 
+  const [deadline, setDeadline] = useState(keepDeadline);
   const [createdTask, setCreatedTask] = useState<TaskResource | null>(null);
   const [submitError, setSubmitError] = useState<{
     message: string;
@@ -95,6 +96,7 @@ export function GenerateTaskForm() {
     setSubmitError(null);
     setCreatedTask(null);
     idempotencyKeyRef.current = createIdempotencyKey();
+    setDeadline(keepDeadline);
     reset({
       title: '',
       entityName: '',
@@ -107,16 +109,20 @@ export function GenerateTaskForm() {
 
   const onSubmit = async (values: CreateTaskRequest) => {
     setSubmitError(null);
-    setCreatedTask(null);
 
     try {
+      if (selectedDeadline(deadline) === '') {
+        setSubmitError({ message: 'Choose a future deadline in IST.' });
+        return;
+      }
       const task = await createTask(
         apiClient,
-        values,
+        { ...values, deadlineAt: selectedDeadline(deadline) },
         idempotencyKeyRef.current,
       );
       idempotencyKeyRef.current = createIdempotencyKey();
       setCreatedTask(task);
+      setDeadline(keepDeadline);
       reset({
         title: '',
         entityName: '',
@@ -154,27 +160,7 @@ export function GenerateTaskForm() {
         }
       />
 
-      {createdTask ? (
-        <div className="flex flex-col gap-3 rounded-[4px] border border-green-200 bg-green-50 p-4">
-          <SuccessFeedback
-            message={`Task ${createdTask.taskId} created and assigned "${createdTask.title}" for ${createdTask.entityName} in Assigned status.`}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/tasks/${createdTask.id}`}
-              className="inline-flex min-h-[32px] items-center rounded-[4px] border border-[#1d4ed8] bg-[#1d4ed8] px-3 py-1 text-xs font-medium text-white hover:bg-blue-800"
-            >
-              Open Task Detail
-            </Link>
-            <Link
-              href="/task-log"
-              className="inline-flex min-h-[32px] items-center rounded-[4px] border border-[#cbd5e1] bg-white px-3 py-1 text-xs font-medium text-[#1a1c1e] hover:bg-slate-50"
-            >
-              Go to Task Log
-            </Link>
-          </div>
-        </div>
-      ) : null}
+      <TaskCreatedBanner task={createdTask} />
 
       {submitError ? (
         <ErrorState
@@ -187,6 +173,7 @@ export function GenerateTaskForm() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form
           onSubmit={(event) => {
+            setCreatedTask(null);
             void handleSubmit(onSubmit)(event);
           }}
           noValidate
@@ -228,6 +215,7 @@ export function GenerateTaskForm() {
             </div>
           </div>
 
+          <DeadlineFields kind="create" value={deadline} set={setDeadline} />
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor={descriptionId}
@@ -294,7 +282,7 @@ export function GenerateTaskForm() {
               </select>
               {errors.assigneeId ? (
                 <p role="alert" className="text-xs text-red-700">
-                  {errors.assigneeId.message}
+                  Select an eligible employee.
                 </p>
               ) : null}
             </div>

@@ -7,8 +7,10 @@ import {
   type RegistrationReapplyRequest,
 } from '@tasky/contracts';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { ConfirmationDialog } from '../../components/dialogs/confirmation-dialog';
 import { ErrorState } from '../../components/feedback/error-state';
 import { LoadingState } from '../../components/feedback/loading-state';
 import { SuccessFeedback } from '../../components/feedback/success-feedback';
@@ -24,10 +26,13 @@ import {
 } from './registration.api';
 
 export function ApplicantStatusView() {
+  const router = useRouter();
   const { apiClient, clearSession } = useSession();
   const [statusData, setStatusData] =
     useState<ApplicantRegistrationStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -65,10 +70,8 @@ export function ApplicantStatusView() {
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
-      const res = await reapplyForRegistration(apiClient, values);
-      setSuccessMsg(
-        `Reapplication ${res.registration.requestId} submitted for review.`,
-      );
+      await reapplyForRegistration(apiClient, values);
+      setSuccessMsg('Reapplication submitted for review.');
       await loadStatus();
     } catch (error) {
       setErrorMsg(
@@ -80,8 +83,29 @@ export function ApplicantStatusView() {
   };
 
   const handleSignOut = async () => {
-    await logoutSession(apiClient);
-    await clearSession();
+    if (signingOut) return;
+    setSigningOut(true);
+    setErrorMsg(null);
+    try {
+      await logoutSession(apiClient);
+      setSignOutConfirmOpen(false);
+      await clearSession();
+      router.push('/login');
+    } catch (error) {
+      setSignOutConfirmOpen(false);
+      if (error instanceof ApiClientError && error.isUnauthorized) {
+        await clearSession();
+        router.push('/login');
+        return;
+      }
+      setErrorMsg(
+        error instanceof ApiClientError
+          ? error.message
+          : 'Unable to sign out right now. Please try again.',
+      );
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   if (loading) {
@@ -106,11 +130,6 @@ export function ApplicantStatusView() {
           <h1 className="text-2xl font-bold text-[#1a1c1e]">
             Registration status
           </h1>
-          {statusData ? (
-            <p className="mt-1 font-mono text-sm text-[#64748b]">
-              {statusData.requestId}
-            </p>
-          ) : null}
         </div>
         {statusData ? (
           <Badge
@@ -163,10 +182,24 @@ export function ApplicantStatusView() {
         </dl>
       ) : null}
 
+      {statusData?.status === 'PENDING' ? (
+        <p role="status" className="text-sm text-[#475569]">
+          Your registration is awaiting approval from an Admin or Head. You
+          don’t need to register again.
+        </p>
+      ) : null}
+
+      {statusData?.status === 'REJECTED' ? (
+        <p role="status" className="text-sm text-[#760009]">
+          Your registration was rejected. Review the remarks above.
+          {statusData.canReapply ? ' You can reapply below.' : null}
+        </p>
+      ) : null}
+
       {statusData?.status === 'APPROVED' ? (
         <div className="flex flex-col gap-3 rounded-[4px] border border-green-200 bg-green-50 p-4 text-sm text-[#15803d]">
           <p className="font-medium">
-            Your registration is approved. Sign in fresh to access your employee
+            Your registration is approved. Sign in again to access your employee
             dashboard.
           </p>
           <Link
@@ -219,11 +252,23 @@ export function ApplicantStatusView() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => void handleSignOut()}
+          loading={signingOut}
+          onClick={() => setSignOutConfirmOpen(true)}
         >
           Sign out
         </Button>
       </div>
+
+      <ConfirmationDialog
+        open={signOutConfirmOpen}
+        title="Sign out"
+        description="Are you sure you want to sign out of your current TaskFlow session?"
+        confirmLabel="Sign out"
+        cancelLabel="Cancel"
+        loading={signingOut}
+        onConfirm={() => void handleSignOut()}
+        onCancel={() => setSignOutConfirmOpen(false)}
+      />
     </div>
   );
 }

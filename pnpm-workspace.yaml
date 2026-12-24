@@ -9,3 +9,9 @@ allowBuilds:
   esbuild: false
   protobufjs: false
   ssh2: false
+
+overrides:
+  '@prisma/config>effect': '3.22.1'
+  'glob@10.5.0': '14.0.6'
+  'glob@13.0.7': '14.0.6'
+  'test-exclude>minimatch': '11.0.11'

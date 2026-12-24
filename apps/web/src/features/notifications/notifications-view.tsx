@@ -1,5 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+import { useChatCounts } from '../chat/chat-state';
+import { displayIdentifiersInSummary } from '../../lib/display-identifiers';
+
 import type {
   NotificationCategory,
   NotificationItem,
@@ -42,6 +46,7 @@ const READ_STATE_OPTIONS: ReadonlyArray<{
 ];
 
 export function NotificationsView() {
+  const chat = useChatCounts();
   const { apiClient, session, epochVersion } = useSession();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -194,15 +199,7 @@ export function NotificationsView() {
         return;
       }
       if (dest.type === 'EMPLOYEE_PROFILE' || dest.type === 'EMAIL_CHANGE') {
-        if (session?.role === 'ADMIN' || session?.role === 'HEAD') {
-          router.push(
-            dest.resourceId === session.accountId
-              ? '/profile'
-              : '/employee-management',
-          );
-        } else {
-          router.push('/profile');
-        }
+        router.push('/profile');
         return;
       }
       setFeedback('Notification destination checked.');
@@ -217,9 +214,18 @@ export function NotificationsView() {
 
   return (
     <div className="flex flex-col gap-6">
+      {chat.items.map((p) => (
+        <Link
+          key={p.id}
+          className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-[#760009]"
+          href={'/chat#' + p.id}
+        >
+          New message from {p.fullName} · {p.unread.length} unread
+        </Link>
+      ))}
       <PageHeader
         title="Notifications"
-        description={`${unreadCount} unread · ${totalCount} total personal notifications. Private query previews never disclose confidential message content.`}
+        description={`${unreadCount} unread · ${totalCount} total business notifications. Query previews never disclose confidential message content.`}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -285,14 +291,14 @@ export function NotificationsView() {
 
       <section
         aria-label="Notification filters"
-        className="grid grid-cols-1 gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-4 md:grid-cols-12"
+        className="grid grid-cols-1 gap-3 rounded-[4px] border border-[#e2e2e2] bg-white p-4 sm:grid-cols-2 lg:grid-cols-12"
       >
-        <div className="md:col-span-8">
+        <div className="lg:col-span-7">
           <Input
             label="Search notifications"
             hideLabel
             type="search"
-            placeholder="Search notification titles and summaries…"
+            placeholder="Search title or summary…"
             value={searchInput}
             onChange={(event) => {
               setSearchInput(event.target.value);
@@ -300,7 +306,7 @@ export function NotificationsView() {
             }}
           />
         </div>
-        <div className="md:col-span-4">
+        <div className="lg:col-span-5">
           <select
             aria-label="Filter notifications by category"
             value={category}
@@ -315,7 +321,7 @@ export function NotificationsView() {
             <option value="COMPLETION_VERIFICATION">
               Completion Verification
             </option>
-            <option value="PRIVATE_QUERIES">Private Queries</option>
+            <option value="PRIVATE_QUERIES">Queries</option>
             <option value="REGISTRATION">Registration</option>
             <option value="EMPLOYEE_MANAGEMENT">Employee Management</option>
             <option value="ACCOUNT_SECURITY">Account Security</option>
@@ -371,9 +377,11 @@ export function NotificationsView() {
                     </span>
                   </div>
                   <h2 className="text-sm font-semibold text-[#1a1c1e]">
-                    {item.title}
+                    {displayIdentifiersInSummary(item.title)}
                   </h2>
-                  <p className="text-sm text-[#64748b]">{item.summary}</p>
+                  <p className="text-sm text-[#64748b]">
+                    {displayIdentifiersInSummary(item.summary)}
+                  </p>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -383,7 +391,10 @@ export function NotificationsView() {
                       size="sm"
                       onClick={() => void handleOpenDestination(item)}
                     >
-                      Open
+                      {item.eventType === 'PERSONAL_TASK_REMINDER' ||
+                      item.eventType.startsWith('DEADLINE_')
+                        ? 'View Task'
+                        : 'Open'}
                     </Button>
                   ) : null}
                   {!item.isRead ? (

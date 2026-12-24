@@ -197,3 +197,44 @@ The My Profile RTF begins at §4, omits several section numbers and repeats logo
 Read the complete extracted text of fourteen further business sources: Admin pages content.rtf, Hod(head) pages content.rtf, Hod pages content.rtf, Member pages content.rtf, Dashboard Functionalities.rtf, Employ Management Work Flow.rtf, Exceptional WorkFlow.rtf, Registration exceptional Work Flow.rtf, Task editing Work flow.rtf, Task Deletion Work Flow.rtf, Task_Assignment_and_Visibility_Permissions.docx, Request Log.rtf, Task Completion verification work flow.rtf, TaskLog.rtf. Read NFR §§1–30 completely. DOCX is text-reviewed; its client-confirmation metadata is not final approval. All business RTF texts in the inventoried Task Document root are now read; source reading does not imply completed cross-document reconciliation.
 
 Architecture continuation: HLD §§1–45, top-level LLD §§1–48, Technology Stack §§1–33, original Project Structure §§1–130 fully read. Entire normalized diff against project-structure v1.1 inspected. This does not claim all nested LLD corrections or every database invariant newly compared.
+
+The owner-approved [CR-002 business amendment](<../../Task Document/CR-002 Collaborative Task Management.md>) is the authority for collaborative assignment, shared query reading, transfer, management succession and their acceptance criteria. The [workflow crosswalk](<../../Task Document/CURRENT_REQUIREMENTS.md>) maps earlier diagrams and role documents to the affected sections.
+
+## AUTH-004 — 12 December 2026 · Approved amendment
+
+GOOGLE_LINKING_PROPOSAL.md now contains the approved technical contract. See API Documentation/v1.1/AUTH-004.openapi.json and tests/e2e/auth004.spec.ts.
+
+## CR-003 · Assignee transfer authority · 15 December 2026
+
+[Owner-approved CR-003](<../../Task Document/CR-003 Transfer Authority.md>) governs assignee transfers.
+
+## CR-004 · 17 December 2026
+
+[Owner change request](<../../Task Document/CR-004 Internal Employee Chat.md>) · [API supplement](<../../API Documentation/v1.1/CR-004.openapi.json>) · [Operations](../operations/BACKUP_AND_DISASTER_RECOVERY.md) · [Desktop](cr004/desktop.png) · [Mobile](cr004/mobile.png)
+
+
+## CR-005 · Personal task reminders · 18 December 2026
+
+Task Document/CR-005 Personal Task Reminders.md governs the change. See the current functional, HLD, LLD, security, API and nonfunctional requirements, Database design/README.md, API Documentation/v1.1/CR-005.openapi.json and the CD-25 recovery runbook.
+
+
+## CR-006 v1.1 · 21 December 2026
+
+[Owner amendment and reconciled sections 1–45](<../../Task Document/CR-006 Task Deadlines.md>) · [Local verification and screenshots](cr006/README.md).
+
+## Hosting and production preparation
+
+- [Master infrastructure specification](../operations/MASTER_INFRASTRUCTURE_SPECIFICATION.md) — owner source, §§1–25.
+- [Implementation readiness review](../operations/INFRASTRUCTURE_COMPATIBILITY_REVIEW.md) — static findings, deployment configuration, release gates and outstanding decisions.
+
+## Seasonal monitoring and immediate email
+
+[Owner specification](../operations/MONITORING_AND_IMMEDIATE_EMAIL.md) and [implementation review](../operations/DELIVERY_READINESS.md).
+
+## Stage 16 · Final hosting submission
+
+[Owner specification](../operations/FINAL_INFRASTRUCTURE_SPECIFICATION.md) · [Gap report and effective decisions](../operations/STAGE_16_GAP_REPORT.md)
+
+## Stage 16 · Independent monitoring
+
+[Independent infrastructure monitoring](../operations/INDEPENDENT_MONITORING.md) controls the monitoring portions of the master and final specifications.

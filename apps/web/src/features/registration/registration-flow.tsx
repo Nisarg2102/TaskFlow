@@ -1,5 +1,7 @@
 'use client';
 
+import { GoogleLogo } from '../../components/ui/google-logo';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   googleRegistrationCompleteRequestSchema,
@@ -87,11 +89,24 @@ export function RegistrationFlow({
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
-      await requestRegistrationOtp(apiClient, values);
+      const result = await requestRegistrationOtp(apiClient, values);
+      if (!result.accepted) {
+        const messages = {
+          ACTIVE: 'Your account already exists. Please sign in.',
+          PENDING: 'Your registration is awaiting approval from an Admin or Head.',
+          REJECTED: 'Your registration was rejected. Please sign in to reapply.',
+        };
+        otpForm.reset();
+        setStep('EMAIL');
+        setNoticeMsg(messages[result.status]);
+        return;
+      }
       setVerifiedEmail(values.email);
       detailsForm.setValue('email', values.email);
       setNoticeMsg(
-        'If eligible, a 6-digit verification code has been dispatched to your email.',
+        process.env.NEXT_PUBLIC_TASKFLOW_DEMO === 'true'
+          ? 'This demo does not send verification codes to real inboxes.'
+          : 'Check your inbox and spam folder for a six-digit verification code.',
       );
       setStep('OTP');
     } catch (error) {
@@ -171,6 +186,7 @@ export function RegistrationFlow({
         <>
           <form
             onSubmit={emailForm.handleSubmit(handleSendOtp)}
+            onChange={() => setNoticeMsg(null)}
             className="flex flex-col gap-4"
             noValidate
           >
@@ -178,6 +194,7 @@ export function RegistrationFlow({
               label="Work email address"
               type="email"
               autoComplete="email"
+              readOnly={emailForm.formState.isSubmitting}
               required
               error={emailForm.formState.errors.email?.message}
               {...emailForm.register('email')}
@@ -187,18 +204,27 @@ export function RegistrationFlow({
             </Button>
           </form>
 
-          <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#64748b]">
-            <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
-            <span>Or</span>
-            <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
-          </div>
-
-          <a
-            href="/api/v1/auth/google?intent=REGISTRATION"
-            className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[4px] border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#1a1c1e] hover:bg-slate-50"
-          >
-            Register with Google
-          </a>
+          {process.env.NEXT_PUBLIC_TASKFLOW_DEMO === 'true' ? (
+            <p className="text-sm text-slate-600">
+              Google registration is unavailable in this demo.
+            </p>
+          ) : (
+            <>
+              {' '}
+              <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-[#64748b]">
+                <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
+                <span>Or</span>
+                <span className="h-px flex-1 bg-[#e2e2e2]" aria-hidden="true" />
+              </div>
+              <a
+                href="/api/v1/auth/google?intent=REGISTRATION"
+                className="inline-flex min-h-[40px] w-full items-center justify-center rounded-[4px] border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#1a1c1e] hover:bg-slate-50 gap-2"
+              >
+                <GoogleLogo />
+                Register with Google
+              </a>{' '}
+            </>
+          )}
         </>
       ) : null}
 
@@ -213,7 +239,7 @@ export function RegistrationFlow({
             inputMode="numeric"
             maxLength={6}
             required
-            hint={`Enter the code sent to ${verifiedEmail}`}
+            hint={`Registration email: ${verifiedEmail}`}
             error={otpForm.formState.errors.otp?.message}
             {...otpForm.register('otp')}
           />
@@ -256,7 +282,7 @@ export function RegistrationFlow({
             type="password"
             autoComplete="new-password"
             required
-            hint="15 to 128 characters."
+            hint="8 to 128 characters."
             error={detailsForm.formState.errors.password?.message}
             {...detailsForm.register('password')}
           />

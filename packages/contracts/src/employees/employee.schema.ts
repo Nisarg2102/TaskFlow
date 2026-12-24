@@ -142,6 +142,13 @@ export const employeeDeletionPreviewSchema = z.object({
   employeeRole: employeeRoleSchema,
   unfinishedPersonallyAssignedCount: z.number().int().nonnegative(),
   assignerTransferCount: z.number().int().nonnegative(),
+  eligibleManagementSuccessors: z.array(
+    z.object({
+      id: resourceIdSchema,
+      fullName: z.string().min(1),
+      role: employeeRoleSchema,
+    }),
+  ),
   allowedDeletionModes: z.array(deletionModeSchema),
   transferTasks: z.array(deletionTransferTaskPreviewSchema),
   employeeVersion: decimalStringSchema,
@@ -191,6 +198,7 @@ export const deleteEmployeeRequestSchema = z
     expectedVersion: expectedVersionSchema,
     previewToken: z.string().min(16).max(512),
     transfers: z.array(employeeDeletionTransferItemSchema).default([]),
+    managementSuccessorId: resourceIdSchema.optional(),
   })
   .strict();
 export type DeleteEmployeeRequest = z.infer<typeof deleteEmployeeRequestSchema>;

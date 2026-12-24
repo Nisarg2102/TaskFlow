@@ -27,16 +27,14 @@ export interface CompletedTaskAccessTarget {
   readonly completedEmployeeRole: EmployeeRole;
 }
 
+export function assignmentRoles(role: EmployeeRole): EmployeeRole[] {
+  return role === 'HEAD' ? ['HOD', 'MEMBER'] : ['HEAD', 'HOD', 'MEMBER'];
+}
+
 @Injectable()
 export class TasksPolicy {
   getAllowedTargetRoles(assignerRole: EmployeeRole): readonly EmployeeRole[] {
-    if (assignerRole === 'ADMIN') {
-      return ['HEAD', 'HOD', 'MEMBER'];
-    }
-    if (assignerRole === 'HEAD' || assignerRole === 'HOD') {
-      return ['MEMBER'];
-    }
-    return [];
+    return assignmentRoles(assignerRole);
   }
 
   assertCanAssignTo(
@@ -47,11 +45,7 @@ export class TasksPolicy {
       readonly status: string;
     } | null,
   ): asserts target is { id: string; role: EmployeeRole; status: 'ACTIVE' } {
-    if (
-      !assigner.role ||
-      assigner.role === 'MEMBER' ||
-      assigner.status !== 'ACTIVE'
-    ) {
+    if (!assigner.role || assigner.status !== 'ACTIVE') {
       throw new ForbiddenError('Your role does not permit assigning tasks.');
     }
     if (target && target.id === assigner.accountId) {
@@ -86,13 +80,17 @@ export class TasksPolicy {
       return task.currentAssignerId === actor.accountId;
     }
     if (actor.role === 'MEMBER') {
-      return task.currentAssigneeId === actor.accountId;
+      return (
+        task.currentAssigneeId === actor.accountId ||
+        task.currentAssignerId === actor.accountId
+      );
     }
     // HEAD or HOD
     return (
       task.currentAssigneeId === actor.accountId ||
       task.currentAssignerId === actor.accountId ||
-      task.currentAssigneeRole === 'MEMBER'
+      (task.currentAssigneeRole !== null &&
+        assignmentRoles(actor.role).includes(task.currentAssigneeRole))
     );
   }
 
@@ -106,7 +104,10 @@ export class TasksPolicy {
     if (actor.role === 'ADMIN') {
       return true;
     }
-    if (accepted.submittedById === actor.accountId) {
+    if (
+      accepted.submittedById === actor.accountId ||
+      accepted.reviewedById === actor.accountId
+    ) {
       return true;
     }
     if (actor.role === 'HEAD' || actor.role === 'HOD') {
@@ -178,7 +179,7 @@ export class TasksPolicy {
     return {
       edit: isAssigner && isEditableState,
       reassign: isAssigner && !isUnassigned && isEditableState,
-      delete: isAssigner && isEditableState,
+      delete: isAssigner && actor.role !== 'MEMBER' && isEditableState,
       open:
         isAssignee &&
         (task.status === 'ASSIGNED' || task.status === 'REOPENED'),

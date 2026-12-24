@@ -29,55 +29,47 @@ describe('BATCH-03 TasksPolicy, QueriesPolicy, and CompletedCursorService', () =
   const tasksPolicy = new TasksPolicy();
   const queriesPolicy = new QueriesPolicy();
 
-  it('enforces hierarchical assignment eligibility and rejects self-assignment', () => {
-    const admin = makeActor('admin-1', 'ADMIN');
-    const head = makeActor('head-1', 'HEAD');
-    const hod = makeActor('hod-1', 'HOD');
-    const member = makeActor('member-1', 'MEMBER');
-
-    expect(tasksPolicy.getAllowedTargetRoles('ADMIN')).toEqual([
-      'HEAD',
-      'HOD',
-      'MEMBER',
-    ]);
-    expect(tasksPolicy.getAllowedTargetRoles('HEAD')).toEqual(['MEMBER']);
-    expect(tasksPolicy.getAllowedTargetRoles('HOD')).toEqual(['MEMBER']);
-    expect(tasksPolicy.getAllowedTargetRoles('MEMBER')).toEqual([]);
-
-    expect(() =>
-      tasksPolicy.assertCanAssignTo(admin, {
-        id: 'admin-1',
-        role: 'ADMIN',
-        status: 'ACTIVE',
-      }),
-    ).toThrow(SelfAssignmentNotAllowedError);
-
-    expect(() =>
-      tasksPolicy.assertCanAssignTo(head, {
-        id: 'hod-1',
-        role: 'HOD',
-        status: 'ACTIVE',
-      }),
-    ).toThrow(AssigneeNotEligibleError);
-
-    expect(() =>
-      tasksPolicy.assertCanAssignTo(hod, {
-        id: 'member-1',
-        role: 'MEMBER',
-        status: 'ACTIVE',
-      }),
-    ).not.toThrow();
-
-    expect(() =>
-      tasksPolicy.assertCanAssignTo(member, {
-        id: 'member-2',
-        role: 'MEMBER',
-        status: 'ACTIVE',
-      }),
-    ).toThrow('Your role does not permit assigning tasks.');
+  it('enforces the CR-002 assignment matrix, active status and self-assignment', () => {
+    const roles: EmployeeRole[] = ['ADMIN', 'HEAD', 'HOD', 'MEMBER'];
+    const permitted: Record<EmployeeRole, EmployeeRole[]> = {
+      ADMIN: ['HEAD', 'HOD', 'MEMBER'],
+      HEAD: ['HOD', 'MEMBER'],
+      HOD: ['HEAD', 'HOD', 'MEMBER'],
+      MEMBER: ['HEAD', 'HOD', 'MEMBER'],
+    };
+    for (const source of roles) {
+      const actor = makeActor('source', source);
+      expect(tasksPolicy.getAllowedTargetRoles(source)).toEqual(
+        permitted[source],
+      );
+      for (const target of roles) {
+        const assign = () =>
+          tasksPolicy.assertCanAssignTo(actor, {
+            id: 'target',
+            role: target,
+            status: 'ACTIVE',
+          });
+        if (permitted[source].includes(target)) expect(assign).not.toThrow();
+        else expect(assign).toThrow(AssigneeNotEligibleError);
+      }
+      expect(() =>
+        tasksPolicy.assertCanAssignTo(actor, {
+          id: 'source',
+          role: source,
+          status: 'ACTIVE',
+        }),
+      ).toThrow(SelfAssignmentNotAllowedError);
+      expect(() =>
+        tasksPolicy.assertCanAssignTo(actor, {
+          id: 'inactive',
+          role: 'MEMBER',
+          status: 'PENDING',
+        }),
+      ).toThrow(AssigneeNotEligibleError);
+    }
   });
 
-  it('enforces active task visibility including peer HOD isolation and unassigned scoping', () => {
+  it('enforces active task visibility including peer HOD reads and unassigned scoping', () => {
     const admin = makeActor('admin-1', 'ADMIN');
     const head = makeActor('head-1', 'HEAD');
     const hodA = makeActor('hod-a', 'HOD');
@@ -96,7 +88,18 @@ describe('BATCH-03 TasksPolicy, QueriesPolicy, and CompletedCursorService', () =
     expect(tasksPolicy.canViewActiveTask(admin, headAssignedToHodA)).toBe(true);
     expect(tasksPolicy.canViewActiveTask(head, headAssignedToHodA)).toBe(true);
     expect(tasksPolicy.canViewActiveTask(hodA, headAssignedToHodA)).toBe(true);
-    expect(tasksPolicy.canViewActiveTask(hodB, headAssignedToHodA)).toBe(false);
+    expect(tasksPolicy.canViewActiveTask(hodB, headAssignedToHodA)).toBe(true);
+    expect(() =>
+      tasksPolicy.assertAssignerMutationAllowed(hodB, headAssignedToHodA, 1),
+    ).toThrow();
+    expect(
+      tasksPolicy.canViewActiveTask(hodB, {
+        ...headAssignedToHodA,
+        currentAssignerId: admin.accountId,
+        currentAssigneeId: head.accountId,
+        currentAssigneeRole: 'HEAD',
+      }),
+    ).toBe(true);
     expect(tasksPolicy.canViewActiveTask(memberA, headAssignedToHodA)).toBe(
       false,
     );
@@ -125,6 +128,65 @@ describe('BATCH-03 TasksPolicy, QueriesPolicy, and CompletedCursorService', () =
     expect(tasksPolicy.canViewActiveTask(memberA, memberTask)).toBe(true);
     expect(tasksPolicy.canViewActiveTask(memberB, memberTask)).toBe(false);
     expect(tasksPolicy.canViewActiveTask(hodB, memberTask)).toBe(true);
+  });
+
+  it('offers Members management actions only on tasks they manage and withholds deletion', () => {
+    const member = makeActor('member-a', 'MEMBER');
+    const managed = {
+      status: 'IN_PROGRESS' as const,
+      currentAssignerId: 'member-a',
+      currentAssigneeId: 'head-a',
+    };
+    expect(tasksPolicy.computeAvailableActions(member, managed)).toMatchObject({
+      edit: true,
+      reassign: true,
+      delete: false,
+      open: false,
+      submitCompletion: false,
+      verifyCompletion: false,
+    });
+    expect(
+      tasksPolicy.computeAvailableActions(member, {
+        ...managed,
+        status: 'UNDER_REVIEW',
+      }).verifyCompletion,
+    ).toBe(true);
+    expect(
+      tasksPolicy.computeAvailableActions(
+        makeActor('member-b', 'MEMBER'),
+        managed,
+      ),
+    ).toMatchObject({ edit: false, reassign: false, delete: false });
+  });
+
+  it('preserves a demoted manager’s task access and completed review history', () => {
+    const manager = makeActor('former-hod', 'MEMBER');
+    expect(
+      tasksPolicy.canViewActiveTask(manager, {
+        id: 'managed-task',
+        status: 'IN_PROGRESS',
+        currentAssignerId: manager.accountId,
+        currentAssigneeId: 'worker',
+        currentAssigneeRole: 'HOD',
+        version: 1,
+      }),
+    ).toBe(true);
+    expect(
+      tasksPolicy.canViewCompletedTask(manager, {
+        id: 'completed-task',
+        submittedById: 'worker',
+        reviewedById: manager.accountId,
+        completedEmployeeRole: 'HOD',
+      }),
+    ).toBe(true);
+    expect(
+      tasksPolicy.canViewCompletedTask(makeActor('other', 'MEMBER'), {
+        id: 'completed-task',
+        submittedById: 'worker',
+        reviewedById: manager.accountId,
+        completedEmployeeRole: 'HOD',
+      }),
+    ).toBe(false);
   });
 
   it('enforces CR-001 completed-task visibility predicate and strict participant-only private queries', () => {

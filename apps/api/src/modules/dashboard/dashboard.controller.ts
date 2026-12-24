@@ -34,8 +34,12 @@ export class DashboardController {
   }
 
   @Get('action-required')
-  getActionRequired(@CurrentAccount() actor: AuthenticatedActor) {
-    return this.dashboardService.getActionRequired(actor);
+  getActionRequired(
+    @CurrentAccount() actor: AuthenticatedActor,
+    @Query(new SchemaValidationPipe(dashboardFilterQuerySchema))
+    query: DashboardFilterQuery,
+  ) {
+    return this.dashboardService.getActionRequired(actor, query);
   }
 
   @Get('distributions')

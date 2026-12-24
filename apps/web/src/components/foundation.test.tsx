@@ -36,6 +36,7 @@ describe('Shared frontend foundation components', () => {
       'task-log',
       'request-log',
       'employee-management',
+      'chat',
       'notifications',
       'profile',
     ]);
@@ -46,6 +47,7 @@ describe('Shared frontend foundation components', () => {
       'task-log',
       'request-log',
       'employee-management',
+      'chat',
       'notifications',
       'profile',
     ]);
@@ -54,13 +56,16 @@ describe('Shared frontend foundation components', () => {
       'generate-task',
       'my-tasks',
       'task-log',
+      'chat',
       'notifications',
       'profile',
     ]);
     expect(getNavigationItemsForRole('MEMBER').map((i) => i.id)).toEqual([
       'dashboard',
+      'generate-task',
       'my-tasks',
       'task-log',
+      'chat',
       'notifications',
       'profile',
     ]);
@@ -68,7 +73,7 @@ describe('Shared frontend foundation components', () => {
     render(<RoleNavigation role="MEMBER" currentPath="/my-tasks" />);
     const activeLink = screen.getByRole('link', { name: 'My Tasks' });
     expect(activeLink.getAttribute('aria-current')).toBe('page');
-    expect(screen.queryByRole('link', { name: 'Generate Task' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Generate Task' })).toBeTruthy();
   });
 
   it('renders native confirmation dialog semantics and handles confirm and cancel', () => {
@@ -163,9 +168,29 @@ describe('Shared frontend foundation components', () => {
         />
       </>,
     );
-    expect(screen.getByRole('alert').textContent).toContain(
-      'Reference ID: req-99',
+    expect(screen.getByRole('alert').textContent).toContain('Request failed');
+    expect(screen.getByRole('alert').textContent).not.toMatch(
+      /Reference ID|req-99/,
     );
+  });
+
+  it('shows the demo indicator only for a demo frontend', () => {
+    vi.stubEnv('NEXT_PUBLIC_TASKFLOW_DEMO', 'true');
+    const { unmount } = render(
+      <AppShell role="HEAD" userName="Demo User">
+        Content
+      </AppShell>,
+    );
+    expect(screen.getByText('DEMO ENVIRONMENT')).toBeTruthy();
+    unmount();
+    vi.stubEnv('NEXT_PUBLIC_TASKFLOW_DEMO', '');
+    render(
+      <AppShell role="HEAD" userName="Normal User">
+        Content
+      </AppShell>,
+    );
+    expect(screen.queryByText('DEMO ENVIRONMENT')).toBeNull();
+    vi.unstubAllEnvs();
   });
 
   it('renders AppShell landmarks and invalidates protected query cache on session transition', async () => {
@@ -207,6 +232,11 @@ describe('Shared frontend foundation components', () => {
     expect(
       screen.getByRole('link', { name: 'Skip to main content' }),
     ).toBeTruthy();
+    const brandLinks = screen.getAllByRole('link', { name: 'TaskFlow' });
+    expect(brandLinks.length).toBeGreaterThan(0);
+    for (const link of brandLinks) {
+      expect(link.getAttribute('href')).toBe('/dashboard');
+    }
     expect(screen.getByRole('main')).toBeTruthy();
     expect(screen.getByTestId('epoch').textContent).toBe('0');
 
@@ -218,5 +248,54 @@ describe('Shared frontend foundation components', () => {
     expect(
       queryClient.getQueryData(protectedQueryKey('acc-1', 0, 'tasks')),
     ).toBeUndefined();
+  });
+
+  it('renders Sign out under Profile in both desktop sidebar and mobile drawer when onSignOut is provided', () => {
+    const onSignOut = vi.fn();
+    render(
+      <QueryProvider>
+        <SessionProvider
+          initialSession={{
+            accountId: 'acc-2',
+            role: 'MEMBER',
+            sessionScope: 'EMPLOYEE',
+            fullName: 'Rakesh',
+            email: 'rakesh@tasky.local',
+          }}
+        >
+          <AppShell
+            role="MEMBER"
+            userName="Rakesh"
+            currentPath="/dashboard"
+            onSignOut={onSignOut}
+          >
+            <div>Body</div>
+          </AppShell>
+        </SessionProvider>
+      </QueryProvider>,
+    );
+
+    const desktopSidebar = screen.getByLabelText('Workspace sidebar');
+    const desktopText = desktopSidebar.textContent ?? '';
+    expect(desktopText.indexOf('Profile')).toBeGreaterThan(-1);
+    expect(desktopText.indexOf('Sign out')).toBeGreaterThan(
+      desktopText.indexOf('Profile'),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open navigation menu' }),
+    );
+    const drawer = document.getElementById('mobile-navigation-drawer');
+    expect(drawer).toBeTruthy();
+
+    const drawerText = drawer?.textContent ?? '';
+    expect(drawerText.indexOf('Profile')).toBeGreaterThan(-1);
+    expect(drawerText.indexOf('Sign out')).toBeGreaterThan(
+      drawerText.indexOf('Profile'),
+    );
+
+    const signOutButtons = screen.getAllByRole('button', { name: 'Sign out' });
+    fireEvent.click(signOutButtons[0]!);
+    expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 });

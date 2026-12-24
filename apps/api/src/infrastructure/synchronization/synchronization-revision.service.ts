@@ -33,22 +33,22 @@ export class SynchronizationRevisionService {
       Array.from(deduped.values()),
     );
 
-    for (const { accountId, domain } of ordered) {
-      await ctx.tx.$executeRaw`
-        INSERT INTO app.synchronization_revisions (
-          account_id, domain, revision, updated_at
-        )
-        VALUES (
-          ${accountId}::uuid,
-          ${domain}::app.synchronization_domain,
-          1,
-          ${ctx.startedAt}
-        )
-        ON CONFLICT (account_id, domain)
-        DO UPDATE SET
-          revision = app.synchronization_revisions.revision + 1,
-          updated_at = EXCLUDED.updated_at
-      `;
-    }
+    // Preserve the canonical lock order without a database round trip per row.
+    // PostgreSQL enum order can differ from the domain sort in LockOrderService.
+    await ctx.tx.$executeRaw`
+      INSERT INTO app.synchronization_revisions (
+        account_id, domain, revision, updated_at
+      )
+      SELECT (target->>'accountId')::uuid,
+             (target->>'domain')::app.synchronization_domain,
+             1, ${ctx.startedAt}
+      FROM jsonb_array_elements(${JSON.stringify(ordered)}::jsonb)
+        WITH ORDINALITY AS targets(target, position_index)
+      ORDER BY position_index
+      ON CONFLICT (account_id, domain)
+      DO UPDATE SET
+        revision = app.synchronization_revisions.revision + 1,
+        updated_at = EXCLUDED.updated_at
+    `;
   }
 }

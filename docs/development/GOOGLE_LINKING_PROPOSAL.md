@@ -1,6 +1,28 @@
-# AUTH-004 — secure Google association contract proposal
+# AUTH-004 — secure Google association contract
 
-Status: PROPOSED; not an approved API or security change, and not implementation evidence. This proposal makes the missing decision concrete; it does not supersede the business workflow or existing architecture.
+## AUTH-004 — Owner decision of 12 December 2026
+
+Admin, HOD (Head), HOD and Member have equal eligibility to link their own Google identity under My Profile → Account Security → Sign-in Methods. This supersedes any role-only exclusion for protected accounts. No role can link another person's identity. Preserve the local password and allow either login method on the same account. Keep identity, permissions, role, protected status, registration history, tasks and all unrelated protected-account restrictions. Never provision a second Admin or Head, promote an applicant or bypass approval. Unlinking is outside scope.
+
+Require explicit intent, successful local credential verification, a verified Google identity and explicit confirmation. Email equality alone grants no access. Bind to the authenticated account and session, enforce identity uniqueness, reject replay and apply the same security journal guarantees for every role. Preserve existing session scope. The owner approved the following contract and both notification channels.
+
+## Approved technical contract
+
+POST /api/v1/auth/google/link requires LINK intent. The existing Google callback validates the attempt without associating accounts. POST /api/v1/auth/google/link/confirm accepts attemptId and PREVIEW, CANCEL or CONFIRM. Only CSRF-protected CONFIRM writes the association. See API Documentation/v1.1/AUTH-004.openapi.json.
+
+Require local password reauthentication within five minutes through confirmation. Bind the single-use attempt to session, account, version, proof, state, nonce and PKCE. Protect sensitive context with encryption. Validate signature, issuer, audience, expiry, nonce and matching verified email. Enforce provider subject and account uniqueness under transaction locks. Reject stale, revoked, replayed and restricted sessions.
+
+Prepare the independent journal before mutation. Atomically associate the identity, advance account version, revoke prior sessions, issue a replacement within the original lifetime and scope, and queue one owner-only Account Security notification and one email via the outbox. Finalize after commit. For HTTP 202 use GET /api/v1/operations/{operationId} to reconcile the journal using the committed receipt without repeating association.
+
+Owner approved GOOGLE_ACCOUNT_LINKED once per committed link. Use the title “Google account linked” and message “Google sign-in was added to your TaskFlow account. If this wasn’t you, contact your administrator.” Exclude identity details.
+
+Migration 20261212164000_auth004_google_link adds google_link_attempts, a unique nullable link_operation_id on google_identities and GOOGLE_ACCOUNT_LINKED. Both local databases passed all seven migration checksum checks and retained identical digests for the 25 original tables across their existing columns.
+
+Implemented and tested with an isolated Google adapter. Owner deferred live four-role Google verification. Stage 16 independent journal integration and a provider-backed recovery drill remain production gates.
+
+## Historical proposal (superseded by the contract above)
+
+Role eligibility is approved for Admin, Head, HOD and Member. Only the authenticated account may be targeted. Existing login and reauthentication remain separate from linking. POST /auth/google/link and POST /auth/google/link/confirm, callback continuation, database attempt storage, five-minute proof limit, matching-email restriction, session rotation and notification handling remain proposals. No additional route is approved or registered by this decision.
 
 ## Source and problem
 
@@ -19,7 +41,7 @@ Registration Exceptional Workflow §§15–16 requires an employee with an exist
 - Missing, expired, replayed or wrong-session state; wrong account, stale reauthentication, changed email/role/deleted account; invalid Google claims; cancellation; already-linked provider; and two concurrent claims all fail safely without an unauthorized association.
 - A failure before local commit leaves no association or required local side effects. A lost response or pending journal finalization does not cause a second binding. The existing unique constraints and transaction must arbitrate races.
 - Existing local account, requested/approved role, task history and registration records remain unchanged; a previously deleted employee receives no restored access through a new account.
-- A provider-backed security-journal recovery drill is required before production; a local mock cannot prove durability. No tests in this proposal have run.
+- A provider-backed security-journal recovery drill is required before production; a local mock cannot prove durability. Live association and provider recovery tests remain pending. See TEST_REGISTER.md for separate prelinked login coverage.
 
 ## Options and authority
 

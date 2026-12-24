@@ -9,6 +9,7 @@ import { taskPrioritySchema } from '../enums';
 
 // Structural validation only; assignee eligibility and assignment authority require backend checks.
 export const createTaskRequestSchema = z.object({
+  deadlineAt: z.iso.datetime().nullish(),
   title: requiredBoundedTextSchema(1, 200, 'Title'),
   entityName: entityNameSchema,
   taskDate: calendarDateSchema,

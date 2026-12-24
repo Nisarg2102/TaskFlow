@@ -21,9 +21,11 @@ import { NotificationsView } from './notifications/notifications-view';
 import { EmployeeManagementView } from './employees/employee-management-view';
 import { TaskDetailView } from './tasks/task-detail-view';
 
+const mockRouterPush = vi.fn();
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
-    push: vi.fn(),
+    push: mockRouterPush,
     replace: vi.fn(),
   }),
   usePathname: () => '/notifications',
@@ -156,6 +158,57 @@ describe('BATCH-04 Notification Centre, Employee Operations, and Task Deletion U
     expect(await screen.findByText('Clear All Notifications')).toBeDefined();
   });
 
+  it('navigates Admin to /profile when opening an EMAIL_CHANGE notification', async () => {
+    const summary: NotificationSummary = { unreadCount: 0, totalCount: 1 };
+    const notificationId = '0195f000-0000-7000-8000-000000000202';
+    const emailChangeRequestId = '0195f000-0000-7000-8000-000000000999';
+    const list: NotificationListResponse = {
+      items: [
+        {
+          id: notificationId,
+          eventType: 'EMAIL_CHANGE_COMMITTED',
+          category: 'ACCOUNT_SECURITY',
+          title: 'Email Address Updated',
+          summary:
+            'Your account email address has been changed. Sign in with new@tasky.local.',
+          destinationType: 'EMAIL_CHANGE',
+          affectedCount: null,
+          createdAt: '2026-12-09T10:00:00.000Z',
+          readAt: '2026-12-09T10:01:00.000Z',
+          isRead: true,
+          hasAvailableDestination: true,
+        },
+      ],
+      pagination: {
+        limit: 20,
+        nextCursor: null,
+        hasMore: false,
+      },
+    };
+
+    mockApiClient.get.mockImplementation(async (path: string) => {
+      if (path === '/notifications/summary') return envelope(summary);
+      if (path === '/notifications') return envelope(list);
+      if (path === `/notifications/${notificationId}/destination`) {
+        return envelope({
+          available: true,
+          type: 'EMAIL_CHANGE',
+          resourceId: emailChangeRequestId,
+        });
+      }
+      return envelope({});
+    });
+
+    renderWithQuery(<NotificationsView />);
+
+    expect(await screen.findByText('Email Address Updated')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+
+    await waitFor(() => {
+      expect(mockRouterPush).toHaveBeenCalledWith('/profile');
+    });
+  });
+
   it('renders EmployeeManagementView role-change preview and deletion preview options', async () => {
     const directory: EmployeeListResponse = {
       items: [
@@ -204,7 +257,7 @@ describe('BATCH-04 Notification Centre, Employee Operations, and Task Deletion U
       targetRole: 'MEMBER',
       canChange: true,
       unfinishedPersonallyAssignedCount: 0,
-      assignerTransferCount: 2,
+      assignerTransferCount: 0,
       employeeVersion: '2',
       previewToken: 'role-preview-tok-1234567890',
     };
@@ -214,6 +267,13 @@ describe('BATCH-04 Notification Centre, Employee Operations, and Task Deletion U
       employeeRole: 'HOD',
       unfinishedPersonallyAssignedCount: 1,
       assignerTransferCount: 2,
+      eligibleManagementSuccessors: [
+        {
+          id: '0195f000-0000-7000-8000-000000000020',
+          fullName: 'Replacement HOD',
+          role: 'HOD',
+        },
+      ],
       allowedDeletionModes: ['WITH_TRANSFER', 'WITHOUT_TRANSFER'],
       transferTasks: [
         {
@@ -260,24 +320,35 @@ describe('BATCH-04 Notification Centre, Employee Operations, and Task Deletion U
     renderWithQuery(<EmployeeManagementView />);
 
     const viewBtn = await screen.findByRole('button', { name: 'View' });
-    fireEvent.click(viewBtn);
-
-    expect(await screen.findByText('Role modification')).toBeDefined();
+    const scroll = vi.fn();
+    const previousScroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      fireEvent.click(viewBtn);
+      expect(await screen.findByText('Role modification')).toBeDefined();
+      const details = screen.getByRole('region', { name: 'Employee details' });
+      expect(document.activeElement).toBe(details);
+      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+    } finally {
+      HTMLElement.prototype.scrollIntoView = previousScroll;
+    }
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Preview role change to Member' }),
     );
     expect(
       await screen.findByText(
-        /Assigner responsibilities transferring to Head:/,
+        /Existing task management remains with the employee\./,
       ),
     ).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: 'Preview deletion' }));
     expect(await screen.findByText('DELTA LOGISTICS')).toBeDefined();
+    expect(screen.getByLabelText('Management successor')).toBeDefined();
     expect(
-      screen.getByLabelText('Replacement employee for TASK-000031'),
-    ).toBeDefined();
+      screen.getByRole('button', { name: 'Delete Employee Permanently' }),
+    ).toHaveProperty('disabled', true);
+    expect(screen.getByLabelText('Replacement employee for #31')).toBeDefined();
   });
 
   it('shows Delete Task action and ConfirmationDialog on eligible unfinished TaskDetailView', async () => {

@@ -73,8 +73,9 @@ describe('BATCH-02 shared contracts', () => {
   it('validates password changes and employee management requests', () => {
     expect(() =>
       changePasswordRequestSchema.parse({
-        currentPassword: 'old',
-        newPassword: 'too-short',
+        challengeId: '0195f000-0000-7000-8000-000000000012',
+        confirmNewPassword: 'short7!',
+        newPassword: 'short7!',
       }),
     ).toThrow();
 

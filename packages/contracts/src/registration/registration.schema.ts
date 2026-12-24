@@ -41,6 +41,15 @@ export const otpDispatchResponseSchema = z.object({
 });
 export type OtpDispatchResponse = z.infer<typeof otpDispatchResponseSchema>;
 
+export const registrationOtpResponseSchema = z.discriminatedUnion('accepted', [
+  otpDispatchResponseSchema,
+  z.object({
+    accepted: z.literal(false),
+    status: z.enum(['ACTIVE', 'PENDING', 'REJECTED']),
+  }),
+]);
+export type RegistrationOtpResponse = z.infer<typeof registrationOtpResponseSchema>;
+
 export const registrationOtpVerifyRequestSchema =
   verifyOtpRequestSchema.strict();
 export type RegistrationOtpVerifyRequest = z.infer<

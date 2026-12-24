@@ -58,7 +58,7 @@ describe('PostgreSQL 18 schema, migrations, triggers, functions, and grants', ()
     if (container) await container.stop();
   });
 
-  it('runs PostgreSQL 18 and creates all 25 tables and canonical sequences', async () => {
+  it('runs PostgreSQL 18 and creates all 28 tables and canonical sequences', async () => {
     const versionRows = await db.prisma.$queryRaw<
       Array<{ server_version_num: string }>
     >`SHOW server_version_num`;
@@ -323,6 +323,158 @@ describe('PostgreSQL 18 schema, migrations, triggers, functions, and grants', ()
     expect(updatedTask.status).toBe('COMPLETED');
   });
 
+  it('CR-006 delivers only eligible events once under concurrent polling and catches up safely', async () => {
+    const p = db.prisma;
+    const admin = await p.account.findFirstOrThrow({
+      where: { role: 'ADMIN' },
+    });
+    const head = await p.account.findFirstOrThrow({ where: { role: 'HEAD' } });
+    const due = new Date(Date.now() + 4 * 86400000);
+    due.setUTCHours(11, 30, 0, 0);
+    const task = await p.$transaction(async (tx) => {
+      const row = await tx.task.create({
+        data: {
+          readableTaskId: 'TASK-000925',
+          title: 'GST review',
+          entityName: 'ABC',
+          description: 'Inspection',
+          taskDate: new Date(),
+          originalCreatorId: admin.id,
+          currentAssignerId: admin.id,
+          currentAssigneeId: head.id,
+          creatorNameSnapshot: admin.fullName,
+          creatorRoleSnapshot: 'ADMIN',
+          deadlineAt: due,
+        },
+      });
+      await tx.assignmentRelationship.create({
+        data: {
+          taskId: row.id,
+          assignerId: admin.id,
+          employeeId: head.id,
+          creationSource: 'INITIAL_ASSIGNMENT',
+          assignerNameSnapshot: admin.fullName,
+          assignerRoleSnapshot: 'ADMIN',
+          employeeNameSnapshot: head.fullName,
+          employeeRoleSnapshot: 'HEAD',
+        },
+      });
+      return row;
+    });
+    // Only in this disposable container, compile a clock-controlled copy of the dispatcher.
+    await p.$executeRaw`DO $test$ BEGIN EXECUTE replace(replace(replace(pg_get_functiondef('app.dispatch_due_deadlines()'::regprocedure),'dispatch_due_deadlines()', 'test_dispatch(test_time timestamptz)'),'statement_timestamp()','test_time'),'clock_timestamp()','test_time'); END $test$`;
+    const run = (at: number) =>
+      p.$queryRaw`SELECT app.test_dispatch(${new Date(at)}::timestamptz)`;
+    const count = () =>
+      p.notification.count({ where: { destinationTaskId: task.id } });
+    expect(
+      (
+        await p.deadlineJob.findMany({
+          where: { taskId: task.id },
+          orderBy: { dueAt: 'asc' },
+        })
+      ).map((j) => +j.dueAt),
+    ).toEqual([+due - 86400000, +due - 28800000, +due + 1, +due + 1]);
+    await run(+due - 86400001);
+    expect(await count()).toBe(0);
+    await run(+due - 86400000);
+    expect(await count()).toBe(1);
+    await run(+due - 28800000);
+    expect(await count()).toBe(2);
+    await run(+due);
+    expect(await count()).toBe(2);
+    await Promise.all([run(+due + 1), run(+due + 1)]);
+    await run(+due + 86400000);
+    expect(await count()).toBe(4);
+    expect(
+      await p.notificationEventReceipt.count({
+        where: { businessEventId: task.deadlineCycle! },
+      }),
+    ).toBe(4);
+    await p.task.update({
+      where: { id: task.id },
+      data: { deadlineAt: new Date(+due + 86400000) },
+    });
+    await run(+due + 86400001);
+    expect(await count()).toBe(6);
+    await p.task.update({
+      where: { id: task.id },
+      data: { deadlineAt: new Date(+due + 172800000) },
+    });
+    await p.task.update({ where: { id: task.id }, data: { deadlineAt: null } });
+    expect(await p.deadlineJob.count({ where: { taskId: task.id } })).toBe(0);
+    await run(+due + 259200000);
+    // Pending work cannot escape a transaction which owns the task lock.
+    const next = new Date(+due + 345600000);
+    await p.task.update({ where: { id: task.id }, data: { deadlineAt: next } });
+    await p.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM app.tasks WHERE id=${task.id}::uuid FOR UPDATE`;
+      await run(+next + 1);
+      expect(await count()).toBe(6);
+      await tx.task.update({
+        where: { id: task.id },
+        data: { deadlineAt: null },
+      });
+    });
+    await run(+next + 1);
+    expect(await count()).toBe(6);
+    const near = new Date(Date.now() + 600000);
+    await p.task.update({ where: { id: task.id }, data: { deadlineAt: near } });
+    expect(
+      await p.deadlineJob.count({
+        where: { taskId: task.id, event: 'DEADLINE_ADVANCE' },
+      }),
+    ).toBe(0);
+    const morning = new Date(+due + 432000000);
+    morning.setUTCHours(2, 0, 0, 0);
+    await p.task.update({
+      where: { id: task.id },
+      data: { deadlineAt: morning },
+    });
+    expect(
+      await p.deadlineJob.count({
+        where: { taskId: task.id, event: 'DEADLINE_TODAY' },
+      }),
+    ).toBe(0);
+    const rel = await p.assignmentRelationship.findFirstOrThrow({
+      where: { taskId: task.id },
+    });
+    await p.$transaction(async (tx) => {
+      await tx.task.update({
+        where: { id: task.id },
+        data: { status: 'IN_PROGRESS' },
+      });
+      const evidence = await tx.completionSubmission.create({
+        data: {
+          taskId: task.id,
+          assignmentRelationshipId: rel.id,
+          submittedById: head.id,
+          remarks: 'At boundary',
+          submittedAt: morning,
+        },
+      });
+      expect(evidence.deadlineTimeliness).toBe('ON_TIME');
+      expect(evidence.deadlineAtSubmission).toEqual(morning);
+      await tx.task.update({
+        where: { id: task.id },
+        data: { status: 'UNDER_REVIEW' },
+      });
+    });
+    await run(+morning + 1000);
+    expect(await count()).toBe(6);
+    expect(await p.deadlineJob.count({ where: { taskId: task.id } })).toBe(0);
+    const plan =
+      await p.$queryRaw`EXPLAIN SELECT * FROM app.deadline_jobs WHERE due_at<=statement_timestamp() ORDER BY due_at LIMIT 20`;
+    console.log('CR006 dispatch plan', JSON.stringify(plan));
+    await p.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe('SET LOCAL ROLE app_worker');
+      expect(
+        await tx.$queryRaw`SELECT app.dispatch_due_deadlines() AS sent`,
+      ).toEqual([{ sent: 0 }]);
+    });
+
+    expect(await count()).toBe(6);
+  });
   it('verifies worker outbox claim, fencing, and least-privilege role grants', async () => {
     const [privs] = await db.prisma.$queryRaw<
       Array<{
