@@ -72,7 +72,11 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
   const recoverSelectId = useId();
   const editDescriptionId = useId();
 
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    taskId: string;
+    version: number;
+    message: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<{
     message: string;
     requestId?: string;
@@ -223,15 +227,22 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
     }
   }, [editEntityName]);
 
-  const refreshTaskAndHistory = async (successText: string | null) => {
+  const refreshTaskAndHistory = async (
+    successText: string | null,
+    previousVersion: number,
+  ) => {
     setActionError(null);
-    setFeedbackMessage(successText);
+    setFeedback(
+      successText
+        ? { taskId, version: previousVersion + 1, message: successText }
+        : null,
+    );
     await invalidateTaskCaches(queryClient, accountId, epochVersion, taskId);
     await completionsQuery.refetch();
   };
 
   const handleMutationError = (error: unknown, fallback: string) => {
-    setFeedbackMessage(null);
+    setFeedback(null);
     if (error instanceof ApiClientError) {
       setActionError({ message: error.message, requestId: error.requestId });
     } else {
@@ -244,8 +255,11 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
       openTask(apiClient, current.id, {
         expectedVersion: Number(current.version),
       }),
-    onSuccess: () =>
-      void refreshTaskAndHistory('Task transitioned cleanly into In Progress.'),
+    onSuccess: (_, current) =>
+      void refreshTaskAndHistory(
+        'Task transitioned cleanly into In Progress.',
+        Number(current.version),
+      ),
     onError: (err) => handleMutationError(err, 'Unable to open task.'),
   });
 
@@ -260,9 +274,12 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         deadlineAt: selectedDeadline(editDue),
         expectedVersion: editVersion,
       }),
-    onSuccess: () => {
+    onSuccess: (_, current) => {
       setEditOpen(false);
-      void refreshTaskAndHistory('Task details saved.');
+      void refreshTaskAndHistory(
+        'Task details saved.',
+        Number(current.version),
+      );
     },
     onError: (err) => handleMutationError(err, 'Unable to update task.'),
   });
@@ -279,12 +296,13 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         },
         reassignKeyRef.current,
       ),
-    onSuccess: () => {
+    onSuccess: (_, current) => {
       reassignKeyRef.current = createIdempotencyKey();
       setReassignOpen(false);
       setReplacementEmployeeId('');
       void refreshTaskAndHistory(
         'Task reassigned cleanly with historical assignment records preserved.',
+        Number(current.version),
       );
     },
     onError: (err) => handleMutationError(err, 'Unable to reassign task.'),
@@ -326,12 +344,13 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         },
         recoverKeyRef.current,
       ),
-    onSuccess: () => {
+    onSuccess: (_, current) => {
       recoverKeyRef.current = createIdempotencyKey();
       setRecoverOpen(false);
       setRecoveryAssigneeId('');
       void refreshTaskAndHistory(
         'Unassigned task recovered to selected assignee.',
+        Number(current.version),
       );
     },
     onError: (err) =>
@@ -349,11 +368,12 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         },
         submitCompletionKeyRef.current,
       ),
-    onSuccess: () => {
+    onSuccess: (_, current) => {
       submitCompletionKeyRef.current = createIdempotencyKey();
       setCompletionRemarks('');
       void refreshTaskAndHistory(
         'Completion submitted cleanly and awaiting verification.',
+        Number(current.version),
       );
     },
     onError: (err) => handleMutationError(err, 'Unable to submit completion.'),
@@ -374,10 +394,10 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         },
         verifyKeyRef.current,
       ),
-    onSuccess: () => {
+    onSuccess: (_, { current }) => {
       verifyKeyRef.current = createIdempotencyKey();
       setAcceptConfirmSubmission(null);
-      void refreshTaskAndHistory(null);
+      void refreshTaskAndHistory(null, Number(current.version));
     },
     onError: (err) => {
       setAcceptConfirmSubmission(null);
@@ -404,12 +424,13 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         },
         verifyKeyRef.current,
       ),
-    onSuccess: () => {
+    onSuccess: (_, { current }) => {
       verifyKeyRef.current = createIdempotencyKey();
       setRejectDue(keepDeadline);
       setRejectInstructions('');
       void refreshTaskAndHistory(
         'Completion rejected and task reopened with instructions.',
+        Number(current.version),
       );
     },
     onError: (err) => handleMutationError(err, 'Unable to reject completion.'),
@@ -493,7 +514,14 @@ export function TaskDetailView({ taskId }: { readonly taskId: string }) {
         }
       />
 
-      <SuccessFeedback message={feedbackMessage} />
+      <SuccessFeedback
+        message={
+          feedback?.taskId === taskId &&
+          feedback.version === Number(task.version)
+            ? feedback.message
+            : null
+        }
+      />
 
       {actionError ? (
         <ErrorState
