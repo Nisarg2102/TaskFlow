@@ -12,7 +12,7 @@ export class RegistrationRepository {
 
   async allocateReadableRequestId(ctx: TransactionContext): Promise<string> {
     const rows = await ctx.tx.$queryRaw<Array<{ seq: bigint }>>`
-      SELECT nextval('app.registration_readable_id_seq')::bigint AS seq
+      SELECT app.allocate_readable_id('REQ')::bigint AS seq
     `;
     return formatReadableIdentifier('REQ', rows[0]!.seq);
   }
