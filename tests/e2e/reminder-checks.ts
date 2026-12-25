@@ -175,11 +175,24 @@ export async function runReminders(
   expect((await pending(id))!.remindAt.toISOString()).toBe(
     '2099-01-01T04:00:00.000Z',
   );
+  const latest = await pending(id);
   await page.getByRole('button', { name: 'Cancel Reminder' }).first().click();
+  const cancellation = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/v1/reminders/cancel',
+  );
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Cancel Reminder' })
     .click();
+  const cancelled = await cancellation;
+  expect(cancelled.request().postDataJSON()).toMatchObject({
+    taskId: id,
+    reminderId: latest!.id,
+    version: latest!.version,
+  });
+  expect(cancelled.status()).toBe(200);
   await expect.poll(() => pending(id)).toBeNull();
   const key = randomUUID();
   const replay = () => post('reminders', create, 'POST', key);

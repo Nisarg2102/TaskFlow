@@ -176,6 +176,7 @@ export function ReminderAction({
         <Button
           variant="outline"
           size="sm"
+          disabled={busy}
           onClick={open}
           aria-label={current ? 'Edit Reminder' : 'Set Reminder'}
           title={current ? 'Edit Reminder' : 'Set Reminder'}
@@ -195,6 +196,7 @@ export function ReminderAction({
           <Button
             variant="ghost"
             size="sm"
+            disabled={busy}
             title="Cancel Reminder"
             aria-label="Cancel Reminder"
             onClick={() => {
