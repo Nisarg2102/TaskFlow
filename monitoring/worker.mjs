@@ -192,7 +192,7 @@ async function deliver(env, io, open) {
     const a = await q(
       `UPDATE alerts SET lease=?,next_try=?,attempts=attempts+1,first_try=coalesce(first_try,?)
       WHERE rowid=(SELECT rowid FROM alerts a WHERE sent IS NULL AND next_try<=?
-      AND NOT EXISTS(SELECT 1 FROM alerts b WHERE b.service=a.service AND b.slot<a.slot AND b.sent IS NULL)
+      AND NOT EXISTS(SELECT 1 FROM alerts b WHERE b.service=a.service AND b.slot<a.slot AND b.sent IS NULL AND coalesce(b.error,'')!='invalid probe')
       ORDER BY slot LIMIT 1) RETURNING *`,
       token,
       now + minute,
