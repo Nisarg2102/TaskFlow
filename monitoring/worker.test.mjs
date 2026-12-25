@@ -190,3 +190,14 @@ test('every five-minute slot matches seasonal limits', () => {
     assert.ok(slots.slice(0, expected).every(Boolean));
   }
 });
+
+test('reconciled invalid probes do not block real incident notifications', async () => {
+  const f = fixture();
+  f.db.exec(`INSERT INTO alerts(service,slot,kind,body,next_try,error)
+    VALUES('API',1,'DOWN','invalid',9007199254740991,'invalid probe')`);
+  f.down.add('api');
+  await f.tick(0);
+  await f.tick(1);
+  assert.equal(f.mail.length, 1);
+  assert.equal(f.mail[0], 'taskflow-monitor-API-' + (start + 300000));
+});
