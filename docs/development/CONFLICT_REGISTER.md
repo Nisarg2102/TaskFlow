@@ -459,3 +459,9 @@ INFRA-011 resolved by owner approval of existing verification behavior. Final in
 ### Stage 16 public pages and preflight — 24 December 2026
 
 INFRA-016-RECEIPTS resolved. BLOCKERS.md DR-NEON-01 and Hosting and branch decisions described a missing production adapter. DECISION_LOG.md DR-NEON-02 and recovery-journal.module.ts select PostgresReceipts in production. Preserve the durable-storage guard and reconcile restored data manually. Independent recovery remains excluded.
+
+### INFRA-016-INITIAL-ACCESS — High, awaiting setup method decision
+
+The owner requests mailbox verification and recipient-chosen initial passwords for the two protected roles. STAGE_16_RUNBOOK.md lines 68 and 85–87 require independent verification before using the seed helper. Its Closed production setup section permits health probes only. packages/database/prisma/seed/system-accounts.seed.ts writes ACTIVE, emailVerifiedAt and a credential together. Migration 0002 lines 63–64 requires active protected accounts. apps/api/src/modules/recovery/recovery.service.ts requestRecoveryOtp requires an existing credential. The recovery page cannot onboard unverified recipients during hold. Recommended resolution is a restricted invitation flow with proof of mailbox control before activation, preserving singleton roles, password validation and closed public access. Alternatively require independent verification before operator setup and separately authorized recovery access. Never mark mailbox ownership on delivery alone.
+
+INFRA-016-INITIAL-ACCESS resolved by owner approval of invitation-only setup. See STAGE_16_RUNBOOK.md, Protected setup amendment. No unverified system account is stored.

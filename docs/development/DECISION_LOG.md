@@ -132,3 +132,5 @@ ST16-FRESH-01 — Owner selected a fresh production database. Reuse the empty mi
 ## ST16-POLICY-01 · Public policies
 
 The project owner approved the Privacy Policy and Terms of Service for H S Mehta & Associates with the wording “Effective upon official production launch.” Both pages use nisarg21022006@gmail.com for support and privacy requests. Publication is separate from content approval.
+
+25 December 2026 — Owner authorized invitation-only setup and one message per designated protected mailbox. A 24-hour opaque invitation proves mailbox access on password submission. No operator-set passwords, registration approval changes or launch release.

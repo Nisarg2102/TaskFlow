@@ -611,3 +611,5 @@ Temporary Neon application and chat branches only. Main workflow 51677740343 pas
 ## Stage 16 preflight · 25 December 2026 IST
 
 GitHub main run 51677740343 passed. Read-only Neon checks found zero business rows in 29 app tables and zero chat messages. All 12 successful migration checksums match main. Four restricted TLS connections matched expected users with no superuser, createdb or createrole flags. Local staged connection pairs and chat hosts match. D1 services, alerts, history and migration tables present. Both configurations passed four URL assertions. node --test monitoring/worker.test.mjs passed 6/6. Resend values match the runbook, status not_started. No live delivery or production login attempted.
+
+INITIAL-ACCESS — tests/e2e/initial-access.ts passed via Playwright against disposable PostgreSQL 18, including both roles, CSRF, expiry, invalid proof, client role injection, mismatch, password screening, replay, hash preservation and sync counts. scripts/ops/initial-access.test.mjs passed with mocked delivery. These results exclude actual recipient actions.

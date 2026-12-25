@@ -33,3 +33,17 @@ export const passwordResetResponseSchema = z.object({
   reset: z.literal(true),
 });
 export type PasswordResetResponse = z.infer<typeof passwordResetResponseSchema>;
+
+export const initialAccessSchema = z
+  .object({
+    invitation: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    newPassword: newPasswordSchema,
+    confirmation: newPasswordSchema,
+  })
+  .strict()
+  .refine((v) => v.newPassword === v.confirmation, {
+    message: 'Passwords must match.',
+    path: ['confirmation'],
+  });
+export type InitialAccess = z.infer<typeof initialAccessSchema>;
+export const initialAccessResult = z.object({ activated: z.literal(true) });

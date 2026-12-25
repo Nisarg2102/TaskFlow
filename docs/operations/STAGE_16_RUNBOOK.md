@@ -92,3 +92,11 @@ Google setup steps 1–4 were owner-confirmed. Public publishing and live OAuth 
 ## Closed production setup
 
 Set TASKFLOW_LAUNCH_HOLD=1 on the Render API before switching to fresh databases. Only GET requests to /api/v1/health/live and /api/v1/health/ready pass through. Other application requests return 503. Keep the hold enabled until separately authorized. To release, set it to 0 and redeploy the API after operator setup.
+
+### Protected setup amendment — 25 December 2026
+
+The owner approved invitation-only initialization for the two protected roles, superseding the manual password bootstrap for this launch. While TASKFLOW_LAUNCH_HOLD=1 and TASKFLOW_INVITATIONS is configured, only GET auth/csrf and POST auth/initial-access are additionally admitted under /api/v1. All other business routes stay closed. Removing the manifest revokes outstanding invitations after redeployment.
+
+Use the original build. Run scripts/ops/initial-access.mjs prepare with a new private file path and the two approved ADMIN and HEAD fullName and email fields on stdin. Use the verified HTTPS origin and outbox key. The one-time operator outbox commits both invitations together in an encrypted private batch outside the repository. Load only the decrypted manifest (names, addresses, SHA-256 digests and absolute expiry) into the API environment through a private operator channel. Do not log it. The web app needs no secrets. Test CSRF, hold, production permissions and page availability before running send against that same file and manifest with the verified Resend sender. Use a single operator. Resend idempotency keys survive retries. Acceptance replaces each encrypted proof with a receipt. Do not regenerate or resend after acceptance without authorization.
+
+Validity is 24 hours from preparation. Avoid browser history, tracing or screenshot capture with live proofs. Opening a link does not redeem it. Recipients choose their own passwords. Confirm expected verified identities, two credentials and nine sync revisions per role before removing the manifest. Do not run a seed, open registration or release the hold as part of invitation delivery.

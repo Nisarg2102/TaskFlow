@@ -23,6 +23,14 @@ export function configureApiApp(app: INestApplication): void {
     ]);
     app.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
       if (req.method === 'GET' && probes.has(req.url ?? '')) return next();
+      if (
+        hold === '1' &&
+        process.env.TASKFLOW_INVITATIONS &&
+        ((req.method === 'GET' && req.url === API_PREFIX + '/auth/csrf') ||
+          (req.method === 'POST' &&
+            req.url === API_PREFIX + '/auth/initial-access'))
+      )
+        return next();
       res.writeHead(503, { 'Content-Type': 'application/json' });
       res.end(
         JSON.stringify({

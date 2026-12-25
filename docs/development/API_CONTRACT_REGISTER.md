@@ -231,3 +231,5 @@ API Documentation/CURRENT_REQUIREMENTS.md §CR-006 v1.1 documents shared create,
 ## Stage 16 · Local infrastructure verification
 
 Worker GET /health/live and /health/ready expose service status only. Readiness returns 503 for missing processor heartbeats or unavailable database. API health paths unchanged. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+INITIAL-ACCESS — POST /api/v1/auth/initial-access, hold 1 only, pre-auth CSRF and IP limit. Strict initialAccessSchema (invitation, newPassword, confirmation). No client-selected role or identity. Returns 200 with data.activated true, no session. Invalid, expired and redeemed proofs fail. Public /activate takes a fragment only.

@@ -1,3 +1,4 @@
+import { setupFixture } from './initial-access';
 import { temporaryChat } from './chat-storage';
 import 'reflect-metadata';
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
@@ -74,6 +75,7 @@ async function waitForHttpReady(
 
 for (const scenario of [
   ...(process.env.TASKFLOW_CAPACITY === '1' ? ['capacity'] : []),
+  'initial',
   'chat',
   'auth',
   'reminders',
@@ -81,17 +83,19 @@ for (const scenario of [
   'deadlines',
 ])
   test(
-    scenario === 'capacity'
-      ? 'Local 100-user capacity'
-      : scenario === 'deadlines'
-        ? 'CR-006 deadlines'
-        : scenario === 'banner'
-          ? 'Generate Task compact creation acknowledgement'
-          : scenario === 'reminders'
-            ? 'CR-005 isolated personal reminders'
-            : scenario === 'chat'
-              ? 'CR-004 isolated employee chat'
-              : 'AUTH-004 four roles with simulated Google, real Next, API and PostgreSQL',
+    scenario === 'initial'
+      ? 'Protected invitation setup'
+      : scenario === 'capacity'
+        ? 'Local 100-user capacity'
+        : scenario === 'deadlines'
+          ? 'CR-006 deadlines'
+          : scenario === 'banner'
+            ? 'Generate Task compact creation acknowledgement'
+            : scenario === 'reminders'
+              ? 'CR-005 isolated personal reminders'
+              : scenario === 'chat'
+                ? 'CR-004 isolated employee chat'
+                : 'AUTH-004 four roles with simulated Google, real Next, API and PostgreSQL',
     async ({ browser }) => {
       test.setTimeout(
         scenario === 'capacity'
@@ -133,6 +137,8 @@ for (const scenario of [
       const databaseUrl = `postgresql://postgres:${pgPassword}@${container.getHost()}:${container.getMappedPort(5432)}/${fixtureName}`;
 
       const savedEnv = {
+        TASKFLOW_INVITATIONS: process.env.TASKFLOW_INVITATIONS,
+        TASKFLOW_LAUNCH_HOLD: process.env.TASKFLOW_LAUNCH_HOLD,
         CHAT_DATABASE_URL: process.env.CHAT_DATABASE_URL,
         TASKFLOW_CHAT_TEST: process.env.TASKFLOW_CHAT_TEST,
         NODE_ENV: process.env.NODE_ENV,
@@ -185,19 +191,21 @@ for (const scenario of [
         const hodPassword = `HodE2E!${randomBytes(8).toString('base64url')}`;
         const member2Password = `Member2E2E!${randomBytes(8).toString('base64url')}`;
 
-        await seedSystemAccounts(dbClient.prisma, {
-          admin: {
-            fullName: 'E2E System Admin',
-            email: 'admin.e2e@tasky.test',
-            passwordHash: await hashPasswordArgon2id(adminPassword),
-          },
-          head: {
-            fullName: 'E2E System Head',
-            email: 'head.e2e@tasky.test',
-            passwordHash: await hashPasswordArgon2id(headPassword),
-          },
-        });
-
+        const checkSetup = scenario === 'initial' ? setupFixture() : null;
+        if (!checkSetup) {
+          await seedSystemAccounts(dbClient.prisma, {
+            admin: {
+              fullName: 'E2E System Admin',
+              email: 'admin.e2e@tasky.test',
+              passwordHash: await hashPasswordArgon2id(adminPassword),
+            },
+            head: {
+              fullName: 'E2E System Head',
+              email: 'head.e2e@tasky.test',
+              passwordHash: await hashPasswordArgon2id(headPassword),
+            },
+          });
+        }
         const seedActiveEmployee = async (params: {
           fullName: string;
           email: string;
@@ -246,19 +254,20 @@ for (const scenario of [
           return id;
         };
 
-        await seedActiveEmployee({
-          fullName: 'HOD Reviewer',
-          email: 'hod.e2e@tasky.test',
-          role: 'HOD',
-          password: hodPassword,
-        });
-        await seedActiveEmployee({
-          fullName: 'Second Member',
-          email: 'member2.e2e@tasky.test',
-          role: 'MEMBER',
-          password: member2Password,
-        });
-
+        if (!checkSetup) {
+          await seedActiveEmployee({
+            fullName: 'HOD Reviewer',
+            email: 'hod.e2e@tasky.test',
+            role: 'HOD',
+            password: hodPassword,
+          });
+          await seedActiveEmployee({
+            fullName: 'Second Member',
+            email: 'member2.e2e@tasky.test',
+            role: 'MEMBER',
+            password: member2Password,
+          });
+        }
         // Boot real NestJS API (compiled dist)
         const [{ AppModule }, { configureApiApp }] = await Promise.all([
           import('../../apps/api/dist/app.module.js'),
@@ -302,6 +311,10 @@ for (const scenario of [
           console.log('SOAK web build', 'original');
         }
         await waitForHttpReady(`${webOrigin}/login`);
+        if (checkSetup) {
+          await checkSetup(browser, webOrigin, dbClient.prisma);
+          return;
+        }
 
         if (scenario === 'capacity') {
           const { runCapacity } = await import('./local-capacity');
