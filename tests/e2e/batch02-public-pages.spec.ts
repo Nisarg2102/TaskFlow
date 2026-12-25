@@ -13,6 +13,7 @@ for (const route of [
     page,
   }) => {
     await page.goto(route.path);
+    await expect(page).toHaveTitle(/\bTaskFlow\b/);
     await expect(
       page.getByRole('heading', { name: route.heading }),
     ).toBeVisible();
