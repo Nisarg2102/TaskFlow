@@ -327,8 +327,11 @@ describe('BATCH-04 Notification Centre, Employee Operations, and Task Deletion U
       fireEvent.click(viewBtn);
       expect(await screen.findByText('Role modification')).toBeDefined();
       const details = screen.getByRole('region', { name: 'Employee details' });
-      expect(document.activeElement).toBe(details);
-      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+      // The details render before the post-fetch focus effect runs.
+      await waitFor(() => {
+        expect(document.activeElement).toBe(details);
+        expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+      });
     } finally {
       HTMLElement.prototype.scrollIntoView = previousScroll;
     }
