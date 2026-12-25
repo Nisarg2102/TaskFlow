@@ -4,7 +4,7 @@ import { StartupScreen } from '../src/components/layout/startup-screen';
 import { Providers } from './providers';
 
 export const metadata = {
-  title: 'Tasky',
+  title: 'TaskFlow',
   description: 'Task Assignment and Management Software',
 };
 
