@@ -599,3 +599,7 @@ Personal API updated to main af6eb06. Joined credential and session lookups and 
 See STAGE_16_RUNBOOK.md current release checkpoint and TEST_REGISTER.md preflight. Local worker URLs prepared, schedule disabled. No deployment, DNS writes, production accounts or email. Reconfirm cPanel session and obtain fresh zone export before cutover. Private PDF snapshot SHA-256 5fd411ff1476e11133fe1edeb48ec6b01c5b10b8e9312b33a3999289efb715f7. Operator identities deferred. Commercial hosting, OAuth exposure and heavy-load latency remain open.
 
 Monitoring and documentation promotion covers only the six reviewed files. Keep the demo on Master and verify branch-specific CI before release. No deployment or DNS authorization.
+
+## Stage 16 — Vercel Hobby setup complete
+
+Owner confirmed the personal testing setup is complete. The protected preview was verified. Commercial client use remains subject to [Vercel’s terms](https://vercel.com/legal/terms). Deployment and DNS changes require separate authorization.
