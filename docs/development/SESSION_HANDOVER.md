@@ -607,3 +607,7 @@ Monitoring and documentation promotion covers only the six reviewed files. Keep 
 ## Stage 16 — Vercel Hobby setup complete
 
 Owner confirmed the personal testing setup is complete. The protected preview was verified. Commercial client use remains subject to [Vercel’s terms](https://vercel.com/legal/terms). Deployment and DNS changes require separate authorization.
+
+## Production preparation · 25 December 2026
+
+API launch hold prepared for the original main release. Local build and 66 API tests passed. Keep protected accounts uncreated. Vercel accepted the frontend hostname. DNS remains manual. Recheck live readiness and hold before opening access.

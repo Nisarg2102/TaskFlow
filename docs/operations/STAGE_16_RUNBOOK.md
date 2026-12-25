@@ -88,3 +88,7 @@ Reuse the migrated taskflow-main and taskflow-chat projects. Do not reset, impor
 4. Before DNS changes obtain an authoritative zone export with TTLs. Public lookups are partial. Preserve the existing mail alias. Use the current targets supplied by Vercel and Render after provisioning. Recheck Resend records in its dashboard.
 
 Google setup steps 1–4 were owner-confirmed. Public publishing and live OAuth remain untested. The public contact link uses the owner-approved Gmail address. Delivery has not been tested.
+
+## Closed production setup
+
+Set TASKFLOW_LAUNCH_HOLD=1 on the Render API before switching to fresh databases. Only GET requests to /api/v1/health/live and /api/v1/health/ready pass through. Other application requests return 503. Keep the hold enabled until separately authorized. To release, set it to 0 and redeploy the API after operator setup.
