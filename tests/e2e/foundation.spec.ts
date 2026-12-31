@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './frontend-fixture';
 
 test('a signed-out visitor can enter from the application root', async ({
   page,

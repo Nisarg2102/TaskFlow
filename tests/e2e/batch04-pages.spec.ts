@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './frontend-fixture';
 
 for (const route of ['/notifications']) {
   test(`unauthenticated visit to ${route} redirects cleanly to /login without runtime or axe errors`, async ({
