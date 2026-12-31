@@ -90,6 +90,9 @@ export function Availability({ children }: { children: ReactNode }) {
         setMounted(true);
         setPhase('ready');
         window.dispatchEvent(new Event('taskflow:recovered'));
+        // One endpoint can fail while the service remains healthy. Preserve its
+        // own error UI and keyboard focus until the user chooses to retry.
+        if (index === 0) return;
         void client.refetchQueries({
           type: 'active',
           predicate: (q) =>
@@ -100,6 +103,7 @@ export function Availability({ children }: { children: ReactNode }) {
         });
         return;
       }
+      setPhase('waiting');
       const next = slots[index + 1];
       if (next === undefined) {
         running = false;
@@ -115,8 +119,8 @@ export function Availability({ children }: { children: ReactNode }) {
     function start() {
       if (running || signal.aborted) return;
       running = true;
+      if (exhausted) setPhase('waiting');
       exhausted = false;
-      setPhase('waiting');
       void probe(0, Date.now());
     }
     function outage() {
@@ -175,9 +179,15 @@ export function Availability({ children }: { children: ReactNode }) {
         <section
           role="status"
           aria-live="polite"
-          className="grid min-h-dvh place-content-center gap-4 bg-white p-6 text-center text-slate-800"
+          className={
+            mounted
+              ? 'flex flex-wrap items-center justify-center gap-2 bg-amber-50 p-3 text-center text-sm text-amber-950'
+              : 'grid min-h-dvh place-content-center gap-4 bg-white p-6 text-center text-slate-800'
+          }
         >
-          <strong className="text-3xl text-[#800020]">TaskFlow</strong>
+          {!mounted && (
+            <strong className="text-3xl text-[#800020]">TaskFlow</strong>
+          )}
           <p>
             {phase === 'failed'
               ? 'Unable to connect to TaskFlow. Check your connection and try again.'
@@ -198,14 +208,10 @@ export function Availability({ children }: { children: ReactNode }) {
         </section>
       )}
       {mounted && (
-        <div
-          hidden={phase !== 'ready'}
-          inert={phase !== 'ready'}
-          style={{ display: phase === 'ready' ? 'contents' : 'none' }}
-        >
+        <>
           <WorkerNotice />
           {children}
-        </div>
+        </>
       )}
     </>
   );

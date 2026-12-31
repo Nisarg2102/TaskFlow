@@ -112,9 +112,13 @@ try {
   await page.locator('input[type=password]').fill('isolated-passphrase');
   await page.locator('button[type=submit]').first().click();
   await expect(page.getByText(/Reconnecting/)).toBeVisible();
+  await expect(email).toBeVisible();
+  await email.focus();
   await wait(300);
   available = true;
   await page.clock.fastForward(5100);
+  await expect(page.getByText(/Reconnecting/)).toHaveCount(0);
+  await expect(email).toBeFocused();
   await expect(email).toHaveValue('fixture@example.invalid');
   expect(posts).toBe(1);
   console.log(
