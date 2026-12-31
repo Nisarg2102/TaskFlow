@@ -42,3 +42,8 @@ Both isolated builds passed with 100 concurrent authenticated users each. Each p
 ## Stage 16 · Local infrastructure verification
 
 Free service suspension may prevent scheduled processing. Local operation receipts roll back with Neon. No independent recovery or commercial hosting assurance. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 two-service 31-day estimates with ten minutes after window close per day are 785.33 and 847.33 hours. The 750-hour workspace limit can still interrupt service. Forecast uses a manually supplied dashboard reading. Probes cannot repair provider outages. After-hours visitors can increase usage.

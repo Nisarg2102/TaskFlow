@@ -231,3 +231,8 @@ API Documentation/CURRENT_REQUIREMENTS.md §CR-006 v1.1 documents shared create,
 ## Stage 16 · Local infrastructure verification
 
 Worker GET /health/live and /health/ready expose service status only. Readiness returns 503 for missing processor heartbeats or unavailable database. API health paths unchanged. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 reads existing GET /api/v1/health/ready. New frontend GET /api/worker-status returns 204 when unconfigured or 200 with boolean ready. No request credentials forwarded. Navigation failures on Google GETs return 303 to a fixed local auth page with oauth_failed. Successful OAuth behavior unchanged.

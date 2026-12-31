@@ -88,3 +88,8 @@ Real accounts untouched by login tests per owner. Original web and API tested lo
 ## Stage 16 · Local infrastructure verification
 
 Local service configuration, restricted database rehearsals and monitor simulation executed. Provider activation remains gated. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 local verification covers browser readiness, Google navigation failure, worker degradation, D1 incident timing and workspace hour estimates. Deployment, live observations and any schedule reduction require separate authorization.

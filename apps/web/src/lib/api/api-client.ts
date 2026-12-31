@@ -94,6 +94,11 @@ export class ApiClient {
         signal: abortControl.signal,
       });
 
+      if (
+        [502, 503, 504].includes(response.status) &&
+        typeof window !== 'undefined'
+      )
+        window.dispatchEvent(new Event('taskflow:unavailable'));
       this.#csrfManager.applyResponseHeaders(response.headers);
       return await parseApiResponse<TResponse>(
         response,
@@ -110,6 +115,8 @@ export class ApiClient {
         throw error;
       }
 
+      if (!options.signal?.aborted && typeof window !== 'undefined')
+        window.dispatchEvent(new Event('taskflow:unavailable'));
       throw new ApiClientError({
         code: 'NETWORK_ERROR',
         message:

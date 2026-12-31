@@ -118,3 +118,8 @@ Production configuration checked locally for HTTPS, secure cookies, API-only ses
 ## Stage 16 pre-deployment review · 24 December 2026
 
 GHSA-f763-mv98-7rv9 affected mysql2 3.24.4 through Prisma. The PostgreSQL runtime has no identified MySQL query path. Scoped the override to prisma>mysql2 3.25.0 and refreshed the frozen lock. Production audit returned no known vulnerabilities. No exact match for the sampled staged credentials in tracked main content. Rotate the disclosed OAuth secret before provisioning.
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 does not retry mutations or OAuth callbacks. Readiness is independent of authorization. Session checks still govern protected routes. Worker status exposes a boolean only. Google gateway failure redirects omit callback parameters and use no-store and no-referrer.

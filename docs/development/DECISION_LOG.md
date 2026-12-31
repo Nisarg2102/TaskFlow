@@ -132,3 +132,8 @@ ST16-FRESH-01 — Owner selected a fresh production database. Reuse the empty mi
 ## ST16-POLICY-01 · Public policies
 
 The project owner approved the Privacy Policy and Terms of Service for H S Mehta & Associates with the wording “Effective upon official production launch.” Both pages use nisarg21022006@gmail.com for support and privacy requests. Publication is separate from content approval.
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 starts checks at 08:30 IST. Separate Render Free API and worker remain unchanged. Confirm after two rounds, escalate after 15 and 30 minutes from confirmation, recover after one healthy round. Frontend recovery uses readiness reads only.

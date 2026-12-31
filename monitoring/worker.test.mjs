@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { run, inWindow } from './worker.mjs';
-const start = Date.parse('2026-01-01T03:15Z');
+const start = Date.parse('2026-01-01T03:00Z');
 function fixture() {
   const db = new DatabaseSync(':memory:');
   db.exec(
@@ -90,11 +90,11 @@ function fixture() {
 test('IST start and exclusive seasonal stops', async () => {
   const f = fixture();
   await f.tick(-1);
-  await f.tick(147);
+  await f.tick(150);
   assert.equal(f.requests, 0);
   assert.ok(inWindow(start, 'normal'));
-  assert.ok(inWindow(start + 147 * 300000, 'peak'));
-  assert.ok(!inWindow(start + 159 * 300000, 'peak'));
+  assert.ok(inWindow(start + 150 * 300000, 'peak'));
+  assert.ok(!inWindow(start + 162 * 300000, 'peak'));
   f.transient = true;
   await f.tick(0);
   assert.equal(f.requests, 6);
@@ -180,8 +180,8 @@ test('uncertain delivery is quarantined after 23 hours without resending', async
 
 test('every five-minute slot matches seasonal limits', () => {
   for (const [season, expected] of [
-    ['normal', 147],
-    ['peak', 159],
+    ['normal', 150],
+    ['peak', 162],
   ]) {
     const slots = Array.from({ length: 288 }, (_, i) =>
       inWindow(start + i * 300000, season),
@@ -200,4 +200,24 @@ test('reconciled invalid probes do not block real incident notifications', async
   await f.tick(1);
   assert.equal(f.mail.length, 1);
   assert.equal(f.mail[0], 'taskflow-monitor-API-' + (start + 300000));
+});
+test('separate escalations once per confirmed outage, even with repeated ticks', async () => {
+  const f = fixture();
+  f.down.add('api');
+  f.down.add('worker');
+  for (let i = 0; i <= 10; i++) {
+    if (i === 5) f.down.delete('worker');
+    await f.tick(i);
+    await f.tick(i);
+  }
+  f.down.clear();
+  await f.tick(11);
+  const kinds = (name) =>
+    f.db
+      .prepare('SELECT kind FROM alerts WHERE service=? ORDER BY slot')
+      .all(name)
+      .map((row) => row.kind);
+  assert.deepEqual(kinds('API'), ['DOWN', 'DOWN_15', 'DOWN_30', 'ONLINE']);
+  assert.deepEqual(kinds('Worker'), ['DOWN', 'DOWN_15', 'ONLINE']);
+  assert.equal(new Set(f.mail).size, 7);
 });

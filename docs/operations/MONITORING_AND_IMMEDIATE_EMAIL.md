@@ -23,16 +23,16 @@ All times are Indian Standard Time (IST).
 
 | Service | Monitoring window |
 |---|---|
-| Backend API | 8:45 AM – 9:00 PM |
-| Background Worker | 8:45 AM – 9:00 PM |
+| Backend API | 8:30 AM – 9:00 PM |
+| Background Worker | 8:30 AM – 9:00 PM |
 | Monitoring frequency | Every 5 minutes |
 
 ### Peak Season
 
 | Service | Monitoring window |
 |---|---|
-| Backend API | 8:45 AM – 10:00 PM |
-| Background Worker | 8:45 AM – 10:00 PM |
+| Backend API | 8:30 AM – 10:00 PM |
+| Background Worker | 8:30 AM – 10:00 PM |
 | Monitoring frequency | Every 5 minutes |
 
 Both services must be monitored independently.
@@ -49,8 +49,8 @@ Assuming 31 days and both services remain awake throughout their monitoring wind
 
 | Schedule | API hours | Worker hours | Combined | Excess |
 |---|---:|---:|---:|---:|
-| Normal season | 379.75 | 379.75 | 759.5 | 9.5 |
-| Peak season | 410.75 | 410.75 | 821.5 | 71.5 |
+| Normal season | 387.5 | 387.5 | 775 | 25 |
+| Peak season | 418.5 | 418.5 | 837 | 87 |
 
 These figures are estimates. Actual usage can increase due to user traffic, after-hours access, restarts and other free services.
 
@@ -138,7 +138,7 @@ Task deadline notifications must be processed at 9:00 AM IST on the applicable d
 
 Requirements:
 
-1. Worker must be monitored from 8:45 AM.
+1. Worker must be monitored from 8:30 AM.
 2. Worker should be awake and ready before 9:00 AM.
 3. Preserve existing deadline calculation and dispatch logic.
 4. Ensure due jobs are recovered after worker restarts.

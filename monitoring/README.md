@@ -4,7 +4,7 @@
 
 The existing development branch is Master (capital M). No lowercase branch exists. The API health controller serves GET /api/v1/health/live and /api/v1/health/ready. The existing Nest background processor starts as an application context with no listener. It needs health routes without changing job processing. No Cloudflare monitor or D1 binding exists yet. The Render worker origin was unavailable locally and dashboard access unavailable. Public DNS checks returned no default Resend SPF, MX or DKIM records for mail.hsmehta.com. Verify the sender in Resend before launch. No live provisioning or delivery authorized.
 
-Use one UTC five-minute trigger, a dedicated D1 database and Resend. No other monitor or business database access. The 31-day windows still require about 759.5 or 821.5 combined Render hours before incidental usage, exceeding 750 free hours. Preserve both schedules. Free service suspension can prevent recovery until the monthly reset.
+Use one UTC five-minute trigger, a dedicated D1 database and Resend. No other monitor or business database access. The 31-day windows still require about 775 or 837 combined Render hours before incidental usage, exceeding 750 free hours. Preserve both schedules. Free service suspension can prevent recovery until the monthly reset.
 
 ## Local implementation and release procedure
 
@@ -18,3 +18,11 @@ Cloudflare setup on 24 December 2026. The dedicated taskflow-monitor D1 database
 Run node --test monitoring/worker.test.mjs for local tests. Local Miniflare D1 rehearsal used mocked HTTP and confirmed four distinct alert records for simultaneous failures and recovery with a repeated slot. No external delivery tested.
 
 At 31 days the UTC trigger runs 8,928 times. The IST gate admits 4,557 normal or 4,929 peak cycles, giving 18,228 or 19,716 healthy HTTP probes and 13,671 or 14,787 history inserts before pruning. Retries, indexes, state updates and incident emails add usage. Measure actual CPU, D1 operations and shared Resend quota before launch. See [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/).
+
+## CR-007 local release candidate
+
+Start at 08:30 IST. The end remains exclusive at 21:00 normal or 22:00 peak. After two consecutive failed five-minute cycles, notify once at confirmation and once each at +15 and +30 minutes if still down. Each threshold uses its own slot and delivery key. If a gap skips both, send only the highest crossed threshold on the next failed check. Recovery resets the incident. No extra probes, D1 migration, public Worker routes or new recipients.
+
+Run `node monitoring/usage.mjs 400 12 normal 20` with actual workspace hours used, full days remaining, season and estimated other hours including today's remaining time. Use the Render dashboard for actuals. The estimate adds ten minutes after closing per service per day because the last check runs five minutes before close. This is a manual warning tool, not automatic billing telemetry. Never shorten the schedule or change a plan automatically.
+
+Set server-only TASKFLOW_WORKER_ORIGIN to the approved worker origin when releasing the frontend. Unset means no worker status probe. The frontend asks its own /api/worker-status once a minute while visible, with a 30-second shared cache. Include after-hours use in usage estimates. Rehearse locally with `node --test monitoring/*.test.mjs` and, after a web build, `node scripts/validation/cr007.mjs`. Roll back frontend and monitor independently to the prior versions. Leave the existing D1 tables intact.

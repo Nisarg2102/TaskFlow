@@ -40,12 +40,12 @@ The worker must expose HTTP health endpoints through its minimal HTTP-enabled Ne
 Timezone: Asia/Kolkata (IST).
 
 Normal season:
-- Start: 8:45 AM.
+- Start: 8:30 AM.
 - Stop: 9:00 PM.
 - Interval: 5 minutes.
 
 Peak season:
-- Start: 8:45 AM.
+- Start: 8:30 AM.
 - Stop: 10:00 PM.
 - Interval: 5 minutes.
 
@@ -127,7 +127,7 @@ Implement the following logic:
 - Require two consecutive confirmed failures before sending a downtime alert.
 - Use a short retry for transient errors.
 - Treat Render cold starts separately from confirmed service failure.
-- Send only one downtime alert for the same continuous outage.
+- Send one initial downtime alert and distinct follow-ups at 15 and 30 minutes after confirmation if still down (CR-007).
 - Send a recovery email when the service successfully recovers.
 - Reset the failure counter after confirmed recovery.
 
@@ -298,12 +298,12 @@ The implementation is complete only after the monitoring system has been deploye
 
 ## Planning notes
 
-- Use one UTC trigger every five minutes. Convert the scheduled timestamp to Asia/Kolkata and check the current window again before retries. Start inclusive, stop exclusive. Normal UTC window 03:15–15:30, peak 03:15–16:30. No overnight probes or downtime alerts. The user access policy remains independent.
+- Use one UTC trigger every five minutes. Convert the scheduled timestamp to Asia/Kolkata and check the current window again before retries. Start inclusive, stop exclusive. Normal UTC window 03:00–15:30, peak 03:00–16:30. No overnight probes or downtime alerts. The user access policy remains independent.
 ### Approved monitoring defaults
 
 Use a 30-second timeout per health request, a 10-second retry delay and a 90-second cold-start grace period. Switch seasons manually. Confirm downtime after two consecutive failed cycles per service and recovery after one successful cycle. Suppress duplicate downtime alerts throughout each continuous outage. A transient retry is part of the same cycle. Suppress downtime alerts during cold-start grace.
 
-- For each service, count one failed scheduled round per service after a short retry, even when both endpoints fail. Require two successive failed rounds. A successful round requires both endpoints. Record repeats in D1 without repeated outage emails. Treat first-failure time as observed onset. Flag uncertainty across unmonitored periods.
+- For each service, count one failed scheduled round per service after a short retry, even when both endpoints fail. Require two successive failed rounds. A successful round requires both endpoints. Record repeats in D1. Only the distinct CR-007 thresholds in §5 generate follow-ups. Treat first-failure time as observed onset. Flag uncertainty across unmonitored periods.
 - Proposed delivery design: atomically record each transition and a unique pending alert in D1. Reject stale or repeated rounds. Retry failed sends with a stable idempotency key and preserve event order. A provider outage cannot be reported immediately through that same provider. Detect missing scheduled runs on the next successful execution. Never claim a known service outage from a monitor error alone.
 - A healthy HTTP response alone cannot prove job progress. Define a sanitized worker heartbeat and backlog signal before operational sign-off. Avoid business payloads and direct Neon queries by the monitor.
 - At 31 days, 288 trigger executions per day yield 8,928 scheduled invocations. Four probes per active round yield 588 daily or 18,228 monthly in normal season and 636 daily or 19,716 monthly at peak before retries. Actual usage is unknown. Measure D1 reads, writes, indexes, cleanup and storage separately. Subtract application and monitoring sends from both daily and monthly Resend allowances. Preserve the 30-day monitoring history independently of the deferred business backup retention.

@@ -264,14 +264,14 @@ Monitor both services independently. Use a 30-second timeout per health request,
 
 ### Normal season
 
-- Start: 8:45 AM IST.
+- Start: 8:30 AM IST.
 - Stop: 9:00 PM IST.
 - Frequency: Every 5 minutes.
 - Services: API and worker.
 
 ### Peak season
 
-- Start: 8:45 AM IST.
+- Start: 8:30 AM IST.
 - Stop: 10:00 PM IST.
 - Frequency: Every 5 minutes.
 - Services: API and worker.
@@ -318,7 +318,7 @@ Requirements:
 - First API requests after sleep may experience cold starts.
 - Background worker processing may be delayed while the worker sleeps.
 
-The 8:45 AM monitoring schedule must help ensure services are awake before the 9 AM deadline processing requirement.
+The 8:30 AM monitoring schedule must help ensure services are awake before the 9 AM deadline processing requirement.
 
 Do not claim guaranteed 24/7 uptime with the selected free hosting tiers.
 

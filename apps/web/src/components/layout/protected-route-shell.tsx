@@ -44,7 +44,8 @@ export function ProtectedRouteShell({
     }
 
     let cancelled = false;
-    void (async () => {
+    let retried = false;
+    async function verify() {
       try {
         const current = await fetchCurrentSession(apiClient);
         if (cancelled) return;
@@ -63,7 +64,18 @@ export function ProtectedRouteShell({
         if (current.sessionScope !== 'EMPLOYEE') {
           router.replace('/registration-status');
         }
-      } catch {
+      } catch (error) {
+        if (
+          !cancelled &&
+          !retried &&
+          error instanceof ApiClientError &&
+          [0, 502, 503, 504].includes(error.httpStatus)
+        ) {
+          retried = true;
+          window.addEventListener('taskflow:recovered', verify, { once: true });
+          window.dispatchEvent(new Event('taskflow:unavailable'));
+          return;
+        }
         if (!cancelled) {
           router.replace('/login');
         }
@@ -72,9 +84,11 @@ export function ProtectedRouteShell({
           setChecking(false);
         }
       }
-    })();
+    }
+    void verify();
 
     return () => {
+      window.removeEventListener('taskflow:recovered', verify);
       cancelled = true;
     };
   }, [apiClient, router, session, setSession]);

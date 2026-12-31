@@ -459,3 +459,8 @@ INFRA-011 resolved by owner approval of existing verification behavior. Final in
 ### Stage 16 public pages and preflight — 24 December 2026
 
 INFRA-016-RECEIPTS resolved. BLOCKERS.md DR-NEON-01 and Hosting and branch decisions described a missing production adapter. DECISION_LOG.md DR-NEON-02 and recovery-journal.module.ts select PostgresReceipts in production. Preserve the durable-storage guard and reconcile restored data manually. Independent recovery remains excluded.
+
+
+### CR-007 · Application availability and automatic recovery
+
+INFRA-007 (resolved for local implementation). INFRA-001 and docs/operations/INDEPENDENT_MONITORING.md seasonal windows and §5 previously specified 08:45 and a single outage message. CR-007 supersedes the start and adds two distinct escalations. Duplicate alerts remain suppressed. Earlier checks add 15.5 combined hours in 31 days. Release remains separate.
