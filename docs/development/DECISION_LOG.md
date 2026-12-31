@@ -134,3 +134,8 @@ ST16-FRESH-01 — Owner selected a fresh production database. Reuse the empty mi
 The project owner approved the Privacy Policy and Terms of Service for H S Mehta & Associates with the wording “Effective upon official production launch.” Both pages use nisarg21022006@gmail.com for support and privacy requests. Publication is separate from content approval.
 
 25 December 2026 — Owner authorized invitation-only setup and one message per designated protected mailbox. A 24-hour opaque invitation proves mailbox access on password submission. No operator-set passwords, registration approval changes or launch release.
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 starts checks at 08:30 IST. Separate Render Free API and worker remain unchanged. Confirm after two rounds, escalate after 15 and 30 minutes from confirmation, recover after one healthy round. Frontend recovery uses readiness reads only.

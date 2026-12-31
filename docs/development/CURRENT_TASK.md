@@ -73,3 +73,8 @@ Stage 16 local preparation verified. No deployment authorized. [Runbook](../oper
 ## Stage 16 fresh production start
 
 Production data decision closed. Hold account creation, deployments, DNS edits and email. Both policies and the support contact are owner-approved. Pending protected account identities, authoritative zone export and commercial hosting eligibility. OAuth secret exposure remains open.
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 local only. Preserve live configuration. Review the capacity risk and server-only worker origin before release.

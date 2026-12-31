@@ -465,3 +465,8 @@ INFRA-016-RECEIPTS resolved. BLOCKERS.md DR-NEON-01 and Hosting and branch decis
 The owner requests mailbox verification and recipient-chosen initial passwords for the two protected roles. STAGE_16_RUNBOOK.md lines 68 and 85–87 require independent verification before using the seed helper. Its Closed production setup section permits health probes only. packages/database/prisma/seed/system-accounts.seed.ts writes ACTIVE, emailVerifiedAt and a credential together. Migration 0002 lines 63–64 requires active protected accounts. apps/api/src/modules/recovery/recovery.service.ts requestRecoveryOtp requires an existing credential. The recovery page cannot onboard unverified recipients during hold. Recommended resolution is a restricted invitation flow with proof of mailbox control before activation, preserving singleton roles, password validation and closed public access. Alternatively require independent verification before operator setup and separately authorized recovery access. Never mark mailbox ownership on delivery alone.
 
 INFRA-016-INITIAL-ACCESS resolved by owner approval of invitation-only setup. See STAGE_16_RUNBOOK.md, Protected setup amendment. No unverified system account is stored.
+
+
+### CR-007 · Application availability and automatic recovery
+
+INFRA-007 (resolved for local implementation). INFRA-001 and docs/operations/INDEPENDENT_MONITORING.md seasonal windows and §5 previously specified 08:45 and a single outage message. CR-007 supersedes the start and adds two distinct escalations. Duplicate alerts remain suppressed. Earlier checks add 15.5 combined hours in 31 days. Release remains separate.

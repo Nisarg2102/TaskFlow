@@ -4,7 +4,7 @@ const minute = 60000,
   day = 1440 * minute;
 export function inWindow(time, season) {
   const m = Math.floor(((time + 330 * minute) % day) / minute);
-  return m >= 525 && m < ({ normal: 1260, peak: 1320 }[season] ?? 0);
+  return m >= 510 && m < ({ normal: 1260, peak: 1320 }[season] ?? 0);
 }
 const ist = (ms) =>
   ms
@@ -120,8 +120,17 @@ async function record(db, service, slot, r) {
         : failures === 1
           ? slot
           : s.outage;
+    // Confirmation is one cycle after the first failed slot. Cross each threshold once.
+    const escalation =
+      service !== 'Monitor' && !r.ok && s.state === 'DOWN'
+        ? [30, 15].find((delay) => {
+            const due = s.outage + cycle + delay * minute;
+            return s.slot < due && slot >= due;
+          })
+        : undefined;
     const notify =
-      state !== s.state && (state === 'DOWN' || s.state === 'DOWN');
+      escalation ||
+      (state !== s.state && (state === 'DOWN' || s.state === 'DOWN'));
     const nonce = crypto.randomUUID();
     const queries = [
       q(
@@ -153,7 +162,12 @@ async function record(db, service, slot, r) {
       const message =
         state === 'DOWN'
           ? [
-              service + ' failure at ' + ist(slot),
+              (escalation
+                ? 'Still down after ' + escalation + ' minutes — '
+                : '') +
+                service +
+                ' failure at ' +
+                ist(slot),
               r.endpoint + ' — ' + r.detail,
               'Consecutive failed checks: ' + failures,
               'Last success: ' + ist(s.last_ok),
@@ -170,7 +184,7 @@ async function record(db, service, slot, r) {
           'INSERT INTO alerts(service,slot,kind,body) SELECT ?,?,?,? FROM services WHERE name=? AND nonce=?',
           service,
           slot,
-          state,
+          escalation ? 'DOWN_' + escalation : state,
           message.join('\n'),
           service,
           nonce,
@@ -233,11 +247,12 @@ async function deliver(env, io, open) {
           to: [env.ALERT_EMAIL_TO],
           subject:
             '[TaskFlow ' +
-            (a.kind === 'DOWN' ? 'Alert' : 'Recovery') +
+            (a.kind.startsWith('DOWN') ? 'Alert' : 'Recovery') +
             '] ' +
             a.service +
             ' is ' +
-            a.kind,
+            a.kind.replace('DOWN_', 'still down after ') +
+            (a.kind.startsWith('DOWN_') ? ' minutes' : ''),
           text: a.body,
         }),
       });
@@ -256,8 +271,9 @@ async function deliver(env, io, open) {
       ).run();
       console.warn('Monitor delivery pending', a.service);
     } else {
-      const column =
-        a.kind === 'DOWN' ? 'last_down_alert' : 'last_recovery_alert';
+      const column = a.kind.startsWith('DOWN')
+        ? 'last_down_alert'
+        : 'last_recovery_alert';
       await env.DB.batch([
         q(
           'UPDATE alerts SET sent=?,lease=NULL,error=NULL WHERE service=? AND slot=? AND lease=?',

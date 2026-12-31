@@ -187,3 +187,8 @@ REQ-RECOVERY-001 amended by DR-NEON-02. No independent journal at launch or upgr
 ## Stage 16 · Local infrastructure verification
 
 Final infrastructure sections 3–13 map to render.yaml, apps/api and apps/worker bootstrap, packages/database/src/chat.ts, PostgreSQL receipt migration and monitoring/worker.mjs. Section 14 hosted checks remain open. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 startup and recovery → apps/web/app/availability.tsx, protected-route-shell.tsx, api-client.ts and Next proxy → scripts/validation/cr007.mjs. Service alerts and capacity → monitoring/worker.mjs and usage.mjs → adjacent Node tests. No business database changes.

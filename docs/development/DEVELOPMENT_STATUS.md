@@ -416,3 +416,8 @@ See STAGE_16_RUNBOOK.md current release checkpoint and TEST_REGISTER.md prefligh
 ## Stage 16 — Vercel Hobby setup complete
 
 Owner confirmed the personal testing setup is complete. The protected preview was verified. Commercial client use remains subject to [Vercel’s terms](https://vercel.com/legal/terms). Deployment and DNS changes require separate authorization.
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 local release candidate on Master. No service changes, new dependencies, D1 migrations, production tests or external alert delivery.

@@ -242,3 +242,8 @@ Task Document/CR-005 Personal Task Reminders.md governs the change. See the curr
 ## Stage 16 · Local infrastructure verification
 
 Deployment configuration, monitoring and local evidence are indexed in the runbook. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+
+### CR-007 · Application availability and automatic recovery
+
+[CR-007 recovery, service monitoring and manual usage forecast](../../monitoring/README.md#cr-007-local-release-candidate). See also the independent monitoring specification §§2–5.

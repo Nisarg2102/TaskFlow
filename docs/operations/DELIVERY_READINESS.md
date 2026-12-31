@@ -10,10 +10,10 @@ Follow the [Independent monitoring specification](INDEPENDENT_MONITORING.md) for
 
 | 31 days | Rounds/service/day | Hours/service | Combined hours | Excess over 750 | With 15 extra minutes/service/day |
 |---|---:|---:|---:|---:|---:|
-| Normal | 147 | 379.75 | 759.5 | 9.5 | 775 |
-| Peak | 159 | 410.75 | 821.5 | 71.5 | 837 |
+| Normal | 150 | 387.5 | 775 | 25 | 790.5 |
+| Peak | 162 | 418.5 | 837 | 87 | 852.5 |
 
-Last column is a sensitivity estimate. Actual use requires workspace billing data including idle time, other services, restarts and night traffic. [Render suspends all free web services](https://render.com/docs/free) when hours run out until the next month. The selected windows therefore cannot reliably fit two free services. Recommend paid continuous worker and free API subject to owner approval. This keeps both schedules, helps overnight recovery and adds no service. At 0.25 CU, a shared business database awake only for the windows uses about 94.94 or 102.69 CU-hours. Continuous polling can use 186 CU-hours in 31 days, above [Neon Free](https://neon.com/pricing) at 100. Measure each project independently including chat. No upgrades authorized.
+Last column is a sensitivity estimate. Actual use requires workspace billing data including idle time, other services, restarts and night traffic. [Render suspends all free web services](https://render.com/docs/free) when hours run out until the next month. The selected windows therefore cannot reliably fit two free services. Recommend paid continuous worker and free API subject to owner approval. This keeps both schedules, helps overnight recovery and adds no service. At 0.25 CU, a shared business database awake only for the windows uses about 96.875 or 104.625 CU-hours. Continuous polling can use 186 CU-hours in 31 days, above [Neon Free](https://neon.com/pricing) at 100. Measure each project independently including chat. No upgrades authorized.
 
 ## Current producer inventory (§§5–6, 9, 11)
 
@@ -52,4 +52,4 @@ After approval build shared dependencies, rehearse additive migration with restr
 
 **Not run** — synthetic outbox integration with worker awake/asleep, ordinary and OTP jobs, simultaneous targeted and batch claims, provider outage, process crashes before/after acceptance, lost leases, expired/consumed/superseded codes, retries, duplicate requests, rollback and multi-recipient keys. Assert zero sends on rollback, one accepted logical job per destination, consistent attempt history and no stale finalization.
 
-**Not run** — controlled IST clock at 08:45, 08:59, 09:00 and restart before/after due time. Check one eligible notification per recipient and safe catch-up. Exercise both season boundaries, 23:00, midnight and 01:00, API cold starts, Neon suspend/resume, chat reconnection and cleanup. Verify actual instance hours against provider dashboard. Hosted checks require provisioned staging. Real mail remains deferred.
+**Not run** — controlled IST clock at 08:30, 08:59, 09:00 and restart before/after due time. Check one eligible notification per recipient and safe catch-up. Exercise both season boundaries, 23:00, midnight and 01:00, API cold starts, Neon suspend/resume, chat reconnection and cleanup. Verify actual instance hours against provider dashboard. Hosted checks require provisioned staging. Real mail remains deferred.

@@ -626,3 +626,8 @@ Owner authorized protected invitations. See Protected setup amendment and TEST_R
 Cloudflare monitor deployed, private scheduled handler every 5 minutes in normal window. 26 cycles had invalid redirect options per service. Two unsent invalid alerts quarantined, states reset to UNKNOWN with history retained. Enabled fetch_redirect_error, verified remote flags, private routes, secrets by name and cron. node --test monitoring/worker.test.mjs 7/7, local workerd with deployed probe code against four production endpoints 4/4 HTTP 200. Verify next D1 cycles from 26 Dec 08:45 IST and real incident delivery. Use latest owner-approved recipient, not the older local staging value. Monitoring fix deployed directly and reconciled in source. Local workerd verified all four production health endpoints returned 200. No new requirements conflict.
 
 26 Dec 2026 — Shared browser title corrected to TaskFlow. Public-page Playwright checks now require the product name across authentication and legal routes. Internal identifiers unchanged. Verify CI and production HTML after frontend release.
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 changes remain local on Master. See monitoring/README.md for commands and release configuration. The existing live monitor was left unchanged. No DNS, billing, account or database operations.

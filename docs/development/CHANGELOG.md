@@ -165,3 +165,8 @@ Original and rebuilt demo passed the local scenarios described in the [test regi
 ## Stage 16 · Local infrastructure verification
 
 Added service blueprint, worker probes, cleanup, PostgreSQL operation receipts, isolated remote chat configuration, immediate email safeguards and scheduled Cloudflare monitoring. [Runbook](../operations/STAGE_16_RUNBOOK.md)
+
+
+### CR-007 · Application availability and automatic recovery
+
+CR-007 local frontend readiness and reconnect handling, Google outage fallback, worker delay notice, monitoring escalations and Render Free forecast. No deployment or DNS changes.

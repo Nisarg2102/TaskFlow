@@ -26,6 +26,26 @@ async function proxyApiRequest(request: NextRequest): Promise<Response> {
   ).replace(/\/+$/, '');
   const targetUrl = `${internalOrigin}${request.nextUrl.pathname}${request.nextUrl.search}`;
 
+  const googleNavigation =
+    request.method === 'GET' &&
+    /^\/api\/v1\/auth\/google(?:\/|$)/.test(request.nextUrl.pathname) &&
+    request.headers.get('sec-fetch-mode') === 'navigate';
+  function googleFailure() {
+    // Never retry an OAuth callback or reflect a code/state in the destination.
+    const registration =
+      request.nextUrl.searchParams.get('intent') === 'REGISTRATION';
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: registration
+          ? '/register?error=oauth_failed'
+          : '/login?error=oauth_failed',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+      },
+    });
+  }
+
   const forwardHeaders = new Headers();
   request.headers.forEach((value, key) => {
     if (!STRIPPED_REQUEST_HEADERS.has(key.toLowerCase())) {
@@ -42,8 +62,14 @@ async function proxyApiRequest(request: NextRequest): Promise<Response> {
       headers: forwardHeaders,
       body: bodyBuffer && bodyBuffer.byteLength > 0 ? bodyBuffer : undefined,
       redirect: 'manual',
+      ...(googleNavigation ? { signal: AbortSignal.timeout(15000) } : {}),
     });
 
+    if (googleNavigation && upstream.status >= 500) {
+      // Next can tee the response stream. Cancellation must not block navigation.
+      void upstream.body?.cancel().catch(() => undefined);
+      return googleFailure();
+    }
     const responseHeaders = new Headers();
     upstream.headers.forEach((value, key) => {
       if (!STRIPPED_RESPONSE_HEADERS.has(key.toLowerCase())) {
@@ -67,6 +93,7 @@ async function proxyApiRequest(request: NextRequest): Promise<Response> {
       headers: responseHeaders,
     });
   } catch {
+    if (googleNavigation) return googleFailure();
     return Response.json(
       {
         success: false,
