@@ -635,3 +635,6 @@ CR-007 changes remain local on Master. See monitoring/README.md for commands and
 ### CR-008 · Office-hour reliability
 
 Implemented and tested locally on Master. See TEST_REGISTER and monitoring/README.md. CR-007 remains live. No rollout, billing or DNS changes. Await separate release authorization.
+
+### CR-008 routing recovery · 1 January 2027
+Cloudflare taskflow-monitor version ac50e01e-88c1-473b-9e23-93bb17e1daca at 100%. Recovery enabled. No application redeployment or DNS/plan change. API first healthy at 08:35 IST, worker after cleanup at 08:40. Both passed all five scheduled rounds from 08:40 through 09:00 IST. Both recovery emails accepted. Follow next natural cold start to verify fallback. The local build matched the bundle uploaded to Cloudflare byte for byte.

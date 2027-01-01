@@ -143,3 +143,6 @@ CR-007 starts checks at 08:30 IST. Separate Render Free API and worker remain un
 ### CR-008 · Office-hour reliability
 
 CR-008 supersedes both seasonal windows. Monday–Saturday IST, probe both services every five minutes from 08:15 through 20:30 inclusive. Office target 08:30–20:30. Sunday closed for monitoring. User access remains unrestricted by time. Automatic restart stays opt-in.
+
+### CR-008 routing recovery · 1 January 2027
+Retain independent probes and direct confirmation. Use existing fixed public status routes as optional recovery traffic only on a 502. No application credentials, new provider, change to monitoring hours, or change to restart limits.

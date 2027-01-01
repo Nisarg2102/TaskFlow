@@ -427,3 +427,63 @@ test('diagnostics error cannot block independent service or disclose credentials
     0,
   );
 });
+
+test('cold routing failures use one credential-free fallback per service and verify directly', async () => {
+  const f = recoveryFixture();
+  const fallback = [];
+  f.intercept = (url, options) => {
+    const u = new URL(url);
+    if (u.hostname === 'taskflow.hsmehta.com') {
+      fallback.push([
+        u.pathname,
+        options.method,
+        options.redirect,
+        Object.keys(options.headers).sort(),
+      ]);
+      return Response.json({ ready: false });
+    }
+    if (fallback.length < 2)
+      return new Response(null, {
+        status: 502,
+        headers: { 'x-render-routing': 'no-deploy' },
+      });
+  };
+  await f.tick(0);
+  assert.deepEqual(fallback.map((x) => x[0]).sort(), [
+    '/api/v1/health/live',
+    '/api/worker-status',
+  ]);
+  for (const item of fallback)
+    assert.deepEqual(item.slice(1), ['GET', 'error', ['Accept', 'User-Agent']]);
+  assert.equal(
+    f.db.prepare("SELECT count(*) n FROM services WHERE state='ONLINE'").get()
+      .n,
+    3,
+  );
+  assert.equal(f.restarts.length, 0);
+});
+
+test('proxy success never masks a direct 502, failed fallback never blocks recovery', async () => {
+  const f = recoveryFixture();
+  f.intercept = (url) => {
+    if (url.includes('taskflow.hsmehta.com')) {
+      if (url.endsWith('worker-status')) throw Error('proxy unavailable');
+      return Response.json({ ready: true });
+    }
+    return new Response(null, {
+      status: 502,
+      headers: { 'x-render-routing': 'no-deploy' },
+    });
+  };
+  for (let i = 0; i < 4; i++) await f.tick(i);
+  assert.equal(
+    f.db
+      .prepare(
+        "SELECT count(*) n FROM history WHERE detail='HTTP 502 (Render no-deploy)'",
+      )
+      .get().n,
+    8,
+  );
+  assert.equal(new Set(f.restarts).size, 2);
+  assert.equal(f.restarts.length, 2);
+});

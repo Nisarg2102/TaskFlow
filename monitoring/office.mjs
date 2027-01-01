@@ -1,3 +1,7 @@
+export const healthHeaders = {
+  Accept: 'application/json',
+  'User-Agent': 'TaskFlow-Monitor/1.0',
+};
 const minute = 60000;
 export const cycle = 5 * minute,
   day = 1440 * minute;
@@ -134,7 +138,7 @@ export async function recover(service, slot, env, io, open) {
   )
     return;
   const eligible = await query(
-    `SELECT count(*) n FROM history WHERE service=? AND slot BETWEEN ? AND ? AND ok=0 AND endpoint LIKE '%/live' AND detail IN ('HTTP 502','HTTP 503','HTTP 504','timeout','connection failed')`,
+    `SELECT count(*) n FROM history WHERE service=? AND slot BETWEEN ? AND ? AND ok=0 AND endpoint LIKE '%/live' AND detail IN ('HTTP 502','HTTP 502 (Render no-deploy)','HTTP 503','HTTP 504','timeout','connection failed')`,
     service,
     slot - 2 * cycle,
     slot,
@@ -173,6 +177,7 @@ export async function recover(service, slot, env, io, open) {
   // A single healthy signal or ambiguous HTTP error vetoes the restart.
   try {
     const r = await io.request(env[service.toUpperCase() + '_HEALTH_URL'], {
+      headers: healthHeaders,
       signal: AbortSignal.timeout(8000),
       redirect: 'error',
       cache: 'no-store',

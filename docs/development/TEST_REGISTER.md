@@ -625,3 +625,6 @@ CR-007 second CI follow-up. Failed employee-details focus and offline chat check
 ### CR-008 · Office-hour reliability
 
 Local node --test monitoring/*.test.mjs 19 passed including simulated full day and D1. Worker Vitest 14 passed. API Jest 63 passed. API and worker type checks, targeted lint and monitor bundle passed. No live probes or delivery.
+
+### CR-008 routing recovery · 1 January 2027
+Local node --test monitoring/*.test.mjs passed 21/21, including simulated API and worker fallback, continued direct failures, proxy failure and restart deduplication. Monitor ESLint and browser-targeted esbuild bundle passed. Production cold-start replay intentionally excluded.
