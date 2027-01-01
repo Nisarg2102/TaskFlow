@@ -8,12 +8,7 @@
 
 Follow the [Independent monitoring specification](INDEPENDENT_MONITORING.md) for seasonal windows, all four probes, independent service state and administrator alerts. It replaces the preliminary two-check example. Health checks do not execute jobs. Check readiness before the 09:00 IST deadline run. Counts below are rounds per service, each covering two endpoints.
 
-| 31 days | Rounds/service/day | Hours/service | Combined hours | Excess over 750 | With 15 extra minutes/service/day |
-|---|---:|---:|---:|---:|---:|
-| Normal | 150 | 387.5 | 775 | 25 | 790.5 |
-| Peak | 162 | 418.5 | 837 | 87 | 852.5 |
-
-Last column is a sensitivity estimate. Actual use requires workspace billing data including idle time, other services, restarts and night traffic. [Render suspends all free web services](https://render.com/docs/free) when hours run out until the next month. The selected windows therefore cannot reliably fit two free services. Recommend paid continuous worker and free API subject to owner approval. This keeps both schedules, helps overnight recovery and adds no service. At 0.25 CU, a shared business database awake only for the windows uses about 96.875 or 104.625 CU-hours. Continuous polling can use 186 CU-hours in 31 days, above [Neon Free](https://neon.com/pricing) at 100. Measure each project independently including chat. No upgrades authorized.
+Allowing 15 idle minutes after closing, 27 working days use an estimated 675 combined hours, leaving 75 of 750 before other traffic or services. Check actual workspace usage. At 0.25 CU for 337.5 hours a database uses approximately 84.4 CU-hours. Measure both projects independently.
 
 ## Current producer inventory (§§5–6, 9, 11)
 

@@ -139,3 +139,7 @@ The project owner approved the Privacy Policy and Terms of Service for H S Mehta
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 starts checks at 08:30 IST. Separate Render Free API and worker remain unchanged. Confirm after two rounds, escalate after 15 and 30 minutes from confirmation, recover after one healthy round. Frontend recovery uses readiness reads only.
+
+### CR-008 · Office-hour reliability
+
+CR-008 supersedes both seasonal windows. Monday–Saturday IST, probe both services every five minutes from 08:15 through 20:30 inclusive. Office target 08:30–20:30. Sunday closed for monitoring. User access remains unrestricted by time. Automatic restart stays opt-in.

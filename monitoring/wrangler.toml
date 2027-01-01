@@ -9,6 +9,9 @@ preview_urls = false
 crons = ["*/5 * * * *"]
 
 [vars]
+# Enable only after reviewing the recovery runbook and provisioning a secret.
+RECOVERY_ENABLED = "false"
+EXTRA_HOURS = "0"
 WORKER_HEALTH_URL = "https://taskflow-worker-psct.onrender.com/health/live"
 WORKER_READY_URL = "https://taskflow-worker-psct.onrender.com/health/ready"
 MONITORING_SEASON = "normal"

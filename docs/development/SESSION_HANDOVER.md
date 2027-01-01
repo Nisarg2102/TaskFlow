@@ -631,3 +631,7 @@ Cloudflare monitor deployed, private scheduled handler every 5 minutes in normal
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 changes remain local on Master. See monitoring/README.md for commands and release configuration. The existing live monitor was left unchanged. No DNS, billing, account or database operations.
+
+### CR-008 · Office-hour reliability
+
+Implemented and tested locally on Master. See TEST_REGISTER and monitoring/README.md. CR-007 remains live. No rollout, billing or DNS changes. Await separate release authorization.

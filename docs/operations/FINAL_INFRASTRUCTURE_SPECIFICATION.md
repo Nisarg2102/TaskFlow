@@ -262,19 +262,7 @@ Use the [Independent monitoring specification](INDEPENDENT_MONITORING.md) as the
 
 Monitor both services independently. Use a 30-second timeout per health request, a 10-second retry delay and a 90-second cold-start grace period. Switch seasons manually. Confirm downtime after two consecutive failed cycles per service and recovery after one successful cycle. Suppress duplicate downtime alerts throughout each continuous outage.
 
-### Normal season
-
-- Start: 8:30 AM IST.
-- Stop: 9:00 PM IST.
-- Frequency: Every 5 minutes.
-- Services: API and worker.
-
-### Peak season
-
-- Start: 8:30 AM IST.
-- Stop: 10:00 PM IST.
-- Frequency: Every 5 minutes.
-- Services: API and worker.
+CR-008 supersedes both seasonal windows. Monday–Saturday IST, probe both services every five minutes from 08:15 through 20:30 inclusive. Office target 08:30–20:30. Sunday closed for monitoring. User access remains unrestricted by time.
 
 Timezone: Asia/Kolkata.
 
@@ -296,7 +284,7 @@ Do not assume that a successful health check proves background jobs are being pr
 
 Render's free instance-hour allowance is shared across eligible services.
 
-Both services being monitored for these complete schedules can exceed the monthly free allowance, particularly during peak season.
+Allowing 15 idle minutes after closing, 27 working days use an estimated 675 combined hours, leaving 75 of 750 before other traffic or services.
 
 Do not silently enable paid services or incur overage charges. Report actual usage and any hosting restrictions.
 
@@ -318,7 +306,7 @@ Requirements:
 - First API requests after sleep may experience cold starts.
 - Background worker processing may be delayed while the worker sleeps.
 
-The 8:30 AM monitoring schedule must help ensure services are awake before the 9 AM deadline processing requirement.
+The 8:15 AM monitoring schedule must help ensure services are awake before the 9 AM deadline processing requirement.
 
 Do not claim guaranteed 24/7 uptime with the selected free hosting tiers.
 

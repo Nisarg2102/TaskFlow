@@ -581,13 +581,13 @@ Requirements:
 
 The [Independent monitoring specification](INDEPENDENT_MONITORING.md) governs monitoring and acceptance. Run the monitor separately from both Render processes, the frontend and Neon. Use Cloudflare Workers Free, one Cron Trigger, dedicated D1 Free storage and Resend Free for administrator-only alert delivery. Retain monitoring history for 30 days and automatically remove older history. Keep the recipient private and the API key in Worker secrets. No changes to TaskFlow mail processing.
 
-Probe API /api/v1/health/live and /api/v1/health/ready plus worker /health/live and /health/ready independently every five minutes from 08:30 IST until 21:00 normally or 22:00 in peak season. Configure outside the application. Normal office hours are 10:00–19:00 IST. Never gate access by time. Health checks do not process jobs. Verify worker readiness before 09:00 IST deadline processing. Expect possible cold starts and delayed retry after sleep.
+Probe API /api/v1/health/live and /api/v1/health/ready plus worker /health/live and /health/ready independently every five minutes during the active window. CR-008 supersedes both seasonal windows. Monday–Saturday IST, probe both services every five minutes from 08:15 through 20:30 inclusive. Office target 08:30–20:30. Sunday closed for monitoring. User access remains unrestricted by time. Never gate access by time. Health checks do not process jobs. Verify worker readiness before 09:00 IST deadline processing. Expect possible cold starts and delayed retry after sleep.
 
 Set MONITORING_SEASON to normal or peak. Use a 30-second timeout per health request, a 10-second retry delay and a 90-second cold-start grace period. Switch seasons manually. Confirm downtime after two consecutive failed cycles per service and recovery after one successful cycle. Suppress duplicate downtime alerts throughout each continuous outage. Outside the selected window skip health requests and downtime alerts. Retry transient failures, allow for cold starts and require two consecutive confirmed failures per service. Send one initial downtime message, one follow-up each at 15 and 30 minutes if still down and one on recovery. Persist state and deduplication in D1. Record failed deliveries for retry and report monitor errors. Verify the real Render worker hostname and sender before activation. Live receipt and deployment evidence remain pending.
 
 # 11. MONTHLY RENDER FREE USAGE CALCULATION
 
-For 31 days at full window usage both services together require 775 hours normally or 837 at peak, exceeding 750 by 25 or 87 hours before incidental usage. See [capacity, implementation plan and tests](DELIVERY_READINESS.md). No schedule reduction or upgrade approved.
+Allowing 15 idle minutes after closing, 27 working days use an estimated 675 combined hours, leaving 75 of 750 before other traffic or services. See [capacity](DELIVERY_READINESS.md).
 
 # 12. EMAIL DELIVERY — RESEND
 

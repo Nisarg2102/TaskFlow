@@ -78,3 +78,7 @@ Production data decision closed. Hold account creation, deployments, DNS edits a
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 local only. Preserve live configuration. Review the capacity risk and server-only worker origin before release.
+
+### CR-008 · Office-hour reliability
+
+Implemented and tested locally on Master. See TEST_REGISTER and monitoring/README.md. CR-007 remains live. No rollout, billing or DNS changes. Await separate release authorization.

@@ -4,6 +4,12 @@ import { WorkerDatabaseService } from '../infrastructure/database/worker-databas
 export class TaskDeadlines {
   private timer?: NodeJS.Timeout;
   lastSuccess = 0;
+  private saturatedSince: number | null = null;
+  get underPressure() {
+    return (
+      this.saturatedSince !== null && Date.now() - this.saturatedSince >= 60_000
+    );
+  }
   private running = false;
   private current?: Promise<void>;
   private tick() {
@@ -39,13 +45,22 @@ export class TaskDeadlines {
       return;
     this.running = true;
     try {
+      let saturated = true;
       for (let batch = 0; batch < 10; batch++) {
         const [row] = await this.db.getClient().$queryRaw<
           { count: number }[]
         >`SELECT app.dispatch_due_deadlines() AS count`;
-        if (!row || row.count < 20) break;
+        if (!row || !Number.isInteger(row.count) || row.count < 0)
+          throw Error('Invalid dispatch result');
+        if (row.count < 20) {
+          saturated = false;
+          break;
+        }
       }
       this.lastSuccess = Date.now();
+      this.saturatedSince = saturated
+        ? (this.saturatedSince ?? this.lastSuccess)
+        : null;
     } catch {
       console.warn('deadlines.dispatch.failed');
     } finally {

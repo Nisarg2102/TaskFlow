@@ -19,21 +19,7 @@ Do not introduce Redis, a new generic queue, or an additional Render service.
 
 All times are Indian Standard Time (IST).
 
-### Normal Season
-
-| Service | Monitoring window |
-|---|---|
-| Backend API | 8:30 AM – 9:00 PM |
-| Background Worker | 8:30 AM – 9:00 PM |
-| Monitoring frequency | Every 5 minutes |
-
-### Peak Season
-
-| Service | Monitoring window |
-|---|---|
-| Backend API | 8:30 AM – 10:00 PM |
-| Background Worker | 8:30 AM – 10:00 PM |
-| Monitoring frequency | Every 5 minutes |
+CR-008 supersedes both seasonal windows. Monday–Saturday IST, probe both services every five minutes from 08:15 through 20:30 inclusive. Office target 08:30–20:30. Sunday closed for monitoring. User access remains unrestricted by time.
 
 Both services must be monitored independently.
 
@@ -45,12 +31,7 @@ The monitoring system must support configurable normal-season and peak-season sc
 
 Render Free provides 750 combined instance-hours per workspace per month.
 
-Assuming 31 days and both services remain awake throughout their monitoring windows:
-
-| Schedule | API hours | Worker hours | Combined | Excess |
-|---|---:|---:|---:|---:|
-| Normal season | 387.5 | 387.5 | 775 | 25 |
-| Peak season | 418.5 | 418.5 | 837 | 87 |
+Allowing 15 idle minutes after closing, 27 working days use an estimated 675 combined hours, leaving 75 of 750 before other traffic or services.
 
 These figures are estimates. Actual usage can increase due to user traffic, after-hours access, restarts and other free services.
 
@@ -58,7 +39,7 @@ Do not silently reduce the selected monitoring schedule. Report actual usage and
 
 ## 4. Office Hours and Application Access
 
-Normal office hours: 10:00 AM – 7:00 PM.
+Office coverage target 08:30–20:30 IST Monday–Saturday.
 
 Expected initial usage:
 - Approximately 25 registered users.
@@ -138,7 +119,7 @@ Task deadline notifications must be processed at 9:00 AM IST on the applicable d
 
 Requirements:
 
-1. Worker must be monitored from 8:30 AM.
+1. Worker must be monitored from 8:15 AM.
 2. Worker should be awake and ready before 9:00 AM.
 3. Preserve existing deadline calculation and dispatch logic.
 4. Ensure due jobs are recovered after worker restarts.

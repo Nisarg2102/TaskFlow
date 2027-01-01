@@ -123,3 +123,7 @@ GHSA-f763-mv98-7rv9 affected mysql2 3.24.4 through Prisma. The PostgreSQL runtim
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 does not retry mutations or OAuth callbacks. Readiness is independent of authorization. Session checks still govern protected routes. Worker status exposes a boolean only. Google gateway failure redirects omit callback parameters and use no-store and no-referrer.
+
+### CR-008 · Office-hour reliability
+
+Recovery defaults off. Server-side key only, fixed Render targets, no redirects, persistent claim and cooldown. Monitor reads no employee data.

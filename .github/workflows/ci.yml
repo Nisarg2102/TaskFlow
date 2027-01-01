@@ -24,4 +24,4 @@ jobs:
       - run: pnpm test:e2e --workers=1
         env:
           TASKFLOW_E2E_PRODUCTION: "1"
-      - run: node --test monitoring/worker.test.mjs
+      - run: node --test monitoring/*.test.mjs
