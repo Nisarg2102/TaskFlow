@@ -421,3 +421,6 @@ CR-007 local release candidate on Master. No service changes, new dependencies, 
 ### CR-008 · Office-hour reliability
 
 Implemented and tested locally on Master. See TEST_REGISTER and monitoring/README.md. CR-007 remains live. No rollout, billing or DNS changes. Await separate release authorization.
+
+### CR-008 routing recovery · 1 January 2027
+Monitor patch deployed. Both direct checks passed for each service across five scheduled rounds at 08:40–09:00 IST. Cold recovery through the fallback was simulated only. See SESSION_HANDOVER and monitoring/README.md.

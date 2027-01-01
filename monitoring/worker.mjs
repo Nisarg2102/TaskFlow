@@ -1,5 +1,12 @@
 // Only the scheduled entrypoint is exposed. No TaskFlow database or API credentials.
-import { cycle, day, inWindow, recover, report } from './office.mjs';
+import {
+  healthHeaders,
+  cycle,
+  day,
+  inWindow,
+  recover,
+  report,
+} from './office.mjs';
 export { inWindow };
 const minute = 60000;
 const ist = (ms) =>
@@ -18,6 +25,7 @@ async function probe(url, service, timeout, io) {
   const start = io.now();
   try {
     const response = await io.request(url.href, {
+      headers: healthHeaders,
       signal: AbortSignal.timeout(timeout),
       redirect: 'error',
       cache: 'no-store',
@@ -42,6 +50,10 @@ async function probe(url, service, timeout, io) {
         ? 'processor backlog pressure'
         : 'HTTP ' +
           response.status +
+          (response.status === 502 &&
+          response.headers?.get('x-render-routing') === 'no-deploy'
+            ? ' (Render no-deploy)'
+            : '') +
           (response.ok && !ok ? ' invalid health response' : ''),
       elapsed: io.now() - start,
     };
@@ -54,6 +66,24 @@ async function probe(url, service, timeout, io) {
         : 'connection failed',
       elapsed: io.now() - start,
     };
+  }
+}
+
+// A restart acknowledgement does not route traffic to a sleeping instance.
+// Use the existing public status path once. Only direct probes can confirm recovery.
+async function requestStatus(service, io) {
+  const path = service === 'API' ? '/api/v1/health/live' : '/api/worker-status';
+  try {
+    const response = await io.request('https://taskflow.hsmehta.com' + path, {
+      headers: healthHeaders,
+      method: 'GET',
+      redirect: 'error',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(45000),
+    });
+    await response.body?.cancel();
+  } catch {
+    // A proxy failure must never suppress direct checks or alerts.
   }
 }
 
@@ -100,6 +130,15 @@ async function check(service, env, io, open) {
   const started = io.now();
   let r = await round();
   if (!r || r.ok) return r;
+  if (
+    open() &&
+    r.detail.startsWith('HTTP 502') &&
+    (service === 'API' ||
+      urls[0].host === 'taskflow-worker-psct.onrender.com') &&
+    env.RECOVERY_ENABLED === 'true'
+  ) {
+    await requestStatus(service, io);
+  }
   await io.wait(10000);
   r = await round();
   if (!r || r.ok) return r;
