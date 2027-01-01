@@ -236,3 +236,7 @@ Worker GET /health/live and /health/ready expose service status only. Readiness 
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 reads existing GET /api/v1/health/ready. New frontend GET /api/worker-status returns 204 when unconfigured or 200 with boolean ready. No request credentials forwarded. Navigation failures on Google GETs return 303 to a fixed local auth page with oauth_failed. Successful OAuth behavior unchanged.
+
+### CR-008 · Office-hour reliability
+
+Worker GET /health/ready adds checks.queuePressure (normal or high). No task or authentication API changes.

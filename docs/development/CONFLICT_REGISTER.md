@@ -464,3 +464,7 @@ INFRA-016-RECEIPTS resolved. BLOCKERS.md DR-NEON-01 and Hosting and branch decis
 ### CR-007 · Application availability and automatic recovery
 
 INFRA-007 (resolved for local implementation). INFRA-001 and docs/operations/INDEPENDENT_MONITORING.md seasonal windows and §5 previously specified 08:45 and a single outage message. CR-007 supersedes the start and adds two distinct escalations. Duplicate alerts remain suppressed. Earlier checks add 15.5 combined hours in 31 days. Release remains separate.
+
+### CR-008 · Office-hour reliability
+
+INFRA-008 (medium, resolved locally). INDEPENDENT_MONITORING §3 and MASTER_INFRASTRUCTURE_SPECIFICATION §10 previously specified daily 08:30 to 21:00/22:00. Owner CR-008 selected Mon–Sat 08:30–20:30 coverage. Use 08:15 warm-up through 20:30 inclusive for both modes to reduce shared quota risk. Retain §5 incident notifications. Production retains previous settings pending approval.

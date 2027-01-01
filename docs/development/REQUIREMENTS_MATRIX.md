@@ -192,3 +192,7 @@ Final infrastructure sections 3–13 map to render.yaml, apps/api and apps/worke
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 startup and recovery → apps/web/app/availability.tsx, protected-route-shell.tsx, api-client.ts and Next proxy → scripts/validation/cr007.mjs. Service alerts and capacity → monitoring/worker.mjs and usage.mjs → adjacent Node tests. No business database changes.
+
+### CR-008 · Office-hour reliability
+
+Office readiness, forecast and recovery → monitoring/office.mjs and worker.mjs → monitoring/*.test.mjs. Worker pressure and catch-up → apps/worker/src/jobs → office-recovery.test.ts and worker-health.controller.test.ts.

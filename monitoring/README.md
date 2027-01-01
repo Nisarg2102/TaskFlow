@@ -1,5 +1,22 @@
 # TaskFlow monitoring
 
+## CR-008 · Local candidate, release pending
+
+CR-008 supersedes both seasonal windows. Monday–Saturday IST, probe both services every five minutes from 08:15 through 20:30 inclusive. Office target 08:30–20:30. Sunday closed for monitoring. User access remains unrestricted by time. Allowing 15 idle minutes after closing, 27 working days use an estimated 675 combined hours, leaving 75 of 750 before other traffic or services.
+
+08:15 opens readiness checks. At 08:20 two consecutive failures can confirm downtime. From 08:25 three successive eligible failed liveness checks can trigger diagnostics. Keep existing downtime, 15/30 minute follow-ups and recovery messages. A failed readiness check alone never authorizes restart. Check processor pressure, provider quota and database health separately. Worker catch-up respects restore pauses.
+
+The closing report uses 148 expected samples per service and estimates failed minutes from samples. Missing slots are separate. A missed closing trigger can prevent the report. Use USED_HOURS and USAGE_THROUGH_IST (YYYY-MM-DD, completed day this month) for a workspace dashboard baseline and EXTRA_HOURS for additional forecast consumption. Without a baseline the opening warnings at 80% estimated usage, projected limit or exhaustion use schedule estimates only. Review actual billing separately. No uptime guarantee.
+
+### Future release only
+
+1. Preserve D1 state. Apply migrations/0002_recovery.sql after 0001 to the monitoring database only. Release the worker readiness update. Bundle worker.mjs including office.mjs, retain D1 binding and email secret, disable routes and previews. Verify both readiness results and one closing report.
+2. Leave RECOVERY_ENABLED false until approved and Render restart eligibility confirmed. Only then provision RENDER_API_KEY as a Cloudflare secret with minimum available access and enable the flag. Confirm service identifiers before use. Require matching active Free service, live deployment and failed final probe. One atomic attempt per incident, minimum one hour between attempts per service. Never repeat a lost response. Check subsequent health independently. Escalate unresolved outages manually.
+3. Roll back by disabling recovery and restoring the prior bundle and configuration. Keep additive D1 data. Never modify business data to recover monitoring.
+
+## Earlier release notes (schedules and capacity superseded by CR-008)
+
+
 ## Pre-implementation gap review
 
 The existing development branch is Master (capital M). No lowercase branch exists. The API health controller serves GET /api/v1/health/live and /api/v1/health/ready. The existing Nest background processor starts as an application context with no listener. It needs health routes without changing job processing. No Cloudflare monitor or D1 binding exists yet. The Render worker origin was unavailable locally and dashboard access unavailable. Public DNS checks returned no default Resend SPF, MX or DKIM records for mail.hsmehta.com. Verify the sender in Resend before launch. No live provisioning or delivery authorized.

@@ -96,3 +96,7 @@ Hosted verification requires actual worker URL, provider settings, verified send
 ### Stage 16 public pages and preflight — 24 December 2026
 
 The earlier independent journal runtime blocker is superseded by DR-NEON-02. Production selects PostgresReceipts. Restore reconciliation remains manual. Open gates include the disclosed OAuth credential, owner review of public copy, first protected accounts, isolated CI, hosting eligibility and hosted tests.
+
+### CR-008 · Office-hour reliability
+
+Live activation deferred by owner. Confirm Render eligibility and secret provisioning before enabling automated recovery.

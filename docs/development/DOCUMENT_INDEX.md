@@ -247,3 +247,7 @@ Deployment configuration, monitoring and local evidence are indexed in the runbo
 ### CR-007 · Application availability and automatic recovery
 
 [CR-007 recovery, service monitoring and manual usage forecast](../../monitoring/README.md#cr-007-local-release-candidate). See also the independent monitoring specification §§2–5.
+
+### CR-008 · Office-hour reliability
+
+[Office schedule and release procedure](../../monitoring/README.md) and [monitoring requirements](../operations/INDEPENDENT_MONITORING.md).

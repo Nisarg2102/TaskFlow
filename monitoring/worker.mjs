@@ -1,11 +1,7 @@
 // Only the scheduled entrypoint is exposed. No TaskFlow database or API credentials.
-const minute = 60000,
-  cycle = 5 * minute,
-  day = 1440 * minute;
-export function inWindow(time, season) {
-  const m = Math.floor(((time + 330 * minute) % day) / minute);
-  return m >= 510 && m < ({ normal: 1260, peak: 1320 }[season] ?? 0);
-}
+import { cycle, day, inWindow, recover, report } from './office.mjs';
+export { inWindow };
+const minute = 60000;
 const ist = (ms) =>
   ms
     ? new Date(ms + 330 * minute).toISOString().slice(0, 19).replace('T', ' ') +
@@ -29,17 +25,24 @@ async function probe(url, service, timeout, io) {
     const data = response.ok ? await response.json().catch(() => null) : null;
     if (!response.ok) await response.body?.cancel();
     const result = service === 'API' ? data?.data : data;
+    const pressure =
+      service === 'Worker' && result?.checks?.queuePressure === 'high';
     const ok =
+      !pressure &&
       response.ok &&
       result?.status === 'ok' &&
-      result.service === service.toLowerCase();
+      result.service === service.toLowerCase() &&
+      (!url.pathname.endsWith('/ready') ||
+        (result.checks?.database === 'up' &&
+          (service !== 'Worker' || result.checks.processors === 'up')));
     return {
       ok,
       endpoint: url.pathname,
-      detail:
-        'HTTP ' +
-        response.status +
-        (response.ok && !ok ? ' invalid health response' : ''),
+      detail: pressure
+        ? 'processor backlog pressure'
+        : 'HTTP ' +
+          response.status +
+          (response.ok && !ok ? ' invalid health response' : ''),
       elapsed: io.now() - start,
     };
   } catch (err) {
@@ -89,6 +92,9 @@ async function check(service, env, io, open) {
     const results = await Promise.all(
       urls.map((u) => probe(u, service, timeout, io)),
     );
+    // A working readiness endpoint vetoes restart even if the live path is broken.
+    if (!results[0].ok && results[1].ok)
+      return { ...results[0], detail: 'live probe failed but ready' };
     return results.find((r) => !r.ok) ?? results[1];
   };
   const started = io.now();
@@ -193,14 +199,14 @@ async function record(db, service, slot, r) {
     }
     // D1 batch is transactional. A stale version inserts neither history nor mail.
     const results = await db.batch(queries);
-    if (results[0].meta.changes === 1) return;
+    if (results[0].meta.changes === 1) return true;
   }
   throw Error('Concurrent monitoring update');
 }
 
 async function deliver(env, io, open) {
   const q = (sql, ...v) => statement(env.DB, sql, ...v);
-  for (let i = 0; i < 3 && open(); i++) {
+  for (let i = 0; i < 4 && open(); i++) {
     const now = io.now(),
       token = crypto.randomUUID();
     const a = await q(
@@ -246,13 +252,17 @@ async function deliver(env, io, open) {
           from: 'TaskFlow <' + env.RESEND_FROM_EMAIL + '>',
           to: [env.ALERT_EMAIL_TO],
           subject:
-            '[TaskFlow ' +
-            (a.kind.startsWith('DOWN') ? 'Alert' : 'Recovery') +
-            '] ' +
-            a.service +
-            ' is ' +
-            a.kind.replace('DOWN_', 'still down after ') +
-            (a.kind.startsWith('DOWN_') ? ' minutes' : ''),
+            a.kind === 'DAILY'
+              ? '[TaskFlow] Daily availability report'
+              : a.kind === 'USAGE'
+                ? '[TaskFlow] Render usage warning'
+                : '[TaskFlow ' +
+                  (a.kind.startsWith('DOWN') ? 'Alert' : 'Recovery') +
+                  '] ' +
+                  a.service +
+                  ' is ' +
+                  a.kind.replace('DOWN_', 'still down after ') +
+                  (a.kind.startsWith('DOWN_') ? ' minutes' : ''),
           text: a.body,
         }),
       });
@@ -310,7 +320,10 @@ export async function run(time, env, io = clock) {
   const results = await Promise.allSettled(
     ['API', 'Worker'].map(async (service) => {
       const r = await check(service, env, io, open);
-      if (r) await record(env.DB, service, slot, r);
+      if (r) {
+        if (await record(env.DB, service, slot, r))
+          await recover(service, slot, env, io, open);
+      }
     }),
   );
   const last = await q(
@@ -328,10 +341,18 @@ export async function run(time, env, io = clock) {
     detail: failed ? 'Execution error' : gap ? 'Missed execution' : 'Completed',
   });
   await env.DB.batch([
+    q(
+      'DELETE FROM recoveries WHERE slot<? AND NOT EXISTS (SELECT 1 FROM services WHERE name=recoveries.service AND outage=recoveries.outage)',
+      slot - 30 * day,
+    ),
     q('DELETE FROM history WHERE slot<?', slot - 30 * day),
     q('DELETE FROM alerts WHERE slot<?', slot - 30 * day),
   ]);
-  await deliver(env, io, open);
+  try {
+    await report(slot, env);
+  } finally {
+    await deliver(env, io, open);
+  }
 }
 export default {
   async scheduled(event, env) {

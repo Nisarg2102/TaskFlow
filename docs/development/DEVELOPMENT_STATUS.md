@@ -417,3 +417,7 @@ Owner confirmed the personal testing setup is complete. The protected preview wa
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 local release candidate on Master. No service changes, new dependencies, D1 migrations, production tests or external alert delivery.
+
+### CR-008 · Office-hour reliability
+
+Implemented and tested locally on Master. See TEST_REGISTER and monitoring/README.md. CR-007 remains live. No rollout, billing or DNS changes. Await separate release authorization.

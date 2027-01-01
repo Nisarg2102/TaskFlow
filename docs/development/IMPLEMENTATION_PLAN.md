@@ -93,3 +93,7 @@ Local service configuration, restricted database rehearsals and monitor simulati
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 local verification covers browser readiness, Google navigation failure, worker degradation, D1 incident timing and workspace hour estimates. Deployment, live observations and any schedule reduction require separate authorization.
+
+### CR-008 · Office-hour reliability
+
+Schedule and usage model → worker health → bounded recovery → local simulation complete. Live release deferred.

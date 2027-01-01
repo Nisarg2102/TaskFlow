@@ -170,3 +170,7 @@ Added service blueprint, worker probes, cleanup, PostgreSQL operation receipts, 
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 local frontend readiness and reconnect handling, Google outage fallback, worker delay notice, monitoring escalations and Render Free forecast. No deployment or DNS changes.
+
+### CR-008 · Office-hour reliability
+
+Added office monitoring, conditional restart claims, usage warnings, closing report and worker backlog detection.

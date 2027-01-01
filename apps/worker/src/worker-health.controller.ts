@@ -56,7 +56,19 @@ export class WorkerHealthController {
           timer = setTimeout(reject, 3000);
         }),
       ]);
-      return { ...this.live(), checks: { database: 'up', processors: 'up' } };
+      const pressure =
+        this.deadlines.underPressure ||
+        this.reminders.underPressure ||
+        this.mail.underPressure ||
+        this.chat.underPressure;
+      return {
+        ...this.live(),
+        checks: {
+          database: 'up',
+          processors: 'up',
+          queuePressure: pressure ? 'high' : 'normal',
+        },
+      };
     } catch {
       throw new ServiceUnavailableException();
     } finally {

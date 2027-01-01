@@ -47,3 +47,7 @@ Free service suspension may prevent scheduled processing. Local operation receip
 ### CR-007 · Application availability and automatic recovery
 
 CR-007 two-service 31-day estimates with ten minutes after window close per day are 785.33 and 847.33 hours. The 750-hour workspace limit can still interrupt service. Forecast uses a manually supplied dashboard reading. Probes cannot repair provider outages. After-hours visitors can increase usage.
+
+### CR-008 · Office-hour reliability
+
+Allowing 15 idle minutes after closing, 27 working days use an estimated 675 combined hours, leaving 75 of 750 before other traffic or services. Free hosting and schedule forecasts cannot guarantee availability. Check provider usage independently.

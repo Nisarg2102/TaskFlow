@@ -18,6 +18,12 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
   private activeTick: Promise<void> | null = null;
   private pollTickCount = 0;
   private lastPoll = 0;
+  private saturatedSince: number | null = null;
+  get underPressure() {
+    return (
+      this.saturatedSince !== null && Date.now() - this.saturatedSince >= 60_000
+    );
+  }
   private maxPollAge = 30000;
   get healthy() {
     return !this.pollingStopped && Date.now() - this.lastPoll < this.maxPollAge;
@@ -113,6 +119,10 @@ export class EmailOutboxProcessor implements OnModuleDestroy {
             params.workerId,
           );
           this.lastPoll = Date.now();
+          this.saturatedSince =
+            claimed.length === claimLimit
+              ? (this.saturatedSince ?? this.lastPoll)
+              : null;
           for (const event of claimed) {
             const task = this.processClaimedEvent(
               params.workerId,

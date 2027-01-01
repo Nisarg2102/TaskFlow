@@ -5,6 +5,7 @@ import { WorkerDatabaseService } from '../infrastructure/database/worker-databas
 export class ChatCleanup {
   private timer?: NodeJS.Timeout;
   lastSuccess = 0;
+  underPressure = false;
   private running = false;
   private current?: Promise<void>;
   private tick() {
@@ -48,9 +49,11 @@ export class ChatCleanup {
         const existing = new Set(accounts.map((a) => a.id));
         for (const id of ids) if (!existing.has(id)) await this.store.purge(id);
       }
+      const backlog = await this.store.backlog();
+      this.underPressure = backlog > 0;
       console.info('chat.cleanup', {
         deleted,
-        backlog: await this.store.backlog(),
+        backlog,
       });
       this.lastSuccess = Date.now();
     } catch {

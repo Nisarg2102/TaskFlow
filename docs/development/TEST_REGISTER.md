@@ -615,3 +615,7 @@ Web Next.js production build (webpack), TypeScript noEmit, ESLint and 72 Vitest 
 CR-007 CI follow-up. Frontend-only Playwright tests now supply API readiness and signed-out session fixtures because their Next.js server has no Nest API. No assertions removed. All 23 page tests passed locally. Full-stack suites still use Nest.
 
 CR-007 second CI follow-up. Failed employee-details focus and offline chat checks exposed a blocking reconnect overlay. Preserve mounted content during recovery and skip query refetch on an immediately healthy probe. The Chrome loopback test now checks visibility and keyboard focus through recovery. Local production build, ESLint, 72 web tests and Chrome walkthrough passed.
+
+### CR-008 · Office-hour reliability
+
+Local node --test monitoring/*.test.mjs 19 passed including simulated full day and D1. Worker Vitest 14 passed. API Jest 63 passed. API and worker type checks, targeted lint and monitor bundle passed. No live probes or delivery.

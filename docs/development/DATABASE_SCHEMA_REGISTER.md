@@ -123,3 +123,7 @@ Applied packages/database/chat/neon-worker-lock.sql as one transaction in chat_o
 ### Stage 16 monitoring — 24 December 2026
 
 Dedicated Cloudflare D1 taskflow-monitor in APAC. Applied monitoring/migrations/0001_monitor.sql and recorded it in d1_migrations. No changes to Neon.
+
+### CR-008 · Office-hour reliability
+
+Monitoring D1 only, monitoring/migrations/0002_recovery.sql adds restart claims and outcomes. Local SQLite simulation only. No PostgreSQL migration.
